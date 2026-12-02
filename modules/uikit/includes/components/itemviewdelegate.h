@@ -18,90 +18,100 @@
 #ifndef ITEMVIEWDELEGATE_H
 #define ITEMVIEWDELEGATE_H
 
-#include <frame.h>
-#include <image.h>
-#include <label.h>
+#include <object.h>
+#include <font.h>
+#include <modelindex.h>
+#include <widget.h>
+
+#include <unordered_map>
 #include <vector>
 
 class AbstractItemView;
+class Canvas;
+class MaterialInstance;
+class Mesh;
+class Sprite;
+class Texture;
 
-class UIKIT_EXPORT ItemViewDelegate : public Frame {
-    A_OBJECT(ItemViewDelegate, Frame, Delegates)
+class UIKIT_EXPORT ItemViewDelegate : public Widget {
+    A_OBJECT(ItemViewDelegate, Widget, Delegates)
 
-    A_PROPERTIES(
-        A_PROPERTY(Widget *, arrowIndentWidget, ItemViewDelegate::arrowIndentWidget, ItemViewDelegate::setArrowIndentWidget),
-        A_PROPERTY(Image *, arrowWidget, ItemViewDelegate::arrowWidget, ItemViewDelegate::setArrowWidget),
-        A_PROPERTY(Image *, iconWidget, ItemViewDelegate::iconWidget, ItemViewDelegate::setIconWidget),
-        A_PROPERTY(Label *, labelWidget, ItemViewDelegate::labelWidget, ItemViewDelegate::setLabelWidget)
-    )
     A_NOMETHODS()
     A_NOENUMS()
+    A_NOPROPERTIES()
 
 public:
-    ItemViewDelegate();
-    ~ItemViewDelegate();
-
-    virtual void bind(AbstractItemView *view, const ModelIndex &index);
-    bool beginEditing(AbstractItemView *view);
-
-    int index() const;
-    const ModelIndex &modelIndex() const;
-
-    bool isArrowVisible() const;
-    void setArrowVisible(bool visible);
-    bool handleClick(const Vector2 &position, const Vector2 &viewOffset);
-
-    void setArrowTabSize(float size);
-    void setArrowExpanded(bool expanded);
-
-    void setSelected(bool selected);
-    void setHovered(bool hovered);
-
-    Widget *arrowIndentWidget() const;
-    void setArrowIndentWidget(Widget *indent);
-
-    Image *arrowWidget() const;
-    void setArrowWidget(Image *arrow);
-
-    Image *iconWidget() const;
-    void setIconWidget(Image *icon);
-
-    Label *labelWidget() const;
-    void setLabelWidget(Label *label);
-
-protected:
-    struct ClickArea {
-        TString name;
-        Widget *widget;
+    enum DropIndicator {
+        NoDropIndicator,
+        DropBefore,
+        DropAfter,
+        DropOn
     };
 
-    void addClickArea(const TString &name, Widget *widget);
-    void clearClickAreas();
+    struct Item {
+        ModelIndex index;
+        Vector2 position;
+        Vector2 size;
+        int depth = 0;
+        int indentation = 0;
+        bool hasChildren = false;
+        bool expanded = false;
+        bool selected = false;
+        bool hovered = false;
+        DropIndicator dropIndicator = NoDropIndicator;
+        bool iconMode = false;
+        Vector4 textColor = Vector4(1.0f);
+    };
 
-    void updateStyle();
+    struct Icon {
+        Sprite *sprite = nullptr;
+        Vector2 position;
+        Vector2 size;
 
-    virtual void updateData(AbstractItemView *view);
+        Icon() = default;
+        Icon(Sprite *value, const Vector2 &pos, const Vector2 &extent) :
+                sprite(value),
+                position(pos),
+                size(extent) {
+        }
+    };
 
-    void composeComponent() override;
+    ItemViewDelegate();
+    ~ItemViewDelegate() override;
+
+    virtual void setView(AbstractItemView *view);
+    void setItems(const std::vector<Item> &items);
+    virtual void updateItem(Item &item) const;
+    bool beginEditing(AbstractItemView *view, const ModelIndex &index);
+
+    Font *font() const;
+    int fontSize() const;
+
+    virtual TString hitTest(const Item &item, const Vector2 &position) const;
+    virtual void draw(Canvas *canvas, const Matrix4 &transform);
+
+protected:
+    void draw() override;
+    virtual void appendIcons(const Item &item, std::vector<Icon> &icons) const;
+
+private:
+    Mesh *iconMesh(Texture *texture);
+    MaterialInstance *iconMaterial(Texture *texture);
+    void appendQuad(Mesh *mesh, const Vector2 &position, const Vector2 &size, const Vector4 &color);
 
 protected:
     AbstractItemView *m_view;
-    ModelIndex m_modelIndex;
+    std::vector<Item> m_items;
+    Font *m_font;
+    int m_fontSize;
 
-    Widget *m_arrowIndent;
-    Image *m_arrow;
-    Image *m_icon;
-
-    mutable Label *m_label;
-
-    bool m_selected;
-
-    bool m_hovered;
-
-    float m_arrowTabSize;
-
-    std::vector<ClickArea> m_clickAreas;
-
+private:
+    Mesh *m_backgroundMesh;
+    Mesh *m_textMesh;
+    MaterialInstance *m_backgroundMaterial;
+    MaterialInstance *m_textMaterial;
+    std::unordered_map<Texture *, Mesh *> m_iconMeshes;
+    std::unordered_map<Texture *, MaterialInstance *> m_iconMaterials;
 };
 
 #endif // ITEMVIEWDELEGATE_H

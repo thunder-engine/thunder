@@ -17,330 +17,309 @@
 */
 #include "components/itemviewdelegate.h"
 
-#include "image.h"
-#include "label.h"
-#include "listview.h"
-#include "abstractitemview.h"
-#include "layout.h"
+#include "canvas.h"
+#include "components/abstractitemview.h"
 
-#include <abstractitemmodel.h>
 #include <engine.h>
+#include <pipelinecontext.h>
+#include <amath.h>
+#include <resources/material.h>
+#include <resources/mesh.h>
 #include <resources/sprite.h>
-#include <algorithm>
+#include <resources/texture.h>
 
+#include <algorithm>
+#include <cstdint>
+
+namespace {
+    const TString kColorUniform("mainColor");
+    const TString kTextureUniform("mainTexture");
+    const TString kSdfUniform("useSdf");
+    const TString kFontResource(".engine/Roboto.ttf");
+    const TString kFontShader(".engine/DefaultFont.shader");
+    const TString kUiShader(".engine/DefaultUI.shader");
+}
 ItemViewDelegate::ItemViewDelegate() :
         m_view(nullptr),
-        m_arrowIndent(nullptr),
-        m_arrow(nullptr),
-        m_icon(nullptr),
-        m_label(nullptr),
-        m_selected(false),
-        m_hovered(false),
-        m_arrowTabSize(0.0f) {
+        m_font(Engine::loadResource<Font>(kFontResource)),
+        m_fontSize(12),
+        m_backgroundMesh(Engine::objectCreate<Mesh>()),
+        m_textMesh(Engine::objectCreate<Mesh>()),
+        m_backgroundMaterial(nullptr),
+        m_textMaterial(nullptr) {
+    m_backgroundMesh->makeDynamic();
+    m_textMesh->makeDynamic();
+
+    Material *uiMaterial = Engine::loadResource<Material>(kUiShader);
+    if(uiMaterial) {
+        m_backgroundMaterial = uiMaterial->createInstance();
+        Vector4 color(1.0f);
+        m_backgroundMaterial->setVector4(kColorUniform, &color);
+        m_backgroundMaterial->setTexture(kTextureUniform, PipelineContext::whiteTexture());
+    }
+
+    Material *fontMaterial = Engine::loadResource<Material>(kFontShader);
+    if(fontMaterial) {
+        m_textMaterial = fontMaterial->createInstance();
+        int sdf = 0;
+        m_textMaterial->setInteger(kSdfUniform, &sdf);
+    }
 }
 
 ItemViewDelegate::~ItemViewDelegate() {
+    delete m_backgroundMesh;
+    delete m_textMesh;
 
+    for(auto &entry : m_iconMeshes) {
+        delete entry.second;
+    }
+    for(auto &entry : m_iconMaterials) {
+        delete entry.second;
+    }
+    delete m_backgroundMaterial;
+    delete m_textMaterial;
 }
 
-void ItemViewDelegate::bind(AbstractItemView *view, const ModelIndex &index) {
+void ItemViewDelegate::setView(AbstractItemView *view) {
     m_view = view;
-    m_modelIndex = index;
-
-    updateData(view);
 }
 
-bool ItemViewDelegate::beginEditing(AbstractItemView *view) {
-    Label *label = labelWidget();
-    if(!view || !label || !m_modelIndex.isValid() ||
-       !(m_modelIndex.model()->flags(m_modelIndex) & AbstractItemModel::ItemIsEditable)) {
-        return false;
+void ItemViewDelegate::setItems(const std::vector<Item> &items) {
+    m_items = items;
+}
+
+void ItemViewDelegate::updateItem(Item &item) const {
+    A_UNUSED(item);
+}
+
+bool ItemViewDelegate::beginEditing(AbstractItemView *view, const ModelIndex &index) {
+    auto it = std::find_if(m_items.begin(), m_items.end(), [&index](const Item &item) {
+        return item.index == index;
+    });
+    return it != m_items.end() && view &&
+           view->beginEditing(index, it->position, it->size);
+}
+
+Font *ItemViewDelegate::font() const {
+    return m_font;
+}
+
+int ItemViewDelegate::fontSize() const {
+    return m_fontSize;
+}
+
+TString ItemViewDelegate::hitTest(const Item &item, const Vector2 &position) const {
+    if(item.hasChildren) {
+        const float left = item.position.x + item.depth * item.indentation;
+        if(position.x >= left && position.x < left + item.indentation) {
+            return "Expand";
+        }
     }
-    return view->beginEditing(m_modelIndex, label);
+    return TString();
 }
 
-int ItemViewDelegate::index() const {
-    return m_modelIndex.row();
-}
-
-const ModelIndex &ItemViewDelegate::modelIndex() const {
-    return m_modelIndex;
-}
-
-bool ItemViewDelegate::isArrowVisible() const {
-    Image *arrow = arrowWidget();
-    return arrow && arrow->isVisible();
-}
-
-void ItemViewDelegate::setArrowVisible(bool visible) {
-    if(Image *arrow = arrowWidget()) {
-        arrow->setVisible(visible);
+void ItemViewDelegate::appendIcons(const Item &item, std::vector<Icon> &icons) const {
+    if(item.index.isValid() && item.index.model()) {
+        Variant decoration = item.index.model()->data(item.index, AbstractItemModel::DecorationRole);
+        Sprite *sprite = decoration.isValid() ? decoration.value<Sprite *>() : nullptr;
+        if(sprite) {
+            if(item.iconMode) {
+                const float extent = std::max(1.0f, std::min(item.size.x - 8.0f, item.size.y - 28.0f));
+                const float y = item.position.y + (item.size.y - extent - 16.0f) * 0.5f + 16.0f;
+                icons.push_back({sprite, Vector2(item.position.x + (item.size.x - extent) * 0.5f, y), Vector2(extent)});
+            } else {
+                const float extent = std::min(16.0f, item.size.y);
+                const float x = item.position.x + (item.depth + 1) * item.indentation;
+                icons.push_back({sprite, Vector2(x, item.position.y + (item.size.y - extent) * 0.5f), Vector2(extent)});
+            }
+        }
     }
 }
 
-bool ItemViewDelegate::handleClick(const Vector2 &position, const Vector2 &viewOffset) {
-    if(!m_view || !m_modelIndex.isValid()) {
-        return false;
+Mesh *ItemViewDelegate::iconMesh(Texture *texture) {
+    Mesh *&mesh = m_iconMeshes[texture];
+    if(!mesh) {
+        mesh = Engine::objectCreate<Mesh>();
+        mesh->makeDynamic();
+    }
+    return mesh;
+}
+
+MaterialInstance *ItemViewDelegate::iconMaterial(Texture *texture) {
+    MaterialInstance *&material = m_iconMaterials[texture];
+    if(!material) {
+        Material *uiMaterial = Engine::loadResource<Material>(kUiShader);
+        if(uiMaterial) {
+            material = uiMaterial->createInstance();
+            Vector4 color(1.0f);
+            material->setVector4(kColorUniform, &color);
+            material->setTexture(kTextureUniform, texture);
+        }
+    }
+    return material;
+}
+
+void ItemViewDelegate::appendQuad(Mesh *mesh, const Vector2 &position, const Vector2 &size, const Vector4 &color) {
+    const uint32_t first = static_cast<uint32_t>(mesh->vertices().size());
+    const float left = position.x;
+    const float bottom = position.y;
+    const float right = left + size.x;
+    const float top = bottom + size.y;
+
+    mesh->vertices().insert(mesh->vertices().end(), {
+        Vector3(left, bottom, 0.0f), Vector3(right, bottom, 0.0f),
+        Vector3(right, top, 0.0f), Vector3(left, top, 0.0f)
+    });
+    mesh->uv0().insert(mesh->uv0().end(), 4, Vector2(0.5f));
+    mesh->colors().insert(mesh->colors().end(), 4, color);
+    mesh->indices().insert(mesh->indices().end(), {
+        first, first + 1, first + 2, first, first + 2, first + 3
+    });
+}
+
+void ItemViewDelegate::draw() {
+    draw(canvas(), worldTransform());
+    Widget::draw();
+}
+
+void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
+    if(!canvas || !m_backgroundMaterial || !m_textMaterial || !m_font) {
+        return;
     }
 
-    const float localX = position.x - viewOffset.x - this->position().x;
-    for(auto it = m_clickAreas.rbegin(); it != m_clickAreas.rend(); ++it) {
-        Widget *widget = it->widget;
-        if(!widget || !widget->isVisible() || !widget->isEnabled()) {
+    m_backgroundMesh->clear();
+    m_textMesh->clear();
+    for(auto &entry : m_iconMeshes) {
+        entry.second->clear();
+    }
+
+    std::vector<Icon> icons;
+    for(const Item &item : m_items) {
+        if(!item.index.isValid() || !item.index.model()) {
             continue;
         }
 
-        const float left = widget->position().x;
-        const float right = left + widget->size().x;
-        if(localX >= left && localX <= right) {
-            m_view->onDelegateAreaClicked(m_modelIndex, it->name);
-            return true;
+        if(item.dropIndicator == NoDropIndicator && item.selected) {
+            appendQuad(m_backgroundMesh, item.position, item.size, Vector4(0.01f, 0.6f, 0.9f, 0.8f));
+        } else if(item.dropIndicator == NoDropIndicator && item.hovered) {
+            appendQuad(m_backgroundMesh, item.position, item.size, Vector4(0.0f, 0.0f, 0.0f, 0.25f));
         }
-    }
-    return false;
-}
 
-void ItemViewDelegate::setArrowTabSize(float size) {
-    m_arrowTabSize = std::max(0.0f, size);
-}
-
-void ItemViewDelegate::setArrowExpanded(bool expanded) {
-    if(Image *arrow = arrowWidget()) {
-        arrow->setRotation(expanded ? 0.0f : 90.0f);
-    }
-}
-
-Widget *ItemViewDelegate::arrowIndentWidget() const {
-    return m_arrowIndent;
-}
-
-void ItemViewDelegate::setArrowIndentWidget(Widget *indent) {
-    m_arrowIndent = indent;
-}
-
-Image *ItemViewDelegate::arrowWidget() const {
-    return m_arrow;
-}
-
-void ItemViewDelegate::setArrowWidget(Image *arrow) {
-    m_arrow = arrow;
-}
-
-Image *ItemViewDelegate::iconWidget() const {
-    return m_icon;
-}
-
-void ItemViewDelegate::setIconWidget(Image *icon) {
-    m_icon = icon;
-}
-
-Label *ItemViewDelegate::labelWidget() const {
-    return m_label;
-}
-
-void ItemViewDelegate::setLabelWidget(Label *label) {
-    m_label = label;
-}
-
-void ItemViewDelegate::addClickArea(const TString &name, Widget *widget) {
-    if(!widget) {
-        return;
-    }
-    for(ClickArea &area : m_clickAreas) {
-        if(area.name == name) {
-            area.widget = widget;
-            return;
-        }
-    }
-    m_clickAreas.push_back({name, widget});
-}
-
-void ItemViewDelegate::clearClickAreas() {
-    m_clickAreas.clear();
-}
-
-void ItemViewDelegate::setSelected(bool selected) {
-    if(m_selected != selected) {
-        m_selected = selected;
-        updateStyle();
-    }
-}
-
-void ItemViewDelegate::setHovered(bool hovered) {
-    if(m_hovered != hovered) {
-        m_hovered = hovered;
-        updateStyle();
-    }
-}
-
-void ItemViewDelegate::updateStyle() {
-    if(m_selected) {
-        setBackgroundColor(Vector4(0.01f, 0.6f, 0.9f, 0.8f));
-    } else if(m_hovered) {
-        setBackgroundColor(Vector4(0.0f, 0.0f, 0.0f, 0.25f));
-    } else {
-        setBackgroundColor(Vector4(0.0f, 0.0f, 0.0f, 0.0f));
-    }
-}
-
-void ItemViewDelegate::updateData(AbstractItemView *view) {
-    clearClickAreas();
-    if(!m_modelIndex.isValid()) {
-        return;
-    }
-
-    if(!layout()) {
-        Layout *itemLayout = new Layout;
-        itemLayout->setOrientation(Widget::Horizontal);
-        setLayout(itemLayout);
-    }
-
-    const AbstractItemModel *model = m_modelIndex.model();
-    setArrowVisible(model->rowCount(m_modelIndex) > 0);
-    if(isArrowVisible()) {
-        addClickArea("Expand", arrowWidget());
-    }
-
-    int depth = 0;
-    ModelIndex parent = m_modelIndex.parent();
-    ModelIndex root = view ? view->rootIndex() : ModelIndex();
-    while(parent.isValid() && parent != root) {
-        ++depth;
-        parent = parent.parent();
-    }
-
-    Widget *arrowIndent = arrowIndentWidget();
-    if(arrowIndent) {
-        float indent = depth * m_arrowTabSize;
-        if(isArrowVisible()) {
-            Image *arrow = arrowWidget();
-            if(arrow) {
-                Vector4 margin = arrow->margin();
-                indent -= arrow->size().x + margin.y + margin.w;
+        if(item.hasChildren) {
+            const float x = item.position.x + item.depth * item.indentation + 3.0f;
+            const float centerY = item.position.y + item.size.y * 0.5f;
+            const uint32_t first = static_cast<uint32_t>(m_backgroundMesh->vertices().size());
+            if(item.expanded) {
+                m_backgroundMesh->vertices().insert(m_backgroundMesh->vertices().end(), {
+                    Vector3(x, centerY + 2.0f, 0.0f),
+                    Vector3(x + 8.0f, centerY + 2.0f, 0.0f),
+                    Vector3(x + 4.0f, centerY - 3.0f, 0.0f)
+                });
+            } else {
+                m_backgroundMesh->vertices().insert(m_backgroundMesh->vertices().end(), {
+                    Vector3(x + 2.0f, centerY + 4.0f, 0.0f),
+                    Vector3(x + 2.0f, centerY - 4.0f, 0.0f),
+                    Vector3(x + 7.0f, centerY, 0.0f)
+                });
             }
+            m_backgroundMesh->uv0().insert(m_backgroundMesh->uv0().end(), 3, Vector2(0.5f));
+            m_backgroundMesh->colors().insert(m_backgroundMesh->colors().end(), 3, Vector4(0.8f, 0.8f, 0.8f, 1.0f));
+            m_backgroundMesh->indices().insert(m_backgroundMesh->indices().end(), {first, first + 1, first + 2});
         }
-        arrowIndent->setSize(Vector2(std::max(0.0f, indent), view ? view->cellSize().y : 0.0f));
-        arrowIndent->setVisible(depth > 0);
-    }
 
-    bool showIcon = false;
+        if(item.dropIndicator != NoDropIndicator) {
+            const float height = (item.dropIndicator == DropBefore || item.dropIndicator == DropAfter) ?
+                                 2.0f : item.size.y;
+            const float y = item.position.y +
+                            ((item.dropIndicator == DropBefore) ? item.size.y - height * 0.5f :
+                             (item.dropIndicator == DropAfter) ? -height * 0.5f : 0.0f);
+            appendQuad(m_backgroundMesh, Vector2(item.position.x, y), Vector2(item.size.x, height),
+                       Vector4(0.02f, 0.52f, 0.95f, 0.75f));
+        }
 
-    Vector2 cellSize;
-    if(view) {
-        cellSize = view->cellSize();
-    }
-    ListView *listView = dynamic_cast<ListView *>(view);
-    bool iconMode = view && (view->iconPosition() == AbstractItemView::TextUnderIcon ||
-                             (listView && listView->viewMode() == ListView::IconMode));
-    if(layout()) {
-        layout()->setOrientation(iconMode ? Widget::Vertical : Widget::Horizontal);
-        layout()->setSpacing(iconMode ? 4 : 0);
-        layout()->setCrossAlignment(Layout::CrossCenter);
-    }
+        const size_t firstIcon = icons.size();
+        appendIcons(item, icons);
 
-    float iconExtent = cellSize.x > 0.0f ? cellSize.x : 32.0f;
-    if(iconMode) {
-        iconExtent = std::max(1.0f, std::min(cellSize.x - 8.0f, cellSize.y - 28.0f));
-    } else {
-        iconExtent -= 4.0f;
-    }
-    Vector2 iconSize(iconExtent);
+        const TString text = item.index.model()->data(item.index, AbstractItemModel::DisplayRole).toString();
+        if(!text.isEmpty()) {
+            const size_t firstTextVertex = m_textMesh->vertices().size();
+            Font::Settings settings;
+            settings.size = item.iconMode ? 12 : m_fontSize;
+            settings.alignment = item.iconMode ? (Alignment::Center | Alignment::Bottom) :
+                                                 (Alignment::Left | Alignment::Middle);
+            settings.flags = Font::Additive;
+            settings.color = item.textColor;
+            settings.boundaries = item.iconMode ? Vector2(item.size.x, 16.0f) :
+                                                  Vector2(std::max(item.size.x, 1.0f), item.size.y);
 
-    if(m_icon) {
-        Variant value = m_modelIndex.model()->data(m_modelIndex, AbstractItemModel::DecorationRole);
-        if(value.isValid()) {
-            Sprite *icon = value.value<Sprite *>();
-            if(icon) {
-                showIcon = true;
-                m_icon->setSprite(icon);
-
-                if(iconMode) {
-                    m_icon->setSize(iconSize);
-                    m_icon->setHorizontalPolicy(Widget::Fixed);
-                    m_icon->setVerticalPolicy(Widget::Fixed);
-                    m_icon->setMargin(Vector4(0.0f));
-                } else {
-                    m_icon->setSize(iconSize);
-                    m_icon->setHorizontalPolicy(Widget::Fixed);
-                    m_icon->setVerticalPolicy(Widget::Fixed);
-                    m_icon->setMargin(Vector4(0.0f, 4.0f, 0.0f, 0.0f));
+            if(item.iconMode) {
+                settings.offset = Vector2(0.0f);
+            } else {
+                float textX = item.depth * item.indentation;
+                textX += item.indentation;
+                for(size_t i = firstIcon; i < icons.size(); ++i) {
+                    textX = std::max(textX, icons[i].position.x - item.position.x + icons[i].size.x);
                 }
+                settings.offset = Vector2(textX, 0.0f);
+            }
+
+            m_font->composeMesh(m_textMesh, text, settings);
+            Vector3 itemOffset(item.position, 0.0f);
+            auto &textVertices = m_textMesh->vertices();
+            for(size_t i = firstTextVertex; i < textVertices.size(); ++i) {
+                textVertices[i] += itemOffset;
             }
         }
     }
 
-    if(m_icon) {
-        m_icon->setEnabled(showIcon);
-        m_icon->setVisible(showIcon);
+    for(const Icon &icon : icons) {
+        if(!icon.sprite || !icon.sprite->texture()) {
+            continue;
+        }
+        Mesh *source = icon.sprite->mesh();
+        if(!source || source->vertices().empty()) {
+            continue;
+        }
+
+        Vector2 extent(source->bound().extent);
+        if(extent.x <= 0.0f || extent.y <= 0.0f) {
+            continue;
+        }
+        const float scaleX = icon.size.x / (extent.x * 2.0f);
+        const float scaleY = icon.size.y / (extent.y * 2.0f);
+        const Vector3 first = source->vertices().front();
+        Matrix4 iconTransform;
+        iconTransform[0] = scaleX;
+        iconTransform[5] = scaleY;
+        iconTransform[12] = icon.position.x - first.x * scaleX;
+        iconTransform[13] = icon.position.y - first.y * scaleY;
+        iconMesh(icon.sprite->texture())->batchMesh(*source, &iconTransform);
     }
 
-    if(m_label) {
-        m_label->setVisible(true);
-        m_label->setText(m_modelIndex.model()->data(m_modelIndex, AbstractItemModel::DisplayRole).toString());
-        if(iconMode) {
-            m_label->setAlign(Alignment::Center | Alignment::Bottom);
-            m_label->setSize(Vector2(std::max(cellSize.x - 4.0f, 1.0f), 16.0f));
-            m_label->setHorizontalPolicy(Widget::Fixed);
-            m_label->setVerticalPolicy(Widget::Fixed);
-        } else {
-            m_label->setAlign(Alignment::Left | Alignment::Middle);
-            m_label->setSize(Vector2(std::max(m_label->textWidth(), 1.0f), std::max(cellSize.y, 1.0f)));
-            m_label->setHorizontalPolicy(Widget::Expanding);
-            m_label->setVerticalPolicy(Widget::Fixed);
+    uint32_t hash = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
+    Mathf::hashCombine(hash, transform[12]);
+    Mathf::hashCombine(hash, transform[13]);
+    if(!m_backgroundMesh->isEmpty()) {
+        m_backgroundMesh->recalcBounds();
+        m_backgroundMaterial->setTransform(transform, 0, hash);
+        canvas->drawMesh(m_backgroundMesh, m_backgroundMaterial);
+    }
+
+    for(auto &entry : m_iconMeshes) {
+        if(!entry.second->isEmpty()) {
+            MaterialInstance *material = iconMaterial(entry.first);
+            if(material) {
+                material->setTransform(transform, 0, hash);
+                canvas->drawMesh(entry.second, material);
+            }
         }
     }
 
-    if(iconMode) {
-        setSize(Vector2(std::max(cellSize.x, 1.0f), std::max(cellSize.y, 1.0f)));
-    } else {
-        setSize(Vector2(std::max(layout()->sizeHint().x, 1.0f), std::max(cellSize.y, 1.0f)));
+    if(!m_textMesh->isEmpty()) {
+        m_textMesh->recalcBounds();
+        m_textMaterial->setTexture(kTextureUniform, m_font->page());
+        Matrix4 textTransform(canvas->snapTextTransform(transform));
+        m_textMaterial->setTransform(textTransform, 0, hash);
+        canvas->drawMesh(m_textMesh, m_textMaterial);
     }
-}
-
-void ItemViewDelegate::composeComponent() {
-    Widget::composeComponent();
-
-    m_arrowIndent = Widget::createWidget<Widget>("arrowIndent", this);
-    if(m_arrowIndent) {
-        m_arrowIndent->setSize(Vector2(0.0f));
-        m_arrowIndent->setHorizontalPolicy(Widget::Fixed);
-        m_arrowIndent->setVerticalPolicy(Widget::Fixed);
-        m_arrowIndent->setVisible(false);
-    }
-
-    m_arrow = Widget::createWidget<Image>("arrow", this);
-    if(m_arrow) {
-        m_arrow->setSprite(Engine::loadResource<Sprite>(".editor/generic.png/Down"));
-        m_arrow->setMargin(Vector4(0.0f, 0.0f, 0.0f, 2.0f));
-        m_arrow->setSize(Vector2(12.0f));
-        m_arrow->setHorizontalPolicy(Widget::Fixed);
-        m_arrow->setVerticalPolicy(Widget::Fixed);
-        m_arrow->setVisible(false);
-    }
-
-    m_icon = Widget::createWidget<Image>("icon", this);
-    if(m_icon) {
-        m_icon->setSize(Vector2(16.0f));
-        m_icon->setHorizontalPolicy(Widget::Fixed);
-        m_icon->setVerticalPolicy(Widget::Fixed);
-    }
-
-    m_label = Widget::createWidget<Label>("label", this);
-    if(m_label) {
-        m_label->setAlign(Alignment::Left | Alignment::Middle);
-        m_label->setWordWrap(false);
-        m_label->setClip(true);
-        m_label->setHorizontalPolicy(Widget::Expanding);
-        m_label->setVerticalPolicy(Widget::Fixed);
-    }
-
-    for(Widget *child : childWidgets()) {
-        setSubWidget(child);
-    }
-
-    Layout *itemLayout = new Layout;
-    itemLayout->setOrientation(Widget::Horizontal);
-    setLayout(itemLayout);
-
-    updateStyle();
 }

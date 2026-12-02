@@ -32,24 +32,25 @@ ListView::ListView() :
         m_firstVisibleIndex(0),
         m_cachedColumns(1),
         m_cachedRows(1),
-        m_isPressed(false) {
+        m_isPressed(false),
+        m_dirtyItems(true) {
 
 }
 
 ListView::~ListView() {
-    if(m_delegate) {
-        delete m_delegate;
-    }
+    delete m_delegate;
 }
 
 void ListView::setModel(AbstractItemModel *model) {
     AbstractItemView::setModel(model);
     setRootIndex(ModelIndex());
+    updateRendererItems();
 }
 
 void ListView::setRootIndex(const ModelIndex &index) {
     AbstractItemView::setRootIndex(index);
     clearSelection();
+    m_hoveredIndex = ModelIndex();
     m_firstVisibleIndex = 0;
     if(m_content) {
         m_content->setPosition(Vector3(0.0f, 0.0f, 0.0f));
@@ -82,12 +83,7 @@ bool ListView::edit(const ModelIndex &index) {
         rebuildItems();
         m_dirtyItems = false;
     }
-    for(ItemViewDelegate *delegate : m_items) {
-        if(delegate && delegate->isEnabled() && delegate->modelIndex() == index) {
-            return delegate->beginEditing(this);
-        }
-    }
-    return false;
+    return m_delegate && m_delegate->beginEditing(this, index);
 }
 
 int ListView::viewMode() const {
@@ -110,7 +106,7 @@ int ListView::rowHeight() const {
 }
 
 void ListView::setRowHeight(int height) {
-    m_rowHeight = height;
+    m_rowHeight = std::max(1, height);
     if(m_vScroll) {
         m_vScroll->setSingleStep((m_viewMode == ListMode) ? m_rowHeight : m_gridSize.y);
     }
@@ -140,10 +136,20 @@ ItemViewDelegate *ListView::delegate() const {
 }
 
 void ListView::setDelegate(ItemViewDelegate *delegate) {
+    if(!delegate) {
+        delegate = Widget::createWidget<ItemViewDelegate>("delegate");
+    }
+    if(m_delegate == delegate) {
+        return;
+    }
     if(m_delegate) {
         delete m_delegate;
     }
     m_delegate = delegate;
+    if(m_delegate) {
+        m_delegate->setView(this);
+    }
+    attachDelegate();
     m_dirtyItems = true;
 }
 
@@ -151,10 +157,11 @@ void ListView::composeComponent() {
     AbstractItemView::composeComponent();
 
     setContent(Widget::createWidget<Widget>("content", this));
-    setDelegate(Widget::createWidget<ItemViewDelegate>("delegate"));
-
-    m_delegate->setEnabled(false);
-    m_delegate->setVisible(false);
+    if(!m_delegate) {
+        setDelegate(nullptr);
+    } else {
+        attachDelegate();
+    }
 
     setRowHeight(m_rowHeight);
 }
@@ -210,11 +217,8 @@ bool ListView::onMouseMove(int x, int y) {
     }
 
     int newHighlight = indexAtPosition(Vector2(x, y));
-    for(auto delegate : m_items) {
-        if(delegate) {
-            delegate->setHovered(delegate->index() == newHighlight);
-        }
-    }
+    m_hoveredIndex = (newHighlight >= 0) ? m_model->index(newHighlight, 0, m_rootIndex) : ModelIndex();
+    updateDelegatesStates();
 
     repaint();
 
@@ -427,18 +431,13 @@ void ListView::onVScrollChanged(int value) {
         visibleIndex = value / visibleStep;
     } else {
         calculateGridParams();
-        if(m_cachedColumns > 0) {
+        if(m_cachedColumns > 0 && m_gridSize.y > 0.0f) {
             int row = static_cast<int>(value / m_gridSize.y);
             visibleIndex = std::max(0, row * m_cachedColumns);
         }
     }
 
     if(visibleIndex != m_firstVisibleIndex) {
-        if(m_firstVisibleIndex > visibleIndex) {
-            m_items.splice(m_items.begin(), m_items, std::prev(m_items.end()));
-        } else {
-            m_items.splice(m_items.end(), m_items, m_items.begin());
-        }
         m_firstVisibleIndex = visibleIndex;
         m_dirtyItems = true;
     }
@@ -469,57 +468,17 @@ void ListView::rebuildItems() {
         int totalItemCount = 0;
         Vector2 viewportSize(ListView::viewportSize());
         if(m_viewMode == ListMode) {
-            totalItemCount = viewportSize.y / m_rowHeight;
+            totalItemCount = m_rowHeight > 0 ? static_cast<int>(viewportSize.y / m_rowHeight) + 2 : 0;
         } else {
-            totalItemCount = viewportSize.x / m_gridSize.x;
-            totalItemCount *= int(viewportSize.y / m_gridSize.y) + 1;
-        }
-
-        if(totalItemCount > m_items.size()) {
-            m_items.resize(totalItemCount);
-        }
-
-        for(auto it = m_items.begin(); it != m_items.end(); ++it) {
-            if(*it) {
-                (*it)->setEnabled(false);
-                (*it)->setVisible(false);
-            }
+            totalItemCount = (m_gridSize.x > 0.0f && m_gridSize.y > 0.0f) ?
+                             static_cast<int>(viewportSize.x / m_gridSize.x) *
+                             (static_cast<int>(viewportSize.y / m_gridSize.y) + 1) : 0;
         }
 
         float maxWidth = 0;
         int rowCount = MIN(m_model->rowCount(m_rootIndex), m_firstVisibleIndex + totalItemCount);
-        auto it = m_items.begin();
         for(int i = m_firstVisibleIndex; i < rowCount; ++i) {
-            ItemViewDelegate *delegate = *it;
-            if(delegate == nullptr && m_delegate) {
-                delegate = static_cast<ItemViewDelegate *>(m_delegate->clone(m_content));
-                delegate->setName(delegate->name() + TString::number(i));
-                delegate->setPivot(Vector2(0.0f, 1.0f));
-                if(m_viewMode == ListMode) {
-                    delegate->setAnchors(Vector2(0.0f, 1.0f), Vector2(0.0f, 1.0f));
-                    delegate->setSize(Vector2(0.0f, m_rowHeight));
-                } else {
-                    delegate->setAnchors(Vector2(0.0f, 1.0f), Vector2(0.0f, 1.0f));
-                    delegate->setSize(m_gridSize);
-                }
-                delegate->setParent(m_content);
-
-                *it = delegate;
-                m_content->setSubWidget(delegate);
-            }
-
-            if(delegate) {
-                delegate->setEnabled(true);
-                delegate->setVisible(true);
-                ModelIndex idx = m_model->index(i, 0, m_rootIndex);
-                delegate->bind(this, idx);
-                delegate->setSelected(isIndexSelected(idx));
-                delegate->setPosition(Vector3(positionAtIndex(i), 0.0f));
-
-                maxWidth = MAX(maxWidth, delegate->size().x);
-            }
-
-            ++it;
+            maxWidth = MAX(maxWidth, (m_viewMode == ListMode) ? viewportSize.x : m_gridSize.x);
         }
 
         float totalHeight;
@@ -530,6 +489,11 @@ void ListView::rebuildItems() {
             totalHeight = m_cachedRows * m_gridSize.y;
         }
         m_content->setSize(Vector2(std::max(maxWidth, viewportSize.x), totalHeight));
+        if(m_delegate) {
+            m_delegate->setSize(m_content->size());
+            const float itemHeight = (m_viewMode == ListMode) ? m_rowHeight : m_gridSize.y;
+            m_delegate->setPosition(Vector3(0.0f, m_content->size().y - itemHeight, 0.0f));
+        }
 
         updateDelegatesStates();
         updateScrollRange();
@@ -537,12 +501,53 @@ void ListView::rebuildItems() {
 }
 
 void ListView::updateDelegatesStates() {
-    for(auto delegate : m_items) {
-        if(delegate && delegate->isEnabled()) {
-            ModelIndex idx = m_model->index(delegate->index(), 0, m_rootIndex);
-            delegate->setSelected(isIndexSelected(idx));
+    updateRendererItems();
+}
+
+void ListView::updateRendererItems() {
+    m_renderItems.clear();
+    if(!m_model || !m_delegate) {
+        if(m_delegate) {
+            m_delegate->setItems(m_renderItems);
         }
+        return;
     }
+
+    int totalItemCount = 0;
+    const Vector2 viewport = viewportSize();
+    if(m_viewMode == ListMode) {
+        totalItemCount = m_rowHeight > 0 ? static_cast<int>(viewport.y / m_rowHeight) + 2 : 0;
+    } else if(m_gridSize.x > 0.0f && m_gridSize.y > 0.0f) {
+        totalItemCount = static_cast<int>(viewport.x / m_gridSize.x) *
+                         (static_cast<int>(viewport.y / m_gridSize.y) + 1);
+    }
+
+    const int rowCount = std::min(m_model->rowCount(m_rootIndex), m_firstVisibleIndex + totalItemCount);
+    for(int row = m_firstVisibleIndex; row < rowCount; ++row) {
+        ItemViewDelegate::Item item;
+        item.index = m_model->index(row, 0, m_rootIndex);
+        item.position = positionAtIndex(row);
+        item.size = (m_viewMode == ListMode) ? Vector2(viewport.x, m_rowHeight) : m_gridSize;
+        item.selected = isIndexSelected(item.index);
+        item.hovered = item.index == m_hoveredIndex;
+        item.iconMode = m_viewMode == IconMode;
+        m_delegate->updateItem(item);
+        m_renderItems.push_back(item);
+    }
+    m_delegate->setItems(m_renderItems);
+}
+
+void ListView::attachDelegate() {
+    if(!m_content || !m_delegate) {
+        return;
+    }
+    m_delegate->setParent(m_content, -1, true);
+    m_delegate->setAnchors(Vector2(0.0f, 1.0f), Vector2(0.0f, 1.0f));
+    m_delegate->setPivot(Vector2(0.0f, 1.0f));
+    const float itemHeight = (m_viewMode == ListMode) ? m_rowHeight : m_gridSize.y;
+    m_delegate->setPosition(Vector3(0.0f, m_content->size().y - itemHeight, 0.0f));
+    m_delegate->setSize(m_content->size());
+    m_content->setSubWidget(m_delegate);
 }
 
 void ListView::handleItemDoubleClick(int index) {
