@@ -22,6 +22,8 @@
 
 #import <Cocoa/Cocoa.h>
 
+#include <cctype>
+
 @interface NextMenuActionTarget : NSObject {
 @public
     NativeMenu *menu;
@@ -44,6 +46,30 @@ namespace {
         return [NSString stringWithUTF8String:text.data()];
     }
 
+    NSString *shortcutKeyEquivalent(int key) {
+        if((key >= 'A' && key <= 'Z') || (key >= '0' && key <= '9')) {
+            return [NSString stringWithFormat:@"%c", static_cast<char>(std::tolower(key))];
+        }
+        switch(key) {
+            case 32: return @" ";
+            case 256: return @"\033";
+            case 257: return @"\r";
+            case 258: return @"\t";
+            case 259: return @"\010";
+            case 261: return [NSString stringWithFormat:@"%C", NSDeleteCharacter];
+            default: return @"";
+        }
+    }
+
+    NSEventModifierFlags shortcutModifierFlags(int modifiers) {
+        NSEventModifierFlags result = 0;
+        if(modifiers & 0x0001) result |= NSEventModifierFlagShift;
+        if(modifiers & 0x0002) result |= NSEventModifierFlagControl;
+        if(modifiers & 0x0004) result |= NSEventModifierFlagOption;
+        if(modifiers & 0x0008) result |= NSEventModifierFlagCommand;
+        return result;
+    }
+
     void appendMenuItems(NSMenu *nativeMenu, NativeMenu *menu) {
         const auto &items = menu->items();
         for(size_t index = 0; index < items.size(); ++index) {
@@ -61,7 +87,8 @@ namespace {
                 [submenu release];
             } else {
                 NSMenuItem *menuItem = [[NSMenuItem alloc] initWithTitle:toNSString(item.text)
-                    action:@selector(invoke:) keyEquivalent:@""];
+                    action:@selector(invoke:) keyEquivalent:shortcutKeyEquivalent(item.shortcut)];
+                [menuItem setKeyEquivalentModifierMask:shortcutModifierFlags(item.shortcutModifiers)];
                 NextMenuActionTarget *target = [[NextMenuActionTarget alloc] init];
                 target->menu = menu;
                 target->itemIndex = index;

@@ -63,7 +63,7 @@ Project {
         Properties {
             condition: qbs.targetOS.contains("windows")
             cpp.dynamicLibraries: outer.concat([
-                "Shell32", "Ws2_32", "Crypt32", "Advapi32", "User32"
+                "Shell32", "Ws2_32", "Crypt32", "Advapi32", "User32", "Comctl32", "Ole32", "Uuid"
             ])
             cpp.libraryPaths: [ "../../thirdparty/ssl/lib" ]
         }
@@ -71,6 +71,7 @@ Project {
         Properties {
             condition: qbs.targetOS.contains("darwin")
             cpp.sonamePrefix: "@executable_path"
+            cpp.objcxxFlags: outer.concat(["-fblocks"])
             cpp.dynamicLibraries: outer.concat(["objc"])
             cpp.libraryPaths: [ "/opt/homebrew/opt/openssl/lib" ]
             cpp.weakFrameworks: ["Foundation", "AppKit"]
@@ -78,7 +79,7 @@ Project {
 
         Properties {
             condition: qbs.targetOS.contains("linux")
-            cpp.dynamicLibraries: outer.concat(["gtk-3"])
+            cpp.dynamicLibraries: outer.concat(["gtk-3", "X11", "Xcursor"])
         }
 
         Group {
@@ -137,14 +138,15 @@ Project {
         }
         Properties {
             condition: qbs.targetOS.contains("linux")
-            cpp.dynamicLibraries: ["gtk-3"]
+            cpp.dynamicLibraries: ["gtk-3", "X11", "Xcursor"]
         }
         Properties {
             condition: qbs.targetOS.contains("windows")
-            cpp.dynamicLibraries: ["User32"]
+            cpp.dynamicLibraries: ["User32", "Comctl32", "Ole32", "Uuid"]
         }
         Properties {
             condition: qbs.targetOS.contains("darwin")
+            cpp.objcxxFlags: outer.concat(["-fblocks"])
             cpp.dynamicLibraries: ["objc"]
             cpp.weakFrameworks: ["Foundation", "AppKit"]
         }
