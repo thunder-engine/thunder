@@ -30,6 +30,7 @@
 namespace  {
     const char *gTexture("mainTexture");
     const char *gUseSDF("useSdf");
+    const char *gColor("mainColor");
 
     const char *gCssColor("color");
     const char *gCssFontSize("font-size");
@@ -65,6 +66,8 @@ Label::Label() :
         m_material = material->createInstance();
         int sdf = 0;
         m_material->setInteger(gUseSDF, &sdf);
+        Vector4 color(1.0f);
+        m_material->setVector4(gColor, &color);
         material->subscribe(&Label::materialUpdated, this);
     }
 }
@@ -126,25 +129,24 @@ void Label::draw() {
 void Label::applyStyle() {
     Widget::applyStyle();
 
-    blockSignals(true);
-    auto it = m_styleRules.find(gCssColor);
-    if(it != m_styleRules.end()) {
-        setColor(StyleSheet::toColor(it->second.second));
+    TString value = styleValue(gCssColor);
+    if(!value.isEmpty()) {
+        setColor(StyleSheet::toColor(value));
     }
 
-    it = m_styleRules.find(gCssFontSize);
-    if(it != m_styleRules.end()) {
-        setFontSize(it->second.second.toInt());
+    value = styleValue(gCssFontSize);
+    if(!value.isEmpty()) {
+        setFontSize(value.toInt());
     }
 
-    it = m_styleRules.find(gCssWhiteSpace);
-    if(it != m_styleRules.end()) {
-        setWordWrap(it->second.second != "nowrap");
+    value = styleValue(gCssWhiteSpace);
+    if(!value.isEmpty()) {
+        setWordWrap(value != "nowrap");
     }
 
-    it = m_styleRules.find(gCssFontKerning);
-    if(it != m_styleRules.end()) {
-        setKerning(it->second.second != "none");
+    value = styleValue(gCssFontKerning);
+    if(!value.isEmpty()) {
+        setKerning(value != "none");
     }
     blockSignals(false);
 }
@@ -204,7 +206,7 @@ void Label::setFontSize(int size) {
         repaint();
 
 #ifdef SHARED_DEFINE
-        if(!isSubWidget() && !isSignalsBlocked()) {
+        if(!isSubWidget() && isEnableCssUpdate()) {
             StyleSheet::setStyleProperty(this, gCssFontSize, TString::number(m_fontSize) + "px");
         }
 #endif
@@ -225,7 +227,7 @@ void Label::setColor(const Vector4 &color) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         StyleSheet::setStyleProperty(this, gCssColor, StyleSheet::toColor(m_color));
     }
 #endif
@@ -281,7 +283,7 @@ void Label::setWordWrap(bool wrap) {
         repaint();
 
 #ifdef SHARED_DEFINE
-        if(!isSubWidget() && !isSignalsBlocked()) {
+        if(!isSubWidget() && isEnableCssUpdate()) {
             StyleSheet::setStyleProperty(this, gCssWhiteSpace, wrap ? "normal" : "nowrap");
         }
 #endif
@@ -324,7 +326,7 @@ void Label::setKerning(const bool enable) {
         repaint();
 
 #ifdef SHARED_DEFINE
-        if(!isSubWidget() && !isSignalsBlocked()) {
+        if(!isSubWidget() && isEnableCssUpdate()) {
             StyleSheet::setStyleProperty(this, gCssFontKerning, enable ? "normal" : "none");
         }
 #endif

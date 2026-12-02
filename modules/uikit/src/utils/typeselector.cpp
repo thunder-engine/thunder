@@ -28,14 +28,24 @@ TString TypeSelector::tagName() {
     return m_typeName;
 }
 
-bool TypeSelector::isMeet(Widget *widget) {
-    return widget->typeName() == m_typeName;
+bool TypeSelector::isMeet(Widget *widget) const {
+    const MetaObject *meta = widget->metaObject();
+    if(m_typeName == meta->name()) {
+        return true;
+    }
+    while((meta = meta->super())) {
+        if(m_typeName == meta->name()) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 bool TypeSelector::isBaseSelector() const {
     return true;
 }
 
-int TypeSelector::weight() {
-    return 1;
+SelectorWeight TypeSelector::weight() const {
+    return {0, 0, 1};
 }

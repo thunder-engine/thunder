@@ -116,7 +116,7 @@ void CheckBox::setIndicatorColor(const Vector4 &color) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         StyleSheet::setStyleProperty(this, gCssColor, StyleSheet::toColor(m_knobColor));
     }
 #endif
@@ -136,7 +136,7 @@ void CheckBox::setIndicatorSize(const Vector2 &size) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         updateStyleProperty(gCssIndicatorSize, m_knobSize.v, 2);
     }
 #endif
@@ -216,12 +216,10 @@ void CheckBox::applyStyle() {
     bool pixels;
     setIndicatorSize(styleBlock2Length(gCssIndicatorSize, m_knobSize, pixels));
 
-    blockSignals(true);
-    auto it = m_styleRules.find(gCssColor);
-    if(it != m_styleRules.end()) {
-        setIndicatorColor(StyleSheet::toColor(it->second.second));
+    TString value = styleValue(gCssColor);
+    if(!value.isEmpty()) {
+        setIndicatorColor(StyleSheet::toColor(value));
     }
-    blockSignals(false);
 }
 /*!
     \internal

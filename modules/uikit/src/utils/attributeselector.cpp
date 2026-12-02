@@ -19,6 +19,8 @@
 
 #include "components/widget.h"
 
+#include <sstream>
+
 AttributeSelector::AttributeSelector(const TString &key, const TString &value, AttributeFilterRule rule) {
     m_key = key;
     m_value = value;
@@ -26,7 +28,7 @@ AttributeSelector::AttributeSelector(const TString &key, const TString &value, A
     m_selectorType = Selector::AttributeSelector;
 }
 
-bool AttributeSelector::isMeet(Widget *widget) {
+bool AttributeSelector::isMeet(Widget *widget) const {
     TString key = m_key;
 
     if(key.isEmpty()) {
@@ -42,42 +44,51 @@ bool AttributeSelector::isMeet(Widget *widget) {
 
     TString propertyValue = meta->property(index).read(widget).toString();
 
-    bool ret = false;
     switch(m_filterRule) {
         case AttributeSelector::Equal: return (propertyValue == m_value);
         case AttributeSelector::DashMatch: {
-            if(propertyValue.indexOf('-') == -1) {
-                break;
+            if(propertyValue == m_value) {
+                return true;
             }
-            auto attrs = propertyValue.split('-');
-            return attrs.front() == m_value;
+            return propertyValue.size() > m_value.size() &&
+                    propertyValue.indexOf(m_value) == 0 &&
+                    propertyValue[m_value.size()] == '-';
         }
-        case AttributeSelector::Prefix: return (propertyValue.indexOf(m_value) == 0);
-        case AttributeSelector::Suffix: return (propertyValue.lastIndexOf(m_value) + m_value.length() == propertyValue.length());
+        case AttributeSelector::Prefix:
+            return !m_value.isEmpty() && propertyValue.indexOf(m_value) == 0;
+        case AttributeSelector::Suffix: {
+            if(m_value.isEmpty()) {
+                return false;
+            }
+            const int index = propertyValue.lastIndexOf(m_value);
+            return index >= 0 && index + m_value.length() == propertyValue.length();
+        }
         case AttributeSelector::Include: {
-            if(propertyValue.indexOf(' ') == -1) {
-                break;
+            if(m_value.isEmpty()) {
+                return false;
             }
 
-            for(const auto &attr : propertyValue.split(' ')) {
-                if(attr == m_value) {
+            std::istringstream stream(propertyValue.toStdString());
+            const std::string expected = m_value.toStdString();
+            std::string token;
+            while(stream >> token) {
+                if(token == expected) {
                     return true;
                 }
             }
-            break;
+            return false;
         }
-        case AttributeSelector::Substring: return (propertyValue.indexOf(m_value) != -1);
+        case AttributeSelector::Substring:
+            return !m_value.isEmpty() && propertyValue.indexOf(m_value) != -1;
         case AttributeSelector::NoRule: return true;
         default: return false;
     }
-
-    return ret;
 }
 
 bool AttributeSelector::isBaseSelector() const {
     return true;
 }
 
-int AttributeSelector::weight() {
-    return 10;
+SelectorWeight AttributeSelector::weight() const {
+    return {0, 1, 0};
 }

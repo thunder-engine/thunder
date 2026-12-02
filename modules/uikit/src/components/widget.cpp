@@ -47,8 +47,9 @@ namespace {
         FLAG_VISIBLE = 0x2,
         FLAG_SUB_WIDGET = 0x4,
         FLAG_DIRTY = 0x8,
-        FLAG_VPOLICY_SHIFT = 4,
-        FLAG_HPOLICY_SHIFT = 6,
+        FLAG_ENABLE_CSS_UPDATE = 0x16,
+        FLAG_VPOLICY_SHIFT = 5,
+        FLAG_HPOLICY_SHIFT = 7,
         FLAG_VPOLICY_MASK = 0x3 << FLAG_VPOLICY_SHIFT,
         FLAG_HPOLICY_MASK = 0x3 << FLAG_HPOLICY_SHIFT
     };
@@ -69,6 +70,7 @@ Widget *Widget::m_focusWidget = nullptr;
 Widget *Widget::m_dragSource = nullptr;
 TString Widget::m_dragMimeType;
 TString Widget::m_dragData;
+Widget::DragOperation Widget::m_dragOperation = Widget::DragMove;
 Vector2 Widget::m_mousePosition;
 Vector2 Widget::m_dragStartPosition;
 bool Widget::m_dragCandidate = false;
@@ -134,7 +136,8 @@ Widget::Widget() :
         m_canvas(nullptr),
         m_layout(nullptr),
         m_attachedLayout(nullptr),
-        m_flags(FLAG_ENABLED | FLAG_VISIBLE | FLAG_DIRTY) {
+        m_flags(FLAG_ENABLED | FLAG_VISIBLE | FLAG_DIRTY),
+        m_contextMenuEventAccepted(false) {
 
 }
 
@@ -154,9 +157,13 @@ Widget::~Widget() {
     }
 
     if(m_dragSource == this) {
+        if(m_dragActive) {
+            Input::mouseSetDragCursorEnabled(false);
+        }
         m_dragSource = nullptr;
         m_dragMimeType.clear();
         m_dragData.clear();
+        m_dragOperation = DragMove;
         m_dragCandidate = false;
         m_dragActive = false;
     }
@@ -170,15 +177,18 @@ Widget::~Widget() {
     Returns a textual description of widget style.
 */
 TString Widget::style() const {
-    TString result;
+    return m_style;
+}
+/*!
+    Sets a textual description of widget \a style.
+*/
+void Widget::setStyle(const TString &style) {
+    m_style = style;
 
-    for(auto &it : m_styleRules) {
-        if(it.second.first == 1000) {
-            result += TString(it.first) + ": " + it.second.second + ";";
-        }
+    if(m_canvas) {
+        StyleSheet *sheet = m_canvas->styleSheet();
+        sheet->resolve(this);
     }
-
-    return result;
 }
 /*!
     Returns a list of stylesheet class names attached to this widget.
@@ -466,7 +476,8 @@ Widget *Widget::focusWidget() {
     return m_focusWidget;
 }
 
-bool Widget::setDragCandidate(Widget *source, const TString &mimeType, const TString &data) {
+bool Widget::setDragCandidate(Widget *source, const TString &mimeType, const TString &data,
+                              DragOperation operation) {
     if(!source || mimeType.isEmpty() || data.isEmpty() || m_dragActive ||
        (m_dragCandidate && m_dragSource != source)) {
         return false;
@@ -475,6 +486,7 @@ bool Widget::setDragCandidate(Widget *source, const TString &mimeType, const TSt
     m_dragSource = source;
     m_dragMimeType = mimeType;
     m_dragData = data;
+    m_dragOperation = operation;
     m_dragStartPosition = m_mousePosition;
     m_dragCandidate = true;
     return true;
@@ -484,8 +496,20 @@ Vector2 Widget::mousePosition() {
     return m_mousePosition;
 }
 
+bool Widget::isDragActive() {
+    return m_dragActive;
+}
+
+TString Widget::dragMimeType() {
+    return m_dragMimeType;
+}
+
 bool Widget::isMouseButtonPressed(int button) {
     return gPressedMouseButtons.find(button) != gPressedMouseButtons.end();
+}
+
+void Widget::clearMouseButtonPressed(int button) {
+    gPressedMouseButtons.erase(button);
 }
 
 bool Widget::isKeyPressed(int keyCode) {
@@ -518,8 +542,12 @@ void Widget::finishDrag(bool dropped) {
     m_dragSource = nullptr;
     m_dragMimeType.clear();
     m_dragData.clear();
+    m_dragOperation = DragMove;
     m_dragCandidate = false;
     m_dragActive = false;
+    if(wasActive) {
+        Input::mouseSetDragCursorEnabled(false);
+    }
     if(wasActive && source) {
         source->onDragFinished(dropped);
     }
@@ -533,6 +561,7 @@ void Widget::cancelDragCandidate(Widget *source) {
         m_dragSource = nullptr;
         m_dragMimeType.clear();
         m_dragData.clear();
+        m_dragOperation = DragMove;
         m_dragCandidate = false;
     }
 }
@@ -650,6 +679,10 @@ void Widget::setParent(Object *parent, int32_t position, bool force) {
         }
         newParent->m_childWidgets.insert(insertAt, this);
         m_canvas = newParent->canvas();
+        if(m_canvas) {
+            m_canvas->resolveStyleSheet(this);
+            applyStyle();
+        }
     } else {
         m_canvas = nullptr;
     }
@@ -701,33 +734,48 @@ void Widget::childAdded(Widget *child) {
 }
 /*!
     \internal
-    Applies a new stylesheet \a rules to the widget.
-    A \a wieght parameter required to select rules between new one and existant.
+    Applies a new stylesheet \a property \a value to the widget.
+    A \a state parameter required to select rules between widgets states.
 */
-void Widget::addStyleRules(const std::map<TString, TString> &rules, uint32_t weight) {
-    for(auto rule : rules) {
-        auto it = m_styleRules.find(rule.first);
-        if(it == m_styleRules.end() || it->second.first <= weight) {
-            m_styleRules[rule.first] = std::make_pair(weight, rule.second);
+void Widget::addStyleRule(const TString &property, const TString &value, int state) {
+    auto it = m_styleRules.find(state);
+    if(it != m_styleRules.end()) {
+        std::unordered_map<TString, TString> &current = it->second;
+        auto ruleIt = current.find(property);
+        if(ruleIt != current.end()) {
+            ruleIt->second = value;
+        } else {
+            current[property] = value;
         }
-    }
-
-    for(auto it : m_childWidgets) {
-        if(it->isSubWidget()) {
-            it->addStyleRules(rules, weight);
-        }
+    } else {
+        m_styleRules[state] = {{property, value}};
     }
 }
 /*!
     \internal
-    Returns length for the stylesheet \a property.
+    Returns a style rule value for the particlular \a property.
+    A \a state parameter required to select rules between widgets states.
+*/
+TString Widget::styleValue(const TString &property, int state) {
+    auto it = m_styleRules.find(state);
+    if(it != m_styleRules.end()) {
+        auto styleIt = it->second.find(property);
+        if(styleIt != it->second.end()) {
+            return styleIt->second;
+        }
+    }
+    return TString();
+}
+/*!
+    \internal
+    Returns length for the stylesheet \a property for the particular \a state.
     Default \a value will be used in case of property will not be found.
     Parameter \a pixels contains a definition of unit of measurement.
 */
-float Widget::styleLength(const TString &property, float value, bool &pixels) {
-    auto it = m_styleRules.find(property);
-    if(it != m_styleRules.end()) {
-        return StyleSheet::toLength(it->second.second, pixels);
+float Widget::styleLength(const TString &property, float value, bool &pixels, int state) {
+    TString v = styleValue(property, state);
+    if(!v.isEmpty()) {
+        return StyleSheet::toLength(v, pixels);
     } else {
         pixels = true;
     }
@@ -735,16 +783,16 @@ float Widget::styleLength(const TString &property, float value, bool &pixels) {
 }
 /*!
     \internal
-    Returns length block for the stylesheet \a property.
+    Returns length block for the stylesheet \a property for the particular \a state.
     Default \a value will be used in case of property will not be found.
     Parameter \a pixels contains a definition of unit of measurement.
 */
-Vector2 Widget::styleBlock2Length(const TString &property, const Vector2 &value, bool &pixels) {
+Vector2 Widget::styleBlock2Length(const TString &property, const Vector2 &value, bool &pixels, int state) {
     Vector2 result(value);
 
-    auto it = m_styleRules.find(property);
-    if(it != m_styleRules.end()) {
-        auto list = it->second.second.split(' ');
+    TString v = styleValue(property, state);
+    if(!v.isEmpty()) {
+        auto list = v.split(' ');
 
         Vector2 value;
         if(list.size() == 1) {
@@ -759,16 +807,16 @@ Vector2 Widget::styleBlock2Length(const TString &property, const Vector2 &value,
 }
 /*!
     \internal
-    Returns length block for the stylesheet \a property.
+    Returns length block for the stylesheet \a property for the particular \a state.
     Default \a value will be used in case of property will not be found.
     Parameter \a pixels contains a definition of unit of measurement.
 */
-Vector4 Widget::styleBlock4Length(const TString &property, const Vector4 &value, bool &pixels) {
+Vector4 Widget::styleBlock4Length(const TString &property, const Vector4 &value, bool &pixels, int state) {
     Vector4 result(value);
 
-    auto it = m_styleRules.find(property);
-    if(it != m_styleRules.end()) {
-        auto array = it->second.second.split(' ');
+    TString v = styleValue(property, state);
+    if(!v.isEmpty()) {
+        auto array = v.split(' ');
         switch(array.size()) {
             case 1: {
                 result = Vector4(StyleSheet::toLength(array.front(), pixels));
@@ -798,7 +846,7 @@ Vector4 Widget::styleBlock4Length(const TString &property, const Vector4 &value,
     \internal
 */
 void Widget::updateStyleProperty(const TString &name, const float *v, int32_t size) {
-    if(!isSignalsBlocked() && !isSubWidget()) {
+    if(!isEnableCssUpdate() && !isSubWidget()) {
         TString data;
         for(uint32_t i = 0; i < size; i++) {
             data += TString::number((int)v[i]) + "px ";
@@ -890,6 +938,20 @@ bool Widget::dispatchMouseEvent(const Vector2 &pos, Event::Type type, int button
         float dy = pos.y - m_dragStartPosition.y;
         if(dx * dx + dy * dy >= 16.0f) {
             m_dragActive = true;
+            const NativeDragOperation operation = m_dragOperation == DragCopy ?
+                        NativeDragCopyOperation : NativeDragMoveOperation;
+            Input::mouseSetDragCursorEnabled(true, operation);
+            const NativeDragResult result = Input::startNativeDragDrop(
+                        [](void *context, int32_t x, int32_t y, NativeDragEvent event) {
+                Widget *source = static_cast<Widget *>(context);
+                Canvas *canvas = source ? source->canvas() : nullptr;
+                return canvas && canvas->dispatchNativeDragEvent(
+                            Vector2(static_cast<float>(x), static_cast<float>(y)),
+                            event);
+            }, m_dragSource, operation);
+            if(result != NativeDragNotStarted && result != NativeDragPending && m_dragActive) {
+                finishDrag(false);
+            }
         }
     }
 
@@ -936,10 +998,16 @@ bool Widget::dispatchContextMenuEvent(const Vector2 &pos) {
         return false;
     }
 
+    resetContextMenuEvent();
+
     for(auto it = m_childWidgets.rbegin(); it != m_childWidgets.rend(); ++it) {
         Widget *child = *it;
-        if(child && !dynamic_cast<TopMost *>(child) && child->dispatchContextMenuEvent(pos)) {
-            return true;
+        if(child && !dynamic_cast<TopMost *>(child) && child->isEnabled() && child->isVisible() &&
+           child->isHovered(pos)) {
+            if(child->dispatchContextMenuEvent(pos)) {
+                return true;
+            }
+            break;
         }
     }
 
@@ -951,7 +1019,19 @@ bool Widget::dispatchContextMenuEvent(const Vector2 &pos) {
     Vector2 eventPos(localPos.x, size().y - localPos.y);
     onContextMenuRequested(eventPos);
     contextMenuRequested(localPos);
-    return true;
+    return isContextMenuEventAccepted();
+}
+
+void Widget::acceptContextMenuEvent() {
+    m_contextMenuEventAccepted = true;
+}
+
+void Widget::resetContextMenuEvent() {
+    m_contextMenuEventAccepted = false;
+}
+
+bool Widget::isContextMenuEventAccepted() const {
+    return m_contextMenuEventAccepted;
 }
 
 void Widget::onContextMenuRequested(const Vector2 &position) {
@@ -970,9 +1050,7 @@ void Widget::setPosition(const Vector3 &position) {
         m_position = position;
         markDirty();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) {
-            updateStyleProperty(gCssPosition, position.v, 2);
-        }
+        updateStyleProperty(gCssPosition, position.v, 2);
 #endif
         repaint();
     }
@@ -1024,26 +1102,46 @@ void Widget::setScale(float scale) {
 /*!
     Returns the world position of the Widget.
 */
-Vector3 Widget::worldPosition() const { cleanDirty(); return m_worldTransform.position(); }
+Vector3 Widget::worldPosition() const {
+    cleanDirty();
+    return m_worldTransform.position();
+}
 /*!
     Returns the world rotation of the Widget.
 */
 float Widget::worldRotation() const {
-    cleanDirty(); return m_worldRotation;
+    cleanDirty();
+    return m_worldRotation;
 }
 /*!
     Returns the world scale of the Widget.
 */
 float Widget::worldScale() const {
-    cleanDirty(); return m_worldScale;
+    cleanDirty();
+    return m_worldScale;
 }
 /*!
     Returns the world transform of the Widget.
 */
-const Matrix4 &Widget::worldTransform() const { cleanDirty(); return m_worldTransform; }
-uint32_t Widget::hash() const { cleanDirty(); return m_hash; }
-const std::list<Widget *> &Widget::children() const { return m_childWidgets; }
-
+const Matrix4 &Widget::worldTransform() const {
+    cleanDirty();
+    return m_worldTransform;
+}
+uint32_t Widget::hash() const {
+    cleanDirty();
+    return m_hash;
+}
+const std::list<Widget *> &Widget::children() const {
+    return m_childWidgets;
+}
+/*!
+    Returns the \a state index; if the state does not exist, -1 is returned.
+    This method is used for cascading style sheets.
+*/
+int Widget::stateIndex(const TString &state) {
+    A_UNUSED(state);
+    return -1;
+}
 /*!
     Returns the size of the associated UI element.
 */
@@ -1054,6 +1152,7 @@ Vector2 Widget::size() const { return m_size; }
 */
 void Widget::setSize(const Vector2 &size) {
     Vector2 boundedSize(MAX(size.x, m_minimumSize.x), MAX(size.y, m_minimumSize.y));
+
     if(m_size != boundedSize) {
         if(m_attachedLayout || abs(m_anchors.x - m_anchors.z) <= EPSILON) {
             m_size.x = boundedSize.x;
@@ -1065,14 +1164,12 @@ void Widget::setSize(const Vector2 &size) {
             m_attachedLayout->invalidate();
         }
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) {
-            if(horizontalPolicy() == Fixed && verticalPolicy() == Fixed) {
-                updateStyleProperty(gCssSize, m_size.v, 2);
-            } else if(horizontalPolicy() == Fixed) {
-                updateStyleProperty(gCssWidth, &m_size.x, 1);
-            } else if(verticalPolicy() == Fixed) {
-                updateStyleProperty(gCssHeight, &m_size.y, 1);
-            }
+        if(horizontalPolicy() == Fixed && verticalPolicy() == Fixed) {
+            updateStyleProperty(gCssSize, m_size.v, 2);
+        } else if(horizontalPolicy() == Fixed) {
+            updateStyleProperty(gCssWidth, &m_size.x, 1);
+        } else if(verticalPolicy() == Fixed) {
+            updateStyleProperty(gCssHeight, &m_size.y, 1);
         }
 #endif
         markSizeDirty();
@@ -1153,7 +1250,7 @@ void Widget::setPivot(const Vector2 &pivot) {
         markDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssPivot, m_pivot.v, 2);
+        updateStyleProperty(gCssPivot, m_pivot.v, 2);
 #endif
     }
 }
@@ -1169,7 +1266,7 @@ void Widget::setMinAnchors(const Vector2 &anchors) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssMinAnchors, m_anchors.v, 2);
+        updateStyleProperty(gCssMinAnchors, m_anchors.v, 2);
 #endif
     }
 }
@@ -1185,7 +1282,7 @@ void Widget::setMaxAnchors(const Vector2 &anchors) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssMaxAnchors, &m_anchors.v[2], 2);
+        updateStyleProperty(gCssMaxAnchors, &m_anchors.v[2], 2);
 #endif
     }
 }
@@ -1205,10 +1302,8 @@ void Widget::setAnchors(const Vector2 &minimum, const Vector2 &maximum) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) {
-            if(minChanged) updateStyleProperty(gCssMinAnchors, m_anchors.v, 2);
-            if(maxChanged) updateStyleProperty(gCssMaxAnchors, &m_anchors.v[2], 2);
-        }
+        if(minChanged) updateStyleProperty(gCssMinAnchors, m_anchors.v, 2);
+        if(maxChanged) updateStyleProperty(gCssMaxAnchors, &m_anchors.v[2], 2);
 #endif
     }
 }
@@ -1222,7 +1317,7 @@ void Widget::setMargin(const Vector4 &margin) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssMargin, m_margin.v, 4);
+        updateStyleProperty(gCssMargin, m_margin.v, 4);
 #endif
     }
 }
@@ -1237,7 +1332,7 @@ void Widget::setBorder(const Vector4 &border) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssBorder, m_border.v, 4);
+        updateStyleProperty(gCssBorder, m_border.v, 4);
 #endif
     }
 }
@@ -1252,7 +1347,7 @@ void Widget::setPadding(const Vector4 &padding) {
         markSizeDirty();
         repaint();
 #ifdef SHARED_DEFINE
-        if(!isSignalsBlocked()) updateStyleProperty(gCssPadding, m_padding.v, 4);
+        updateStyleProperty(gCssPadding, m_padding.v, 4);
 #endif
     }
 }
@@ -1393,6 +1488,10 @@ void Widget::markSizeDirty() {
     }
 }
 
+bool Widget::isEnableCssUpdate() const {
+    return (m_flags & FLAG_ENABLE_CSS_UPDATE) != 0;
+}
+
 void Widget::setLayoutSize(const Vector2 &size) {
     Vector2 boundedSize(MAX(size.x, m_minimumSize.x), MAX(size.y, m_minimumSize.y));
     if(m_size != boundedSize) {
@@ -1512,17 +1611,20 @@ void Widget::applyGeometryStyle() {
     paddingValue.w = styleLength("padding-left", paddingValue.w, pixels);
     setPadding(paddingValue);
 
-    auto it = m_styleRules.find(gCssDisplay);
+    auto it = m_styleRules.find(0);
     if(it != m_styleRules.end()) {
-        if(it->second.second == "none") {
-            setVisible(false);
-        } else {
-            setVisible(true);
-            if(!m_layout) {
-                Layout *next = new Layout;
-                if(it->second.second == "block") next->setOrientation(Vertical);
-                else if(it->second.second == "inline") next->setOrientation(Horizontal);
-                setLayout(next);
+        auto ruleIt = it->second.find(gCssDisplay);
+        if(ruleIt != it->second.end()) {
+            if(ruleIt->second == "none") {
+                setVisible(false);
+            } else {
+                setVisible(true);
+                if(!m_layout) {
+                    Layout *next = new Layout;
+                    if(ruleIt->second == "block") next->setOrientation(Vertical);
+                    else if(ruleIt->second == "inline") next->setOrientation(Horizontal);
+                    setLayout(next);
+                }
             }
         }
     }

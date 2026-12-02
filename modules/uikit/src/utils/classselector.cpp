@@ -26,7 +26,7 @@ ClassSelector::ClassSelector(const TString &cls) {
     m_selectorType = Selector::ClassSelector;
 }
 
-bool ClassSelector::isMeet(Widget *widget) {
+bool ClassSelector::isMeet(Widget *widget) const {
     auto classes = widget->classes();
     return std::find(classes.begin(), classes.end(), m_class) != classes.end();
 }
@@ -35,6 +35,6 @@ bool ClassSelector::isBaseSelector() const {
     return true;
 }
 
-int ClassSelector::weight() {
-    return 10;
+SelectorWeight ClassSelector::weight() const {
+    return {0, 1, 0};
 }

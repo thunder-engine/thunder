@@ -63,17 +63,17 @@ class UIKIT_EXPORT Widget : public Object {
         A_PROPERTYEX(Sprite *, icon, Widget::icon, Widget::setIcon, "editor=Asset"),
         A_PROPERTY(bool, enabled, Widget::isEnabled, Widget::setEnabled),
         A_PROPERTY(bool, visible, Widget::isVisible, Widget::setVisible),
-        A_PROPERTY(Vector3, position, Widget::position, Widget::setPosition),
+        A_PROPERTYEX(Vector3, position, Widget::position, Widget::setPosition, "css=-uikit-position"),
         A_PROPERTY(float, rotation, Widget::rotation, Widget::setRotation),
         A_PROPERTY(float, scale, Widget::scale, Widget::setScale),
-        A_PROPERTY(Vector2, size, Widget::size, Widget::setSize),
+        A_PROPERTYEX(Vector2, size, Widget::size, Widget::setSize, "css=-uikit-size"),
         A_PROPERTY(Vector2, minimumSize, Widget::minimumSize, Widget::setMinimumSize),
-        A_PROPERTY(Vector2, minAnchors, Widget::minAnchors, Widget::setMinAnchors),
-        A_PROPERTY(Vector2, maxAnchors, Widget::maxAnchors, Widget::setMaxAnchors),
-        A_PROPERTY(Vector2, pivot, Widget::pivot, Widget::setPivot),
-        A_PROPERTY(Vector4, margin, Widget::margin, Widget::setMargin),
-        A_PROPERTY(Vector4, border, Widget::border, Widget::setBorder),
-        A_PROPERTY(Vector4, padding, Widget::padding, Widget::setPadding)
+        A_PROPERTYEX(Vector2, minAnchors, Widget::minAnchors, Widget::setMinAnchors, "css=-uikit-min-anchors"),
+        A_PROPERTYEX(Vector2, maxAnchors, Widget::maxAnchors, Widget::setMaxAnchors, "css=-uikit-max-anchors"),
+        A_PROPERTYEX(Vector2, pivot, Widget::pivot, Widget::setPivot, "css=-uikit-pivot"),
+        A_PROPERTYEX(Vector4, margin, Widget::margin, Widget::setMargin, "css=margin"),
+        A_PROPERTYEX(Vector4, border, Widget::border, Widget::setBorder, "css=border-width"),
+        A_PROPERTYEX(Vector4, padding, Widget::padding, Widget::setPadding, "css=padding")
     )
     A_METHODS(
         A_SLOT(Widget::lower),
@@ -88,6 +88,11 @@ class UIKIT_EXPORT Widget : public Object {
     )
 
 public:
+    enum DragOperation {
+        DragMove,
+        DragCopy
+    };
+
     enum Orientation {
         Horizontal,
         Vertical
@@ -109,6 +114,7 @@ public:
     }
 
     TString style() const;
+    void setStyle(const TString &style);
 
     const StringList &classes() const;
     void addClass(const TString &name);
@@ -135,6 +141,8 @@ public:
     float worldScale() const;
     const Matrix4 &worldTransform() const;
     const std::list<Widget *> &children() const;
+
+    virtual int stateIndex(const TString &state);
 
     Vector2 size() const;
     void setSize(const Vector2 &size);
@@ -174,17 +182,24 @@ public:
 
     virtual void update(const Vector2 &pos);
 
+    // Call from a context-menu handler to stop propagation to parent widgets.
+    void acceptContextMenuEvent();
+
     static Widget *focusWidget();
 
     static Vector2 mousePosition();
+    static bool isDragActive();
+    static TString dragMimeType();
     static bool isMouseButtonPressed(int button);
+    static void clearMouseButtonPressed(int button);
     static bool isKeyPressed(int keyCode);
     static bool isKeyDown(int keyCode);
     static bool isKeyUp(int keyCode);
     static bool isShiftPressed();
     static bool isControlPressed();
     static bool isAltPressed();
-    static bool setDragCandidate(Widget *source, const TString &mimeType, const TString &data);
+    static bool setDragCandidate(Widget *source, const TString &mimeType, const TString &data,
+                                 DragOperation operation = DragMove);
     static void finishDrag(bool dropped);
     static void cancelDragCandidate(Widget *source = nullptr);
 
@@ -218,6 +233,9 @@ protected:
 
     uint32_t hash() const;
 
+    void resetContextMenuEvent();
+    bool isContextMenuEventAccepted() const;
+
     virtual void boundChanged(const Vector2 &size);
 
     virtual void applyStyle();
@@ -233,9 +251,11 @@ protected:
     virtual void onContextMenuRequested(const Vector2 &position);
     virtual void onDragFinished(bool dropped) { A_UNUSED(dropped); }
 
-    float styleLength(const TString &key, float value, bool &pixels);
-    Vector2 styleBlock2Length(const TString &property, const Vector2 &value, bool &pixels);
-    Vector4 styleBlock4Length(const TString &property, const Vector4 &value, bool &pixels);
+    TString styleValue(const TString &property, int state = 0);
+
+    float styleLength(const TString &property, float value, bool &pixels, int state = 0);
+    Vector2 styleBlock2Length(const TString &property, const Vector2 &value, bool &pixels, int state = 0);
+    Vector4 styleBlock4Length(const TString &property, const Vector4 &value, bool &pixels, int state = 0);
 
     static void setFocusWidget(Widget *widget);
 
@@ -247,8 +267,10 @@ protected:
 
     static void iconUpdated(int state, void *ptr);
 
+    bool isEnableCssUpdate() const;
+
 protected:
-    std::map<TString, std::pair<uint32_t, TString>> m_styleRules;
+    std::unordered_map<int32_t, std::unordered_map<TString, TString>> m_styleRules;
 
     std::list<Widget *> m_childWidgets;
 
@@ -257,7 +279,7 @@ protected:
 private:
     static void beginInputFrame();
 
-    void addStyleRules(const std::map<TString, TString> &rules, uint32_t weight);
+    void addStyleRule(const TString &property, const TString &value, int state = 0);
     void applyGeometryStyle();
     bool isDirty() const;
     void setDirty(bool dirty) const;
@@ -275,6 +297,7 @@ private:
     friend class Layout;
 
     StringList m_classes;
+    TString m_style;
 
     mutable Matrix4 m_worldTransform;
     Vector3 m_position;
@@ -297,11 +320,13 @@ private:
 
     mutable uint32_t m_hash;
     mutable int m_flags;
+    bool m_contextMenuEventAccepted;
 
     static Widget *m_focusWidget;
     static Widget *m_dragSource;
     static TString m_dragMimeType;
     static TString m_dragData;
+    static DragOperation m_dragOperation;
     static Vector2 m_mousePosition;
     static Vector2 m_dragStartPosition;
     static bool m_dragCandidate;

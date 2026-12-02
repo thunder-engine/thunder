@@ -71,18 +71,6 @@ public:
     Button *tabButton(int index) const;
     int indexOf(Button *button) const;
 
-    Vector4 tabCornerRadius() const;
-    void setTabCornerRadius(const Vector4 &radius);
-
-    Vector4 tabBackgroundColor() const;
-    void setTabBackgroundColor(const Vector4 &color);
-
-    Vector4 tabPressedColor() const;
-    void setTabPressedColor(const Vector4 &color);
-
-    Vector4 tabHighlightedColor() const;
-    void setTabHighlightedColor(const Vector4 &color);
-
 public: //signals
     void currentChanged(int index);
 
@@ -97,8 +85,6 @@ protected:
     void draw() override;
 
     void composeComponent() override;
-
-    void applyStyle() override;
 
     void boundChanged(const Vector2 &size) override;
 
@@ -118,13 +104,7 @@ protected:
 private:
     std::list<Button *> m_tabs;
 
-    Vector4 m_tabCornerRadius;
-
     Vector4 m_tabPadding;
-
-    Vector4 m_tabBackgroundColor;
-    Vector4 m_tabPressedColor;
-    Vector4 m_tabHighlightedColor;
 
     Button *m_frontButton;
 

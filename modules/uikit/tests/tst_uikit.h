@@ -18,5 +18,6 @@
 #include "tst_canvas.h"
 #include "tst_foldout.h"
 #include "tst_layout.h"
+#include "tst_stylesheet.h"
 #include "tst_tabwidget.h"
 #include "tst_widget.h"

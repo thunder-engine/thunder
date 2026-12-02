@@ -91,7 +91,8 @@ bool CSSParser::parse() {
 			} else if (startSelector(token->type)) {
 				Selector* selector = getSelector(token);
 				if (!selector) {
-					return false;
+					success = false;
+					break;
 				}
 				syntaxStack.push(selector);
 				m_status = INSELECTOR;
@@ -123,7 +124,8 @@ bool CSSParser::parse() {
 					}
 					syntaxStack.push(s);
 				} else {
-					return false;
+					success = false;
+					break;
 				}
 			}
 			break;
@@ -199,7 +201,20 @@ bool CSSParser::parse() {
 		}
         token = m_lexer->token();
 	}
+	if(token->type == ERROR || m_status != START) {
+	    success = false;
+	}
     m_lexer->cleanResource();
+	while(!syntaxStack.empty()) {
+	    Selector *selector = syntaxStack.top();
+	    syntaxStack.pop();
+	    if(selector->type() != Selector::SignSelector) {
+	        delete selector;
+	    }
+	}
+	if(!success) {
+	    cleanRes();
+	}
 	return success;
 }
 
@@ -244,7 +259,7 @@ Selector *CSSParser::getSelector(Lex::CSSToken *token) {
         TString value;
 		char _status = _start;
         AttributeSelector::AttributeFilterRule rule = AttributeSelector::NoRule;
-        while(t->type != END || t->type != ERROR) {
+        while(t->type != END && t->type != ERROR) {
             switch(_status) {
                 case _start: {
                     if(t->type == WS) {
@@ -731,11 +746,17 @@ void CSSParser::pushSign(std::stack<Selector *> &stack,
 	if (!stack.size()) {
 		return;
 	}
-	if (!topHaveSign(stack)) {
-		SignSelector* s = new SignSelector(type);
-		stack.push(s);
-		m_signSelecors.push_back(s);
+	if(topHaveSign(stack)) {
+        auto sign = static_cast<SignSelector *>(stack.top());
+        if(sign->signType() != SignSelector::NormalInherit || type == SignSelector::NormalInherit) {
+            return;
+        }
+        stack.pop();
 	}
+
+	SignSelector* s = new SignSelector(type);
+	stack.push(s);
+	m_signSelecors.push_back(s);
 }
 
 void CSSParser::pushOperatedElement(std::stack<ASTNode *> &stack, Selector *head) {
@@ -765,6 +786,15 @@ void CSSParser::clean() {
 }
 
 void CSSParser::cleanRes() {
+    for(auto selector : m_selectors) {
+        delete selector;
+    }
+    for(auto keyword : m_keywords) {
+        delete keyword;
+    }
+    for(auto sign : m_signSelecors) {
+        delete sign;
+    }
 	m_selectors.clear();
 	m_keywords.clear();
 	m_signSelecors.clear();

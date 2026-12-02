@@ -25,10 +25,6 @@
 #define NAVI_SIZE 32
 
 namespace {
-    const char *gCssTabCornerRadius("tab-corner-radius");
-    const char *gCssTabBackgroundColor("tab-background-color");
-    const char *gCssTabPressedColor("tab-pressed-color");
-    const char *gCssTabHighlightedColor("tab-highlighted-color");
     const float gCloseButtonTextSpacing(12.0f);
 };
 
@@ -43,11 +39,7 @@ namespace {
 */
 
 TabBar::TabBar() :
-        m_tabCornerRadius(4.0f, 4.0f, 0.0f, 0.0f),
         m_tabPadding(3.0f, 8.0f, 3.0f, 8.0f),
-        m_tabBackgroundColor(0.32f, 0.32f, 0.32f, 1.0f),
-        m_tabPressedColor(0.49f, 0.49f, 0.49f, 1.0f),
-        m_tabHighlightedColor(0.38f, 0.38f, 0.38f, 1.0f),
         m_frontButton(nullptr),
         m_backButton(nullptr),
         m_currentIndex(-1),
@@ -102,12 +94,7 @@ int TabBar::insertTab(int index, const TString &title, Sprite *icon) {
         setSubWidget(button);
 
         button->setText(title);
-        button->setCorners(m_tabCornerRadius);
-        button->setFont(Engine::loadResource<Font>(".engine/Roboto.ttf"));
         button->setIcon(icon);
-        button->setBackgroundColor(tabBackgroundColor());
-        button->setPressedColor(tabPressedColor());
-        button->setHighlightedColor(tabHighlightedColor());
 
         if(m_showClose) {
             createCloseButton(button);
@@ -354,87 +341,6 @@ int TabBar::indexOf(Button *button) const {
     return -1;
 }
 /*!
-    Returns the corner radius for tabs.
-*/
-Vector4 TabBar::tabCornerRadius() const {
-    return m_tabCornerRadius;
-}
-/*!
-    Sets the corner \a radius for tabs.
-*/
-void TabBar::setTabCornerRadius(const Vector4 &radius) {
-    m_tabCornerRadius = radius;
-    for(auto it : m_tabs) {
-        it->setCorners(m_tabCornerRadius);
-    }
-#ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
-        updateStyleProperty(gCssTabCornerRadius, m_tabCornerRadius.v, 4);
-    }
-#endif
-}
-/*!
-    Returns the tab background color.
-*/
-Vector4 TabBar::tabBackgroundColor() const {
-    return m_tabBackgroundColor;
-}
-/*!
-    Sets the background \a color.
-*/
-void TabBar::setTabBackgroundColor(const Vector4 &color) {
-    m_tabBackgroundColor = color;
-    for(auto it : m_tabs) {
-        it->setBackgroundColor(m_tabBackgroundColor);
-    }
-#ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
-        updateStyleProperty(gCssTabBackgroundColor, m_tabBackgroundColor.v, 4);
-    }
-#endif
-}
-/*!
-    Returns the color used when the button is pressed.
-*/
-Vector4 TabBar::tabPressedColor() const {
-    return m_tabPressedColor;
-}
-/*!
-    Sets the \a color used when the button is pressed.
-*/
-void TabBar::setTabPressedColor(const Vector4 &color) {
-    m_tabPressedColor = color;
-    for(auto it : m_tabs) {
-        it->setPressedColor(m_tabPressedColor);
-    }
-#ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
-        updateStyleProperty(gCssTabPressedColor, m_tabPressedColor.v, 4);
-    }
-#endif
-}
-/*!
-    Returns the color used when the button is highlighted.
-*/
-Vector4 TabBar::tabHighlightedColor() const {
-    return m_tabHighlightedColor;
-}
-/*!
-    Sets the \a color used when the button is highlighted.
-*/
-void TabBar::setTabHighlightedColor(const Vector4 &color) {
-    m_tabHighlightedColor = color;
-    for(auto it : m_tabs) {
-        it->setHighlightedColor(m_tabHighlightedColor);
-    }
-#ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
-        updateStyleProperty(gCssTabHighlightedColor, m_tabHighlightedColor.v, 4);
-    }
-#endif
-}
-
-/*!
     \internal
 */
 bool TabBar::isHovered(const Vector2 &pos) {
@@ -564,23 +470,6 @@ void TabBar::composeComponent() {
 
         connect(m_backButton, _SIGNAL(clicked()), this, _SLOT(onBackClicked()));
     }
-}
-/*!
-    \internal
-*/
-void TabBar::applyStyle() {
-    Widget::applyStyle();
-
-    blockSignals(true);
-
-    auto it = m_styleRules.find(gCssTabCornerRadius);
-    if(it != m_styleRules.end()) {
-        bool pixels;
-        Vector4 radius = styleBlock4Length(gCssTabCornerRadius, m_tabCornerRadius, pixels);
-        setTabCornerRadius(radius);
-    }
-
-    blockSignals(false);
 }
 /*!
     \internal

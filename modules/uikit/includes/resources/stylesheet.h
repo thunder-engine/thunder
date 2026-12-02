@@ -42,8 +42,6 @@ public:
 
     void resolve(Widget *widget);
 
-    static void resolveInline(Widget *widget, const TString &style);
-
     static void setStyleProperty(Widget *widget, const TString &key, const TString &value);
 
     static Vector4 toColor(const TString &value);
@@ -55,7 +53,6 @@ private:
     void loadUserData(const VariantMap &data) override;
     VariantMap saveUserData() const override;
 
-private:
     TString m_data;
 
     void *m_parser;

@@ -24,9 +24,9 @@ class UniversalSelector: public Selector {
 public:
     UniversalSelector();
 
-    bool isMeet(Widget *widget) override;
+    bool isMeet(Widget *widget) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
 
 };
 

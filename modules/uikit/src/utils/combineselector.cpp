@@ -39,7 +39,7 @@ CombineSelector::~CombineSelector() {
         delete it;
     }
 
-    for(auto it : m_instanceSiblingList) {
+    for(auto it : m_instanceInhericalList) {
         delete it;
     }
 }
@@ -119,7 +119,7 @@ void CombineSelector::initialInstanceInhericalList(Selector *root, Selector *chi
     m_combineType = InstanceInherical;
 }
 
-bool CombineSelector::isMeet(Widget *widget) {
+bool CombineSelector::isMeet(Widget *widget) const {
     matchingWidgets.clear();
     Selector *before = CombineSelector::before();
     Selector *after = CombineSelector::after();
@@ -151,7 +151,17 @@ bool CombineSelector::isMeet(Widget *widget) {
         }
 
         switch(m_combineType) {
-            case CombineSelector::NormalSibling: break;
+            case CombineSelector::NormalSibling: {
+                for(const auto &sibling : parent->childWidgets()) {
+                    if(sibling == widget) {
+                        break;
+                    }
+                    if(before->isMeet(sibling)) {
+                        matchingWidgets.push_back(sibling);
+                    }
+                }
+                break;
+            }
             case CombineSelector::InstanceSibling: {
                 Widget *lastWidget = nullptr;
                 for(const auto &sibling : parent->childWidgets()) {
@@ -191,42 +201,23 @@ bool CombineSelector::isBaseSelector() const {
     return false;
 }
 
-int CombineSelector::weight() {
-    int w = 0;
-    std::list<Selector *>::iterator one;
-    std::list<Selector *>::iterator other;
-    do {
-        if (m_normalInhericalList.size() == 2) {
-            one = m_normalInhericalList.begin();
-            other = --m_normalInhericalList.end();
-            break;
-        }
-        if (m_instanceInhericalList.size() == 2) {
-            one = m_instanceInhericalList.begin();
-            other = --m_instanceInhericalList.end();
-            break;
-        }
-        if (m_normalSiblingList.size() == 2) {
-            one = m_normalSiblingList.begin();
-            other = --m_normalSiblingList.end();
-            break;
-        }
-        if (m_instanceSiblingList.size() == 2) {
-            one = m_instanceSiblingList.begin();
-            other = --m_instanceSiblingList.end();
-            break;
-        }
-    } while(0);
-
-    if(!*one || !*other) {
-        return w;
+SelectorWeight CombineSelector::weight() const {
+    Selector *left = before();
+    Selector *right = after();
+    SelectorWeight weight;
+    if(left && right) {
+        weight += left->weight();
+        weight += right->weight();
     }
-
-    w += (*one)->weight() + (*other)->weight();
-    return w;
+    return weight;
 }
 
-Selector* CombineSelector::before() {
+int CombineSelector::stateIndex() const {
+    Selector *selector = after();
+    return selector ? selector->stateIndex() : 0;
+}
+
+Selector* CombineSelector::before() const {
     do {
         if(m_normalInhericalList.size() == 2) {
             return *m_normalInhericalList.begin();
@@ -247,7 +238,7 @@ Selector* CombineSelector::before() {
     return nullptr;
 }
 
-Selector *CombineSelector::after() {
+Selector *CombineSelector::after() const {
     do {
         if(m_normalInhericalList.size() == 2) {
             return *(--m_normalInhericalList.end());

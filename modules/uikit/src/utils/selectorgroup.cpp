@@ -17,8 +17,6 @@
 */
 #include "utils/selectorgroup.h"
 
-#include <algorithm>
-
 GroupSelector::GroupSelector() {
     m_selectorType = Selector::SelectorGroup;
 }
@@ -38,11 +36,11 @@ void GroupSelector::addSelector(Selector *s) {
     m_selectors.push_back(s);
 }
 
-bool GroupSelector::isMeet(Widget *widget) {
-    for(const auto &s : m_selectors) {
-        if(s->isMeet(widget)) {
-            targetSelector = (std::find(m_selectors.begin(), m_selectors.end(), s) - m_selectors.begin());
-
+bool GroupSelector::isMeet(Widget *widget) const {
+    targetSelector = static_cast<unsigned int>(m_selectors.size());
+    for(size_t i = 0; i < m_selectors.size(); ++i) {
+        if(m_selectors[i]->isMeet(widget)) {
+            targetSelector = static_cast<unsigned int>(i);
             return true;
         }
     }
@@ -53,10 +51,22 @@ bool GroupSelector::isBaseSelector() const {
     return false;
 }
 
-int GroupSelector::weight() {
-    if(m_selectors.size() < targetSelector + 1) {
-        return 0;
+SelectorWeight GroupSelector::weight() const {
+    if(m_selectors.size() <= targetSelector) {
+        return {};
     }
 
     return m_selectors[targetSelector]->weight();
+}
+
+int GroupSelector::stateIndex() const {
+    if(m_selectors.size() <= targetSelector) {
+        return 0;
+    }
+
+    return m_selectors[targetSelector]->stateIndex();
+}
+
+const std::vector<Selector *> &GroupSelector::selectors() const {
+    return m_selectors;
 }
