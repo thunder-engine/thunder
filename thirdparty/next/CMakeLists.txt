@@ -10,7 +10,7 @@ file(GLOB ${PROJECT_NAME}_srcFiles
     "src/analytics/*.cpp"
 )
 
-file(GLOB ${PROJECT_NAME}_osFiles
+file(GLOB ${PROJECT_NAME}_osFiles CONFIGURE_DEPENDS
     "src/os/*.cpp"
 )
 
@@ -41,6 +41,7 @@ if(desktop)
 
     # macOS-specific configurations
     if(APPLE)
+        set_source_files_properties(src/os/nativedragdrop.mm PROPERTIES COMPILE_FLAGS "-fblocks")
         set_target_properties(${PROJECT_NAME}-editor PROPERTIES
             MACOSX_RPATH TRUE
             SUFFIX ".dylib"
@@ -51,13 +52,17 @@ if(desktop)
         target_sources(${PROJECT_NAME}-editor PRIVATE
             src/os/clipboard.mm
             src/os/menubar.mm
+            src/os/nativedragcursor.mm
+            src/os/nativedragdrop.mm
             src/os/standardpaths.mm
         )
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework Foundation" "-framework AppKit" objc)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         find_package(PkgConfig REQUIRED)
         pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE PkgConfig::GTK3)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE PkgConfig::GTK3 X11 Xcursor)
+    elseif(WIN32)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid)
     endif()
 
     # Solve build error using Clang on BSDs
@@ -93,14 +98,23 @@ add_library(${PROJECT_NAME} STATIC ${${PROJECT_NAME}_srcFiles})
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
 
 if(desktop)
-    target_sources(${PROJECT_NAME} PRIVATE src/os/clipboard.cpp)
+    target_sources(${PROJECT_NAME} PRIVATE
+        src/os/clipboard.cpp
+        src/os/nativedragdrop.cpp
+        src/os/nativedragcursor.cpp
+        src/os/systeminfo.cpp
+    )
     if(APPLE)
-        target_sources(${PROJECT_NAME} PRIVATE src/os/clipboard.mm)
+        target_sources(${PROJECT_NAME} PRIVATE
+            src/os/clipboard.mm
+            src/os/nativedragcursor.mm
+            src/os/nativedragdrop.mm
+        )
         target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Foundation" "-framework AppKit" objc)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::GTK3)
+        target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
-        target_link_libraries(${PROJECT_NAME} PRIVATE User32)
+        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid)
     endif()
 endif()
 

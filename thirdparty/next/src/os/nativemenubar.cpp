@@ -75,6 +75,36 @@ bool triggerMenuShortcut(NativeMenu *menu, int key, int modifiers) {
         return result;
     }
 
+    std::wstring shortcutText(const NativeMenu::Item &item) {
+        std::wstring result;
+        if(item.shortcutModifiers & 0x0002) result += L"Ctrl+";
+        if(item.shortcutModifiers & 0x0004) result += L"Alt+";
+        if(item.shortcutModifiers & 0x0001) result += L"Shift+";
+        if(item.shortcutModifiers & 0x0008) result += L"Super+";
+
+        if((item.shortcut >= 'A' && item.shortcut <= 'Z') ||
+           (item.shortcut >= '0' && item.shortcut <= '9')) {
+            result += static_cast<wchar_t>(item.shortcut);
+        } else if(item.shortcut >= 290 && item.shortcut <= 314) {
+            result += L"F" + std::to_wstring(item.shortcut - 289);
+        } else {
+            switch(item.shortcut) {
+                case 32: result += L"Space"; break;
+                case 256: result += L"Esc"; break;
+                case 257: result += L"Enter"; break;
+                case 258: result += L"Tab"; break;
+                case 259: result += L"Backspace"; break;
+                case 261: result += L"Delete"; break;
+                case 262: result += L"Right"; break;
+                case 263: result += L"Left"; break;
+                case 264: result += L"Down"; break;
+                case 265: result += L"Up"; break;
+                default: return std::wstring();
+            }
+        }
+        return result;
+    }
+
     bool appendMenuItems(HMENU nativeMenu, NativeMenu *menu, WindowMenu &state) {
         const auto &items = menu->items();
         for(size_t index = 0; index < items.size(); ++index) {
@@ -105,7 +135,11 @@ bool triggerMenuShortcut(NativeMenu *menu, int key, int modifiers) {
                     flags |= item.checked ? MF_CHECKED : MF_UNCHECKED;
                 }
                 const UINT_PTR id = g_nextCommandId++;
-                const std::wstring title = toWide(item.text);
+                std::wstring title = toWide(item.text);
+                const std::wstring shortcut = shortcutText(item);
+                if(!shortcut.empty()) {
+                    title += L"\t" + shortcut;
+                }
                 if(!AppendMenuW(nativeMenu, flags, id, title.c_str())) {
                     return false;
                 }
