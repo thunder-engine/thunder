@@ -94,7 +94,7 @@ namespace {
 
             TString style = node.attribute(gStyle).as_string();
             if(!style.isEmpty()) {
-                StyleSheet::resolveInline(widget, style);
+                widget->setStyle(style);
             }
         }
 
