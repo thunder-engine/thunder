@@ -688,7 +688,6 @@ void TreeView::update(const Vector2 &pos) {
 
 void TreeView::updateDropTarget(const Vector2 &position, const TString &mimeType) {
     ModelIndex dropTarget;
-    int dropPosition = -1;
     ItemViewDelegate::DropIndicator dropIndicator = ItemViewDelegate::NoDropIndicator;
     const int row = mimeType.isEmpty() ? -1 : indexAtPosition(position);
     const ItemData *item = getItemData(row);
@@ -699,7 +698,7 @@ void TreeView::updateDropTarget(const Vector2 &position, const TString &mimeType
         if(m_content) {
             contentPosition += m_content->position();
         }
-        dropPosition = static_cast<int>(contentPosition.y) - row * m_rowHeight;
+        int dropPosition = static_cast<int>(contentPosition.y) - row * m_rowHeight;
         if(mimeType == m_dropIndicatorMimeType) {
             if(dropPosition < DropIndicatorEdge) {
                 dropIndicator = ItemViewDelegate::DropBefore;
