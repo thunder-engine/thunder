@@ -93,6 +93,19 @@ void PlatformAdaptor::mouseSetCursor(Input::CursorShape shape) {
     A_UNUSED(shape);
 }
 
+void PlatformAdaptor::mouseSetDragCursorEnabled(bool enabled, NativeDragOperation operation) {
+    A_UNUSED(enabled);
+    A_UNUSED(operation);
+}
+
+NativeDragResult PlatformAdaptor::startNativeDragDrop(NativeDragCallback callback, void *context,
+                                                      NativeDragOperation operation) {
+    A_UNUSED(callback);
+    A_UNUSED(context);
+    A_UNUSED(operation);
+    return NativeDragNotStarted;
+}
+
 uint32_t PlatformAdaptor::joystickCount() const {
     return 0;
 }

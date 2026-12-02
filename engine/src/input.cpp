@@ -117,6 +117,15 @@ void Input::mouseLockCursor(bool lock) {
 void Input::mouseSetCursor(CursorShape shape) {
     s_pPlatform->mouseSetCursor(shape);
 }
+
+void Input::mouseSetDragCursorEnabled(bool enabled, NativeDragOperation operation) {
+    s_pPlatform->mouseSetDragCursorEnabled(enabled, operation);
+}
+
+NativeDragResult Input::startNativeDragDrop(NativeDragCallback callback, void *context,
+                                            NativeDragOperation operation) {
+    return s_pPlatform->startNativeDragDrop(callback, context, operation);
+}
 /*!
     Returns the state of mouse \a button.
     Example code:

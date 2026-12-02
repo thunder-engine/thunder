@@ -69,6 +69,10 @@ public:
     virtual bool mouseButtonDoubleClick(int code) const;
     virtual void mouseLockCursor(bool lock);
     virtual void mouseSetCursor(Input::CursorShape shape);
+    virtual void mouseSetDragCursorEnabled(bool enabled,
+                                           NativeDragOperation operation = NativeDragMoveOperation);
+    virtual NativeDragResult startNativeDragDrop(NativeDragCallback callback, void *context,
+                                                 NativeDragOperation operation);
 
     virtual uint32_t joystickCount() const;
     virtual uint32_t joystickButtons(int index) const;
