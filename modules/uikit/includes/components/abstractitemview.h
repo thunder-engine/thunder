@@ -91,6 +91,7 @@ public:
     void setAcceptDrops(bool enabled);
     void setDragMimeType(const TString &mimeType);
     void setDragDataRole(int role);
+    void setDragOperation(Widget::DragOperation operation);
     void setDropMimeTypes(const StringList &mimeTypes);
 
     virtual Vector2 cellSize() const;
@@ -114,7 +115,7 @@ protected:
 
     virtual void onDelegateAreaClicked(const ModelIndex &index, const TString &area);
 
-    bool beginEditing(const ModelIndex &index, Widget *geometry);
+    bool beginEditing(const ModelIndex &index, const Vector2 &position, const Vector2 &size);
     void cancelEditing();
     void composeComponent() override;
     void onEditingFinished();
@@ -148,6 +149,7 @@ protected:
     TString m_dragMimeType;
     StringList m_dropMimeTypes;
     int m_dragDataRole;
+    Widget::DragOperation m_dragOperation;
     bool m_dragEnabled;
     bool m_acceptDrops;
 

@@ -79,7 +79,7 @@ Menu::Menu() :
         m_selectionMaterial(nullptr),
         m_checkInstanceBuffer(),
         m_arrowInstanceBuffer(),
-        m_fontSize(14),
+        m_fontSize(12),
         m_hoveredIndex(-1),
         m_selectedIndex(-1),
         m_openSubmenu(nullptr),
@@ -99,6 +99,8 @@ Menu::Menu() :
         m_textMaterial = material->createInstance();
         int sdf = 0;
         m_textMaterial->setInteger(gUseSDF, &sdf);
+        const Vector4 color(1.0f);
+        m_textMaterial->setVector4(gColor, &color);
         material->subscribe(&Menu::materialUpdated, this);
     }
 
@@ -122,7 +124,7 @@ Menu::Menu() :
         frameMaterial->subscribe(&Menu::materialUpdated, this);
     }
 
-    setBackgroundColor(Vector4(0.14f, 0.14f, 0.14f, 1.0f));
+    //setBackgroundColor(Vector4(0.14f, 0.14f, 0.14f, 1.0f));
 
 }
 
@@ -558,12 +560,16 @@ void Menu::draw() {
                 TString label;
                 label += m_items[i].action ? m_items[i].action->text() : m_items[i].label;
                 const TString shortcut = m_items[i].action ? m_items[i].action->shortcutText() : TString();
-                if(m_items[i].type != MenuItem::Submenu && !shortcut.isEmpty()) {
-                    label += TString("    ") + shortcut;
-                }
                 const bool enabled = !m_items[i].action || m_items[i].action->isEnabled();
                 settings.color = enabled ? m_textColor : m_textColor * 0.45f;
                 m_font->composeMesh(m_textMesh, label, settings);
+                if(m_items[i].type != MenuItem::Submenu && !shortcut.isEmpty()) {
+                    Font::Settings shortcutSettings = settings;
+                    shortcutSettings.alignment = Alignment::Right | Alignment::Middle;
+                    shortcutSettings.boundaries.x = size.x - 20.0f;
+                    shortcutSettings.offset.x = 0.0f;
+                    m_font->composeMesh(m_textMesh, shortcut, shortcutSettings);
+                }
                 settings.offset.y += m_rowHeight;
             } else {
                 settings.offset.y += m_separatorHeight;

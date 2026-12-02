@@ -45,11 +45,15 @@ class UIKIT_EXPORT MenuBar : public Widget {
 public:
     class UIKIT_EXPORT MenuModel {
     public:
-        void addAction(const TString &text, const std::function<void()> &handler = {});
+        size_t addAction(const TString &text, const std::function<void()> &handler = {},
+                         int shortcut = 0, int shortcutModifiers = 0);
+        void setActionText(size_t index, const TString &text);
+        void setActionEnabled(size_t index, bool enabled);
         size_t addCheckableAction(const TString &text, const std::function<void()> &handler = {},
                                   bool checked = false);
         void setActionChecked(size_t index, bool checked);
         MenuModel *addMenu(const TString &title);
+        void clear();
         void addSeparator();
 
     private:

@@ -19,9 +19,8 @@
 #define TREEVIEW_H
 
 #include <abstractitemview.h>
+#include <components/itemviewdelegate.h>
 #include <vector>
-
-class ItemViewDelegate;
 
 class UIKIT_EXPORT TreeView : public AbstractItemView {
     A_OBJECT(TreeView, AbstractItemView, UI)
@@ -34,6 +33,8 @@ class UIKIT_EXPORT TreeView : public AbstractItemView {
     A_NOENUMS()
 
 public:
+    static constexpr int DropIndicatorEdge = 4;
+
     TreeView();
     ~TreeView();
 
@@ -55,6 +56,10 @@ public:
     ItemViewDelegate *delegate() const;
     void setDelegate(ItemViewDelegate *delegate);
 
+    ItemViewDelegate::DropIndicator dropIndicator() const;
+    ModelIndex dropTargetIndex() const;
+    void setDropIndicatorMimeType(const TString &mimeType);
+
 protected:
     bool onMouseDown(int x, int y) override;
     bool onMouseUp(int x, int y) override;
@@ -69,6 +74,7 @@ protected:
     void boundChanged(const Vector2 &size) override;
     void activateCurrentItem() override;
     void onVScrollChanged(int value) override;
+    bool onDrop(const TString &mimeType, const TString &data, int x, int y) override;
 
     Vector2 cellSize() const override;
     void onDragFinished(bool dropped) override;
@@ -76,11 +82,7 @@ protected:
 private:
     struct ItemData {
         ModelIndex index;
-        ItemViewDelegate *delegate;
-
-        ItemData() : delegate(nullptr) {}
-        explicit ItemData(const ModelIndex &idx)
-            : index(idx), delegate(nullptr) {}
+        explicit ItemData(const ModelIndex &idx) : index(idx) {}
     };
 
     void rebuildItems();
@@ -95,21 +97,27 @@ private:
     void setExpanded(const ModelIndex &index, bool expanded);
     void toggleExpanded(int row);
     Vector2 viewportSize();
-    void clearDelegates();
+    void updateRendererItems();
+    void attachDelegate();
+    void updateDropTarget(const Vector2 &position, const TString &mimeType);
 
     ItemData *getItemData(int row);
     const ItemData *getItemData(int row) const;
 
 private:
     std::vector<ItemData> m_itemsData;
+    std::vector<ItemViewDelegate::Item> m_renderItems;
     std::list<ModelIndex> m_expandedIndexes;
 
-    ItemViewDelegate *m_defaultDelegate;
     ItemViewDelegate *m_delegate;
+    ModelIndex m_dropTargetIndex;
+    ModelIndex m_hoveredIndex;
+    TString m_dropIndicatorMimeType;
 
     int m_rowHeight;
     int m_indentation;
     int m_firstVisibleIndex;
+    ItemViewDelegate::DropIndicator m_dropIndicator;
 
     bool m_isPressed;
     bool m_dirtyItems;

@@ -72,9 +72,25 @@ MenuBar::MenuModel::MenuModel(MenuBar *owner, NativeMenu *menu) :
         m_menu(menu) {
 }
 
-void MenuBar::MenuModel::addAction(const TString &text, const std::function<void()> &handler) {
+size_t MenuBar::MenuModel::addAction(const TString &text, const std::function<void()> &handler,
+                                     int shortcut, int shortcutModifiers) {
+    if(!m_menu) {
+        return 0;
+    }
+    const size_t index = m_menu->items().size();
+    m_menu->addAction(text, handler, false, false, shortcut, shortcutModifiers);
+    return index;
+}
+
+void MenuBar::MenuModel::setActionText(size_t index, const TString &text) {
     if(m_menu) {
-        m_menu->addAction(text, handler);
+        m_menu->setActionText(index, text);
+    }
+}
+
+void MenuBar::MenuModel::setActionEnabled(size_t index, bool enabled) {
+    if(m_menu) {
+        m_menu->setActionEnabled(index, enabled);
     }
 }
 
@@ -100,6 +116,12 @@ MenuBar::MenuModel *MenuBar::MenuModel::addMenu(const TString &title) {
         return nullptr;
     }
     return m_owner->createMenuModel(m_menu->addMenu(title));
+}
+
+void MenuBar::MenuModel::clear() {
+    if(m_menu) {
+        m_menu->clear();
+    }
 }
 
 void MenuBar::MenuModel::addSeparator() {
