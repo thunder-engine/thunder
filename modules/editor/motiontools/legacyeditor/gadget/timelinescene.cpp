@@ -138,7 +138,7 @@ void TimelineScene::updateMaxDuration() {
     m_rulerItem->setMaxDuration(duration);
 }
 
-void TimelineScene::setModel(TimelineController *model) {
+void TimelineScene::setModel(LegacyTimelineController *model) {
     m_model = model;
 }
 

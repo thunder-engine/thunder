@@ -10,7 +10,7 @@ class KeyFrame;
 class PlayHead;
 class TreeRow;
 
-class TimelineController;
+class LegacyTimelineController;
 
 class TimelineScene : public QGraphicsScene {
     Q_OBJECT
@@ -36,8 +36,8 @@ public:
 
     void updateMaxDuration();
 
-    TimelineController *model() const { return m_model; }
-    void setModel(TimelineController *model);
+    LegacyTimelineController *model() const { return m_model; }
+    void setModel(LegacyTimelineController *model);
 
 signals:
     void headPositionChanged(uint32_t value);
@@ -66,7 +66,7 @@ private:
     QGraphicsLinearLayout *m_layoutTree;
     QGraphicsLinearLayout *m_layoutTimeline;
 
-    TimelineController *m_model;
+    LegacyTimelineController *m_model;
 
     QGraphicsWidget *m_widgetRoot;
     Ruler *m_rulerItem;

@@ -6,14 +6,16 @@
 #include <editor/assetmanager.h>
 #include <editor/assetconverter.h>
 
-bool compareTracks(const AnimationTrack &first, const AnimationTrack &second) {
+#include "legacytimelineedit.h"
+
+bool legacyCompareTracks(const AnimationTrack &first, const AnimationTrack &second) {
     if(first.path() == second.path()) {
         return first.property() < second.property();
     }
     return first.path() < second.path();
 }
 
-TimelineController::TimelineController(TimelineEdit *editor) :
+LegacyTimelineController::LegacyTimelineController(LegacyTimelineEdit *editor) :
         m_clip(nullptr),
         m_rootActor(nullptr),
         m_clipSettings(nullptr),
@@ -21,7 +23,7 @@ TimelineController::TimelineController(TimelineEdit *editor) :
 
 }
 
-uint32_t TimelineController::findNear(uint32_t current, bool backward) {
+uint32_t LegacyTimelineController::findNear(uint32_t current, bool backward) {
     uint32_t result = 0;
     if(m_clip) {
         if(backward) {
@@ -59,7 +61,7 @@ uint32_t TimelineController::findNear(uint32_t current, bool backward) {
     return result;
 }
 
-void TimelineController::setClip(AnimationClip *clip) {
+void LegacyTimelineController::setClip(AnimationClip *clip) {
     m_clip = clip;
 
     if(m_clip) {
@@ -70,17 +72,17 @@ void TimelineController::setClip(AnimationClip *clip) {
     emit updated();
 }
 
-void TimelineController::setRoot(Actor *root) {
+void LegacyTimelineController::setRoot(Actor *root) {
     m_rootActor = root;
 }
 
-void TimelineController::removeItems(const std::list<int> &rows) {
+void LegacyTimelineController::removeItems(const std::list<int> &rows) {
     if(!isReadOnly()) {
-        undoRedo()->push(new UndoRemoveItems(rows, this, tr("Remove Properties").toStdString()));
+        m_editor->undoRedo()->push(new LegacyUndoRemoveItems(rows, this, tr("Remove Properties").toStdString()));
     }
 }
 
-AnimationCurve::KeyFrame *TimelineController::key(int32_t track, int32_t index) {
+AnimationCurve::KeyFrame *LegacyTimelineController::key(int32_t track, int32_t index) {
     if(track >= 0) {
         if(m_clip->tracks().size() > size_t(track)) {
             AnimationTrack &t = m_clip->tracks().at(track);
@@ -92,18 +94,18 @@ AnimationCurve::KeyFrame *TimelineController::key(int32_t track, int32_t index) 
     return nullptr;
 }
 
-void TimelineController::commitKey(int row, int index, float value, float left, float right, uint32_t position) {
+void LegacyTimelineController::commitKey(int row, int index, float value, float left, float right, uint32_t position) {
     AnimationCurve::KeyFrame *k = key(row, index);
     if(!isReadOnly() && k) {
-        undoRedo()->push(new UndoUpdateKey(row, index, {value}, {left}, {right}, position, this, tr("Update Keyframe").toStdString()));
+        m_editor->undoRedo()->push(new LegacyUndoUpdateKey(row, index, {value}, {left}, {right}, position, this, tr("Update Keyframe").toStdString()));
     }
 }
 
-bool TimelineController::isReadOnly() const {
+bool LegacyTimelineController::isReadOnly() const {
     return (m_clipSettings) ? m_clipSettings->isReadOnly() : false;
 }
 
-void TimelineController::propertyUpdated(Object *object, const QString &path, const QString &property, uint32_t position) {
+void LegacyTimelineController::propertyUpdated(Object *object, const QString &path, const QString &property, uint32_t position) {
     const MetaObject *meta = object->metaObject();
     int32_t index = meta->indexOfProperty(qPrintable(property));
     if(index >= 0) {
@@ -186,14 +188,14 @@ void TimelineController::propertyUpdated(Object *object, const QString &path, co
             curve.m_keys.push_back(key);
 
             tracks.push_back(track);
-            std::sort(tracks.begin(), tracks.end(), compareTracks);
+            std::sort(tracks.begin(), tracks.end(), legacyCompareTracks);
         }
 
-        undoRedo()->push(new UndoUpdateItems(tracks, this, tr("Update Properties").toStdString()));
+        m_editor->undoRedo()->push(new LegacyUndoUpdateItems(tracks, this, tr("Update Properties").toStdString()));
     }
 }
 
-void UndoUpdateKey::undo() {
+void LegacyUndoUpdateKey::undo() {
     AnimationCurve::KeyFrame *k = m_controller->key(m_row, m_index);
     if(k) {
         *k = m_key;
@@ -202,7 +204,7 @@ void UndoUpdateKey::undo() {
     }
 }
 
-void UndoUpdateKey::redo() {
+void LegacyUndoUpdateKey::redo() {
     AnimationTrack &track = m_controller->clip()->tracks().at(m_row);
 
     AnimationCurve::KeyFrame *k = &track.curve().m_keys[m_index];
@@ -217,7 +219,7 @@ void UndoUpdateKey::redo() {
     m_controller->updated();
 }
 
-void UndoRemoveItems::undo() {
+void LegacyUndoRemoveItems::undo() {
     int i = 0;
 
     AnimationTracks &tracks = m_controller->clip()->tracks();
@@ -229,7 +231,7 @@ void UndoRemoveItems::undo() {
     m_controller->updated();
 }
 
-void UndoRemoveItems::redo() {
+void LegacyUndoRemoveItems::redo() {
     m_tracks.clear();
 
     AnimationTracks &tracks = m_controller->clip()->tracks();
@@ -244,11 +246,11 @@ void UndoRemoveItems::redo() {
     m_controller->updated();
 }
 
-void UndoUpdateItems::undo() {
+void LegacyUndoUpdateItems::undo() {
     redo();
 }
 
-void UndoUpdateItems::redo() {
+void LegacyUndoUpdateItems::redo() {
     AnimationClip *clip = m_controller->clip();
     if(clip) {
         AnimationTracks save = clip->tracks();
@@ -260,7 +262,7 @@ void UndoUpdateItems::redo() {
     }
 }
 
-void UndoInsertKey::undo() {
+void LegacyUndoInsertKey::undo() {
     AnimationCurve &curve = (*std::next(m_controller->clip()->tracks().begin(), m_row)).curve();
 
     for(auto index : m_indices) {
@@ -272,7 +274,7 @@ void UndoInsertKey::undo() {
     m_controller->updated();
 }
 
-void UndoInsertKey::redo() {
+void LegacyUndoInsertKey::redo() {
     m_indices.clear();
 
     AnimationTrack &track = (*std::next(m_controller->clip()->tracks().begin(), m_row));
@@ -282,7 +284,7 @@ void UndoInsertKey::redo() {
     m_controller->updated();
 }
 
-void UndoInsertKey::insertKey(AnimationCurve &curve) {
+void LegacyUndoInsertKey::insertKey(AnimationCurve &curve) {
     AnimationCurve::KeyFrame key;
     key.m_position = m_position;
     key.m_value = { curve.valueFloat(key.m_position) };

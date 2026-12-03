@@ -159,10 +159,10 @@ void KeyFrameEditor::writeSettings() {
     settings.setValue("timeline.splitter", m_splitter->saveState());
 }
 
-void KeyFrameEditor::setController(TimelineController *model) {
+void KeyFrameEditor::setController(LegacyTimelineController *model) {
     m_model = model;
     m_scene->setModel(m_model);
-    connect(m_model, &TimelineController::updated, this, &KeyFrameEditor::onClipUpdated, Qt::UniqueConnection);
+    connect(m_model, &LegacyTimelineController::updated, this, &KeyFrameEditor::onClipUpdated, Qt::UniqueConnection);
 }
 
 void KeyFrameEditor::setPosition(uint32_t position) {
@@ -242,14 +242,14 @@ void KeyFrameEditor::onKeyPositionChanged(float delta) {
 void KeyFrameEditor::onInsertKeyframe(int row, float position) {
     if(!m_model->isReadOnly() && row >= 0) {
         if(!m_model->clip()->tracks().empty()) {
-            m_model->undoRedo()->push(new UndoInsertKey(row, position, m_model, tr("Insert Keyframe").toStdString()));
+            m_model->undoRedo()->push(new LegacyUndoInsertKey(row, position, m_model, tr("Insert Keyframe").toStdString()));
         }
     }
 }
 
 void KeyFrameEditor::onDeleteSelectedKey() {
     if(!m_model->isReadOnly()) {
-        m_model->undoRedo()->push(new UndoDeleteSelectedKey(m_scene, tr("Delete Selected Keyframe").toStdString()));
+        m_model->undoRedo()->push(new LegacyUndoDeleteSelectedKey(m_scene, tr("Delete Selected Keyframe").toStdString()));
     }
 }
 
@@ -307,7 +307,7 @@ void UndoKeyPositionChanged::redo() {
     m_scene->update();
 }
 
-void UndoDeleteSelectedKey::undo() {
+void LegacyUndoDeleteSelectedKey::undo() {
     std::set<float> positions;
     std::set<TimelineRow *> rows;
     for(auto &it : m_keys) {
@@ -349,7 +349,7 @@ void UndoDeleteSelectedKey::undo() {
     m_scene->update();
 }
 
-void UndoDeleteSelectedKey::redo() {
+void LegacyUndoDeleteSelectedKey::redo() {
     m_keys.clear();
     for(auto &it : m_scene->selectedKeyframes()) {
         TimelineRow *timelineRow = it->treeRow()->timelineItem();

@@ -21,7 +21,7 @@ public:
     KeyFrameEditor(QWidget *parent = nullptr);
     ~KeyFrameEditor();
 
-    void setController(TimelineController *model);
+    void setController(LegacyTimelineController *model);
 
     void setReadOnly(bool flag);
     void setPosition(uint32_t position);
@@ -56,7 +56,7 @@ private:
 private:
     QSplitter *m_splitter;
 
-    TimelineController *m_model;
+    LegacyTimelineController *m_model;
 
     TimelineScene *m_scene;
 
@@ -84,9 +84,9 @@ protected:
 
 };
 
-class UndoDeleteSelectedKey : public UndoCommand {
+class LegacyUndoDeleteSelectedKey : public UndoCommand {
 public:
-    UndoDeleteSelectedKey(TimelineScene *scene, const TString &name, UndoCommand *parent = nullptr) :
+    LegacyUndoDeleteSelectedKey(TimelineScene *scene, const TString &name, UndoCommand *parent = nullptr) :
             UndoCommand(name, parent),
             m_scene(scene) {
 
