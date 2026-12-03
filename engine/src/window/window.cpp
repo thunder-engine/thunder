@@ -39,7 +39,9 @@
 #include <GLFW/glfw3native.h>
 #elif defined(__linux__)
 #define GLFW_EXPOSE_NATIVE_X11
+#define Window X11Window
 #include <GLFW/glfw3native.h>
+#undef Window
 #endif
 
 /*! 
