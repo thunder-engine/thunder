@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <shader version="14">
     <properties>
+        <property name="mainColor" type="vec4" />
         <property name="weight" type="float" />
         <property name="useSdf" type="int" />
         <property name="mainTexture" binding="0" type="texture2d" />
@@ -42,7 +43,7 @@ void main() {
     return;
 #endif
 
-    color = vec4(_color.xyz, mask * _color.w);
+    color = vec4(_color.xyz, mask * _color.w) * mainColor;
 }
 ]]></fragment>
     <vertex><![CDATA[
