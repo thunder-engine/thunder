@@ -1,0 +1,70 @@
+{
+	"guid": "{03045717-34e2-4541-ad3f-3c35e3957e6a}",
+	"id": 336631054,
+	"md5": "{95fb2f40-d6a1-8f42-cb50-add03b0e1acb}",
+	"meta": {
+		"Icon": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [16.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Filter": {
+		        "borderMax": {
+			        "Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+			        "Vector2": [0.000000,0.000000]
+			},
+			"max": {
+			        "Vector2": [32.000000,16.000000]
+			},
+			"min": {
+			        "Vector2": [16.000000,0.000000]
+			},
+			"pivot": {
+			        "Vector2": [0.500000,0.500000]
+			}
+		},
+		"Find": {
+		        "borderMax": {
+			        "Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+			        "Vector2": [0.000000,0.000000]
+			},
+			"max": {
+			        "Vector2": [48.000000,16.000000]
+			},
+			"min": {
+			        "Vector2": [32.000000,0.000000]
+			},
+			"pivot": {
+			        "Vector2": [0.500000,0.500000]
+			}
+		}
+	},
+	"settings": {
+		"compressed": false,
+		"filtering": 1,
+		"mipMaping": false,
+		"pixelsPerUnit": 1,
+		"type": 2,
+		"wrap": 1
+	},
+	"subitems": {
+	},
+	"type": "Texture",
+	"version": 11
+}

@@ -1,0 +1,173 @@
+{
+	"guid": "{03001c37-c838-40b7-b318-88dcf2c44680}",
+	"id": -1895000515,
+	"md5": "{5f074638-e9b8-85dd-386f-633a105b39ce}",
+	"meta": {
+		"DisableSelection": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [48.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [32.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"EyeClose": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [32.000000,32.000000]
+			},
+			"min": {
+				"Vector2": [16.000000,16.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"EyeOpen": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [48.000000,32.000000]
+			},
+			"min": {
+				"Vector2": [32.000000,16.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Icon": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [16.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Locked": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [64.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [48.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Selection": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [32.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [16.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Unlocked": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [64.000000,32.000000]
+			},
+			"min": {
+				"Vector2": [48.000000,16.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		}
+	},
+	"settings": {
+		"compressed": false,
+		"filtering": 1,
+		"mipMaping": false,
+		"pixelsPerUnit": 1,
+		"type": 2,
+		"wrap": 1
+	},
+	"subitems": {
+		"DisableSelection": [
+			"{060870b4-7179-4ae9-8afd-8fd7bbbbe7b9}",
+			"Sprite",
+			111634790
+		],
+		"EyeClose": [
+			"{0602f10f-fed9-4b30-97a3-2d5bbd8c1ea8}",
+			"Sprite",
+			1248661232
+		],
+		"EyeOpen": [
+			"{060d371b-3cfb-49ca-bc64-a658613e90a0}",
+			"Sprite",
+			-186507487
+		],
+		"Icon": [
+			"{0603b0be-4e6f-4afd-9421-a71e1e8db565}",
+			"Sprite",
+			-96523570
+		],
+		"Locked": [
+			"{0607a5ca-9912-423e-8d7a-68d468fdcf67}",
+			"Sprite",
+			-1575846016
+		],
+		"Selection": [
+			"{06003243-eace-42db-b6a8-782b24776876}",
+			"Sprite",
+			-1395809602
+		],
+		"Unlocked": [
+			"{060f39c2-8ad6-41f1-a342-d78e9db248fa}",
+			"Sprite",
+			-262507982
+		]
+	},
+	"type": "Texture",
+	"version": 11
+}

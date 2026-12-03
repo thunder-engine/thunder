@@ -1,0 +1,63 @@
+{
+	"guid": "{030abee3-dd4e-4893-bfc6-fb953baedd7b}",
+	"id": 1909625390,
+	"md5": "{8cb4dbe5-f0bd-997b-3371-84a3053ca3f6}",
+	"meta": {
+		"Document": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [256.000000,128.000000]
+			},
+			"min": {
+				"Vector2": [128.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		},
+		"Folder": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [128.000000,128.000000]
+			},
+			"min": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		}
+	},
+	"settings": {
+		"compressed": false,
+		"filtering": 1,
+		"mipMaping": false,
+		"pixelsPerUnit": 1,
+		"type": 2,
+		"wrap": 1
+	},
+	"subitems": {
+		"Document": [
+			"{060cb8ee-78ed-4e7c-847e-1e8ba7161e4e}",
+			"Sprite",
+			280282440
+		],
+		"Folder": [
+			"{060d3060-f430-4f75-a0a2-ac6ef31390a9}",
+			"Sprite",
+			555577240
+		]
+	},
+	"type": "Texture",
+	"version": 11
+}
