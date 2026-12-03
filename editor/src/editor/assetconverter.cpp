@@ -28,7 +28,9 @@
 
 #include "config.h"
 
+#include <engine.h>
 #include <pugixml.hpp>
+#include <sprite.h>
 #include <sstream>
 
 #include <json.h>
@@ -152,6 +154,23 @@ bool AssetConverterSettings::isCode() const {
 */
 bool AssetConverterSettings::isDir() const {
     return m_dir;
+}
+/*!
+    Returns the UI icon associated with this asset.
+*/
+Sprite *AssetConverterSettings::icon() const {
+    if(isDir()) {
+        static Sprite *folder = Engine::loadResource<Sprite>(".editor/documents.png/Folder");
+        return folder;
+    }
+    return documentIcon();
+}
+/*!
+    Returns the generic UI icon for a document.
+*/
+Sprite *AssetConverterSettings::documentIcon() {
+    static Sprite *document = Engine::loadResource<Sprite>(".editor/documents.png/Document");
+    return document;
 }
 /*!
     Returns list of type names for this asset (default returns "Invalid" if type is invalid).

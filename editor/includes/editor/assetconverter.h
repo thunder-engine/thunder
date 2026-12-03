@@ -25,6 +25,7 @@
 
 class Actor;
 class AssetConverterSettings;
+class Sprite;
 
 class EDITOR_EXPORT AssetConverter : public Object {
 public:
@@ -88,6 +89,8 @@ public:
     virtual bool isCode() const;
 
     virtual bool isDir() const;
+    virtual Sprite *icon() const;
+    static Sprite *documentIcon();
 
     TString source() const;
     void setSource(const TString &source);

@@ -18,6 +18,7 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/next/inc/math"
     "../thirdparty/next/inc/core"
     "../thirdparty/next/inc/anim"
+    "../thirdparty/next/inc/os"
     "../thirdparty/zlib/src"
     "../thirdparty/minizip"
     "../thirdparty/pugixml/src"
