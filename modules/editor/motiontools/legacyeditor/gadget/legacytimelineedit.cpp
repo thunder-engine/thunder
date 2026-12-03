@@ -1,5 +1,5 @@
-#include "timelineedit.h"
-#include "ui_timelineedit.h"
+#include "legacytimelineedit.h"
+#include "ui_legacytimelineedit.h"
 
 #include <json.h>
 #include <file.h>
@@ -15,10 +15,10 @@
 #include "timelinecontroller.h"
 #include "keyframeeditor.h"
 
-TimelineEdit::TimelineEdit(QWidget *parent) :
+LegacyTimelineEdit::LegacyTimelineEdit(QWidget *parent) :
         LegacyEditorGadget(parent),
-        ui(new Ui::TimelineEdit),
-        m_model(new TimelineController(this)) {
+        ui(new Ui::LegacyTimelineEdit),
+        m_model(new LegacyTimelineController(this)) {
 
     ui->setupUi(this);
     ui->pause->setVisible(false);
@@ -36,33 +36,33 @@ TimelineEdit::TimelineEdit(QWidget *parent) :
 
     ui->timeEdit->setValidator(new QIntValidator(0, INT32_MAX, this));
 
-    connect(m_model, &TimelineController::rebind, this, &TimelineEdit::onRebind);
+    connect(m_model, &LegacyTimelineController::rebind, this, &LegacyTimelineEdit::onRebind);
 
-    connect(ui->valueEdit, &QLineEdit::editingFinished, this, &TimelineEdit::onKeyChanged);
-    connect(ui->timeEdit, &QLineEdit::editingFinished, this, &TimelineEdit::onKeyChanged);
+    connect(ui->valueEdit, &QLineEdit::editingFinished, this, &LegacyTimelineEdit::onKeyChanged);
+    connect(ui->timeEdit, &QLineEdit::editingFinished, this, &LegacyTimelineEdit::onKeyChanged);
 
-    connect(ui->clipBox, &QComboBox::textActivated, this, &TimelineEdit::onClipChanged);
+    connect(ui->clipBox, &QComboBox::textActivated, this, &LegacyTimelineEdit::onClipChanged);
 
-    connect(ui->widget, &KeyFrameEditor::keySelectionChanged, this, &TimelineEdit::onSelectKey);
-    connect(ui->widget, &KeyFrameEditor::rowsSelected, this, &TimelineEdit::onRowsSelected);
-    connect(ui->widget, &KeyFrameEditor::headPositionChanged, this, &TimelineEdit::setPosition);
+    connect(ui->widget, &KeyFrameEditor::keySelectionChanged, this, &LegacyTimelineEdit::onSelectKey);
+    connect(ui->widget, &KeyFrameEditor::rowsSelected, this, &LegacyTimelineEdit::onRowsSelected);
+    connect(ui->widget, &KeyFrameEditor::headPositionChanged, this, &LegacyTimelineEdit::setPosition);
 
     connect(ui->deleteKey, &QToolButton::clicked, ui->widget, &KeyFrameEditor::onDeleteSelectedKey);
 
     ui->toolBar->hide();
 }
 
-TimelineEdit::~TimelineEdit() {
+LegacyTimelineEdit::~LegacyTimelineEdit() {
     saveClip();
 
     delete ui;
 }
 
-Object::ObjectList TimelineEdit::selected() {
+Object::ObjectList LegacyTimelineEdit::selected() {
     return m_selectedObjects;
 }
 
-void TimelineEdit::saveClip() {
+void LegacyTimelineEdit::saveClip() {
     AnimationClip *clip = m_model->clip();
     if(clip) {
         File file(Editor::assets()->uuidToPath(Engine::reference(clip)));
@@ -75,7 +75,7 @@ void TimelineEdit::saveClip() {
     }
 }
 
-Animator *TimelineEdit::findAnimator(Object *object) {
+Animator *LegacyTimelineEdit::findAnimator(Object *object) {
     Animator *result = object->findChild<Animator *>(false);
     if(!result) {
         Object *parent = object->parent();
@@ -86,11 +86,11 @@ Animator *TimelineEdit::findAnimator(Object *object) {
     return result;
 }
 
-void TimelineEdit::onUpdated() {
+void LegacyTimelineEdit::onUpdated() {
     onSelectionChanged();
 }
 
-void TimelineEdit::onSelectionChanged() {
+void LegacyTimelineEdit::onSelectionChanged() {
     if(m_timerId) {
         killTimer(m_timerId);
         m_timerId   = 0;
@@ -106,7 +106,7 @@ void TimelineEdit::onSelectionChanged() {
     setAnimator(result);
 }
 
-void TimelineEdit::updateClips() {
+void LegacyTimelineEdit::updateClips() {
     m_clips.clear();
 
     if(m_animator) {
@@ -144,11 +144,11 @@ void TimelineEdit::updateClips() {
     on_begin_clicked();
 }
 
-uint32_t TimelineEdit::position() const {
+uint32_t LegacyTimelineEdit::position() const {
     return m_position;
 }
 
-void TimelineEdit::setPosition(uint32_t position) {
+void LegacyTimelineEdit::setPosition(uint32_t position) {
     m_position = position;
 
     if(m_animator) {
@@ -172,7 +172,7 @@ void TimelineEdit::setPosition(uint32_t position) {
     emit updated();
 }
 
-void TimelineEdit::setAnimator(Animator *animator) {
+void LegacyTimelineEdit::setAnimator(Animator *animator) {
     bool enable = (animator != nullptr);
 
     ui->begin->setEnabled(enable);
@@ -208,7 +208,7 @@ void TimelineEdit::setAnimator(Animator *animator) {
     }
 }
 
-void TimelineEdit::onObjectsChanged(const TString &property, Variant value) {
+void LegacyTimelineEdit::onObjectsChanged(const TString &property, Variant value) {
     if(m_currentEditor) {
         for(auto it : m_currentEditor->selected()) {
             onPropertyUpdated(it, property);
@@ -216,7 +216,7 @@ void TimelineEdit::onObjectsChanged(const TString &property, Variant value) {
     }
 }
 
-void TimelineEdit::onPropertyUpdated(Object *object, const TString &property) {
+void LegacyTimelineEdit::onPropertyUpdated(Object *object, const TString &property) {
     if(object) {
         if(object == m_animator) {
             updateClips();
@@ -234,11 +234,11 @@ void TimelineEdit::onPropertyUpdated(Object *object, const TString &property) {
     }
 }
 
-void TimelineEdit::onRebind() {
+void LegacyTimelineEdit::onRebind() {
     setPosition(m_position);
 }
 
-void TimelineEdit::onSelectKey(int row, int index) {
+void LegacyTimelineEdit::onSelectKey(int row, int index) {
     m_row = row;
     m_ind = index;
 
@@ -254,7 +254,7 @@ void TimelineEdit::onSelectKey(int row, int index) {
     ui->flatKey->setEnabled(key != nullptr);
 }
 
-void TimelineEdit::onRowsSelected(QStringList list) {
+void LegacyTimelineEdit::onRowsSelected(QStringList list) {
     m_selectedObjects.clear();
     if(m_animator) {
         for(auto &it : list) {
@@ -270,7 +270,7 @@ void TimelineEdit::onRowsSelected(QStringList list) {
     emit objectsSelected(false);
 }
 
-void TimelineEdit::onClipChanged(const QString &clip) {
+void LegacyTimelineEdit::onClipChanged(const QString &clip) {
     m_currentClip = clip.toStdString();
     m_position = 0;
     if(m_animator) {
@@ -283,7 +283,7 @@ void TimelineEdit::onClipChanged(const QString &clip) {
     }
 }
 
-void TimelineEdit::onKeyChanged() {
+void LegacyTimelineEdit::onKeyChanged() {
     AnimationCurve::KeyFrame *key = m_model->key(m_row, m_ind);
     if(key) {
         float delta = ui->valueEdit->text().toFloat() - key->m_value.front();
@@ -293,7 +293,7 @@ void TimelineEdit::onKeyChanged() {
     }
 }
 
-void TimelineEdit::timerEvent(QTimerEvent *) {
+void LegacyTimelineEdit::timerEvent(QTimerEvent *) {
     AnimationClip *clip = m_model->clip();
     if(clip) {
         int32_t ms = position() + 60;
@@ -304,7 +304,7 @@ void TimelineEdit::timerEvent(QTimerEvent *) {
     }
 }
 
-void TimelineEdit::on_play_clicked() {
+void LegacyTimelineEdit::on_play_clicked() {
     if(m_timerId) {
         killTimer(m_timerId);
         m_timerId = 0;
@@ -313,7 +313,7 @@ void TimelineEdit::on_play_clicked() {
     }
 }
 
-void TimelineEdit::on_begin_clicked() {
+void LegacyTimelineEdit::on_begin_clicked() {
     if(m_animator) {
         auto it = m_clips.find(m_currentClip);
         if(it != m_clips.end()) {
@@ -323,22 +323,22 @@ void TimelineEdit::on_begin_clicked() {
     }
 }
 
-void TimelineEdit::on_end_clicked() {
+void LegacyTimelineEdit::on_end_clicked() {
     AnimationClip *clip = m_model->clip();
     if(clip) {
         setPosition(clip->duration());
     }
 }
 
-void TimelineEdit::on_previous_clicked() {
+void LegacyTimelineEdit::on_previous_clicked() {
     setPosition(m_model->findNear(position(), true));
 }
 
-void TimelineEdit::on_next_clicked() {
+void LegacyTimelineEdit::on_next_clicked() {
     setPosition(m_model->findNear(position()));
 }
 
-TString TimelineEdit::pathTo(Object *src, Object *dst) {
+TString LegacyTimelineEdit::pathTo(Object *src, Object *dst) {
     TString result;
     if(src != dst) {
         TString parent = pathTo(src, dst->parent());
@@ -351,7 +351,7 @@ TString TimelineEdit::pathTo(Object *src, Object *dst) {
     return result;
 }
 
-void TimelineEdit::on_flatKey_clicked() {
+void LegacyTimelineEdit::on_flatKey_clicked() {
     AnimationCurve::KeyFrame *key = m_model->key(m_row, m_ind);
     if(key) {
         for(int i = 0; i < key->m_value.size(); i++) {
@@ -360,16 +360,16 @@ void TimelineEdit::on_flatKey_clicked() {
     }
 }
 
-void TimelineEdit::on_breakKey_clicked() {
+void LegacyTimelineEdit::on_breakKey_clicked() {
 
 }
 
-void TimelineEdit::changeEvent(QEvent *event) {
+void LegacyTimelineEdit::changeEvent(QEvent *event) {
     if(event->type() == QEvent::LanguageChange) {
         ui->retranslateUi(this);
     }
 }
 
-void TimelineEdit::on_timeEdit_editingFinished() {
+void LegacyTimelineEdit::on_timeEdit_editingFinished() {
     setPosition(ui->timeEdit->text().toUInt());
 }

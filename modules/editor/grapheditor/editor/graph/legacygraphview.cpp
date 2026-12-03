@@ -101,7 +101,9 @@ LegacyGraphView::LegacyGraphView(QWidget *editor) :
         m_editor(nullptr),
         m_updateLinks(false) {
 
-    m_controller = new LegacyGraphController(this);
+    LegacyGraphController *controller = new LegacyGraphController();
+    controller->setView(this);
+    m_controller = controller;
     m_controller->activateCamera(1, true);
     m_controller->setGridAxis(LegacyCameraController::Axis::Z);
     m_controller->blockRotations(true);
@@ -229,7 +231,9 @@ void LegacyGraphView::buildLink(NodeWidget *node, int port) {
 
         if(n1 != n2) {
             if(p1->m_out) {
-                m_editor->undoRedo()->push(new CreateLink(g->node(n1), n1->portPosition(p1), g->node(n2), port, ctrl));
+                m_editor->undoRedo()->push(new CreateLink(g->node(n1), n1->portPosition(p1),
+                                                          g->node(n2), port,
+                                                          ctrl->commandContext()));
                 NodePort *p2 = n2->port(port);
                 if(p2) {
                     PortWidget *w2 = static_cast<PortWidget *>(p2->m_widget);
@@ -238,7 +242,9 @@ void LegacyGraphView::buildLink(NodeWidget *node, int port) {
                     }
                 }
             } else {
-                m_editor->undoRedo()->push(new CreateLink(g->node(n2), port, g->node(n1), n1->portPosition(p1), ctrl));
+                m_editor->undoRedo()->push(new CreateLink(g->node(n2), port, g->node(n1),
+                                                          n1->portPosition(p1),
+                                                          ctrl->commandContext()));
                 widget->portUpdate();
             }
         }
@@ -250,7 +256,8 @@ void LegacyGraphView::buildLink(NodeWidget *node, int port) {
             GraphNode *n2 = node->node();
 
             if(n1 != n2) {
-                m_editor->undoRedo()->push(new CreateLink(g->node(n1), -1, g->node(n2), -1, ctrl));
+                m_editor->undoRedo()->push(new CreateLink(g->node(n1), -1, g->node(n2), -1,
+                                                          ctrl->commandContext()));
             }
 
             cancelLinkCreation();
@@ -291,7 +298,8 @@ void LegacyGraphView::deleteLink(NodeWidget *node, int port) {
         }
     }
 
-    m_editor->undoRedo()->push(new DeleteLinks(links, static_cast<LegacyGraphController *>(m_controller)));
+    m_editor->undoRedo()->push(new DeleteLinks(
+            links, static_cast<LegacyGraphController *>(m_controller)->commandContext()));
 
     for(auto it : widgets) {
         it->portUpdate();
@@ -434,7 +442,8 @@ void LegacyGraphView::onCutAction() {
             selection.push_back(g->node(node));
         }
     }
-    m_editor->undoRedo()->push(new DeleteNodes(selection, controller, Engine::translate("Cut Nodes")));
+    m_editor->undoRedo()->push(new DeleteNodes(selection, controller->commandContext(),
+                                               Engine::translate("Cut Nodes")));
 }
 
 void LegacyGraphView::onCopyAction() {
@@ -454,14 +463,16 @@ void LegacyGraphView::onPasteAction() {
 
     const std::string &data = controller->copyData();
 
-    m_editor->undoRedo()->push(new PasteNodes(data, localPos.x, localPos.y, controller));
+    m_editor->undoRedo()->push(new PasteNodes(data, localPos.x, localPos.y,
+                                              controller->commandContext()));
 }
 
 void LegacyGraphView::onObjectsChanged(const Object::ObjectList &objects, const TString &property, const Variant &value) {
     TString name(Engine::translate("Change %1").arg(objects.front()->name()));
 
     m_editor->undoRedo()->push(new ChangeNodeProperty(objects, property, value,
-                                                      static_cast<LegacyGraphController *>(m_controller), name));
+                                                      static_cast<LegacyGraphController *>(m_controller)->commandContext(),
+                                                      name));
 }
 
 void LegacyGraphView::onComponentSelected() {
@@ -486,16 +497,21 @@ void LegacyGraphView::onComponentSelected() {
             NodePort *p1 = portWidget->port();
             GraphNode *n1 = p1->m_node;
 
-            m_editor->undoRedo()->push(new CreateNode(type, localPos.x, localPos.y, controller, g->node(n1), n1->portPosition(p1), p1->m_out));
+            m_editor->undoRedo()->push(new CreateNode(
+                    type, localPos.x, localPos.y, controller->commandContext(), g->node(n1),
+                    n1->portPosition(p1), p1->m_out));
         } else {
             NodeWidget *nodeWidget = dynamic_cast<NodeWidget *>(widget);
             if(nodeWidget) {
-                m_editor->undoRedo()->push(new CreateNode(type, localPos.x, localPos.y, controller, g->node(nodeWidget->node()), -1, true));
+                m_editor->undoRedo()->push(new CreateNode(
+                        type, localPos.x, localPos.y, controller->commandContext(),
+                        g->node(nodeWidget->node()), -1, true));
             }
         }
         cancelLinkCreation();
     } else {
-        m_editor->undoRedo()->push(new CreateNode(type, localPos.x, localPos.y, controller));
+        m_editor->undoRedo()->push(new CreateNode(type, localPos.x, localPos.y,
+                                                  controller->commandContext()));
     }
 
     m_createMenu->hide();

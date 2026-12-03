@@ -8,16 +8,18 @@
 
 #include "converter/effectbuilder.h"
 #include "editor/legacyparticleedit.h"
+//#include "editor/particleedit.h"
 
 static const char *meta = \
 "{"
 "   \"module\": \"ParticleTools\","
-"   \"version\": \"1.0\","
+"   \"version\": \"2.0\","
 "   \"description\": \"Particle Tools plugin\","
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"EffectBuilder\": \"converter\","
-"       \"LegacyParticleEdit\": \"legacyeditor\""
+"       \"LegacyParticleEdit\": \"legacyeditor\","
+"       \"ParticleEdit\": \"editor\""
 "   }"
 "}";
 
@@ -39,6 +41,8 @@ void *ParticleTools::getObject(const char *name) {
         return new EffectBuilder;
     } else if(strcmp(name, "LegacyParticleEdit") == 0) {
         return new LegacyParticleEdit;
+    } else if(strcmp(name, "ParticleEdit") == 0) {
+        //return new ParticleEdit;
     }
     return nullptr;
 }

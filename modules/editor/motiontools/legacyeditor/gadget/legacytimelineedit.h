@@ -1,5 +1,5 @@
-#ifndef TIMELINEEDIT_H
-#define TIMELINEEDIT_H
+#ifndef LEGACYTIMELINEEDIT_H
+#define LEGACYTIMELINEEDIT_H
 
 #include "armature.h"
 #include <QMenu>
@@ -13,21 +13,21 @@
 
 class Animator;
 class NativeBehaviour;
-class TimelineController;
+class LegacyTimelineController;
 
 class AnimationClip;
 class UndoCommand;
 
 namespace Ui {
-    class TimelineEdit;
+    class LegacyTimelineEdit;
 }
 
-class TimelineEdit : public LegacyEditorGadget {
+class LegacyTimelineEdit : public LegacyEditorGadget {
     Q_OBJECT
 
 public:
-    explicit TimelineEdit(QWidget *parent = nullptr);
-    ~TimelineEdit();
+    explicit LegacyTimelineEdit(QWidget *parent = nullptr);
+    ~LegacyTimelineEdit();
 
     UndoStack *undoRedo() const { return m_currentEditor->undoRedo(); }
     Object::ObjectList selected() override;
@@ -97,11 +97,11 @@ private:
 
     TString m_currentClip;
 
-    Ui::TimelineEdit *ui = nullptr;
+    Ui::LegacyTimelineEdit *ui = nullptr;
 
     Animator *m_animator = nullptr;
 
-    TimelineController *m_model = nullptr;
+    LegacyTimelineController *m_model = nullptr;
 
     int32_t m_timerId = 0;
 
@@ -112,4 +112,4 @@ private:
 
 };
 
-#endif // TIMELINEEDIT_H
+#endif // LEGACYTIMELINEEDIT_H

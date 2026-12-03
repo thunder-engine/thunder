@@ -1,5 +1,5 @@
-#include "conditionedit.h"
-#include "ui_conditionedit.h"
+#include "legacyconditionedit.h"
+#include "ui_legacyconditionedit.h"
 
 #include "statelink.h"
 
