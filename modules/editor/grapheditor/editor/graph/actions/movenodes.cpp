@@ -2,7 +2,7 @@
 
 #include "../graphwidgets/nodewidget.h"
 
-MoveNodes::MoveNodes(const std::list<NodeWidget *> &selection, LegacyGraphController *ctrl, const TString &name, UndoCommand *parent) :
+MoveNodes::MoveNodes(const std::list<NodeWidget *> &selection, GraphControllerBase *ctrl, const TString &name, UndoCommand *parent) :
         UndoCommand(name, parent),
         m_controller(ctrl) {
 

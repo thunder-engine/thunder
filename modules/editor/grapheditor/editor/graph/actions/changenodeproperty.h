@@ -5,7 +5,7 @@
 
 class ChangeNodeProperty : public UndoCommand {
 public:
-    ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, LegacyGraphController *ctrl, const TString &name, UndoCommand *group = nullptr);
+    ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, GraphControllerBase *ctrl, const TString &name, UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -16,7 +16,7 @@ protected:
 
     std::list<uint32_t> m_objects;
 
-    LegacyGraphController *m_controller;
+    GraphControllerBase *m_controller;
 
 };
 
