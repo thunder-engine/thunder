@@ -37,6 +37,9 @@
 #elif defined(__APPLE__)
 #define GLFW_EXPOSE_NATIVE_COCOA
 #include <GLFW/glfw3native.h>
+#elif defined(__linux__)
+#define GLFW_EXPOSE_NATIVE_X11
+#include <GLFW/glfw3native.h>
 #endif
 
 /*! 
@@ -68,6 +71,14 @@ Window::Window() :
         m_world(nullptr),
         m_handle(nullptr),
         m_monitor(nullptr),
+        m_cursor(nullptr),
+        m_pendingDragCallback(nullptr),
+        m_pendingDragContext(nullptr),
+        m_pendingDragOperation(NativeDragMoveOperation),
+        m_nativeDragPositionX(0),
+        m_nativeDragPositionY(0),
+        m_nativeDragPending(false),
+        m_dragCursorEnabled(false),
         m_width(0),
         m_height(0),
         m_windowed(false),
@@ -77,6 +88,15 @@ Window::Window() :
         m_menuBar(nullptr),
         m_menuKeyCallbackInstalled(false),
         m_previousKeyCallback(nullptr) {
+}
+
+Window::Window(const Window &origin) :
+        Window() {
+    m_width = origin.m_width;
+    m_height = origin.m_height;
+    m_windowed = origin.m_windowed;
+    m_vSync = origin.m_vSync;
+    m_noOpenGL = origin.m_noOpenGL;
 }
 
 /*! 
@@ -129,6 +149,29 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     m_handle = glfwCreateWindow(m_width, m_height, title, m_windowed ? nullptr : m_monitor, nullptr);
     if(!m_handle) {
         return false;
+    }
+#if defined(_WIN32)
+    const std::uintptr_t nativeWindow = reinterpret_cast<std::uintptr_t>(glfwGetWin32Window(m_handle));
+    const bool dragCursorReady = m_dragCursor.setNativeWindow(nativeWindow);
+    const bool nativeDragDropReady = m_nativeDragDrop.setNativeWindow(nativeWindow);
+#elif defined(__APPLE__)
+    const std::uintptr_t nativeWindow = reinterpret_cast<std::uintptr_t>(glfwGetCocoaWindow(m_handle));
+    const bool dragCursorReady = m_dragCursor.setNativeWindow(nativeWindow);
+    const bool nativeDragDropReady = m_nativeDragDrop.setNativeWindow(nativeWindow);
+#elif defined(__linux__)
+    const std::uintptr_t nativeWindow = static_cast<std::uintptr_t>(glfwGetX11Window(m_handle));
+    void *nativeDisplay = glfwGetX11Display();
+    const bool dragCursorReady = m_dragCursor.setNativeWindow(nativeWindow, nativeDisplay);
+    const bool nativeDragDropReady = m_nativeDragDrop.setNativeWindow(nativeWindow, nativeDisplay);
+#else
+    const bool dragCursorReady = false;
+    const bool nativeDragDropReady = false;
+#endif
+    if(!dragCursorReady) {
+        aWarning() << "Native drag cursor is unavailable on this platform.";
+    }
+    if(!nativeDragDropReady) {
+        aWarning() << "Native drag-and-drop is unavailable.";
     }
 
     glfwSetWindowUserPointer(m_handle, this);
@@ -223,8 +266,16 @@ void Window::destroy() {
         if(m_menuBar && m_menuBar->isAttached()) {
             m_menuBar->detach();
         }
+        if(!m_dragCursor.setActive(false)) {
+            aWarning() << "Unable to reset the native drag cursor.";
+        }
+        if(!m_nativeDragDrop.setNativeWindow(0)) {
+            aWarning() << "Unable to release native drag-and-drop.";
+        }
         glfwDestroyWindow(m_handle);
         m_handle = nullptr;
+        m_cursor = nullptr;
+        m_dragCursorEnabled = false;
         m_menuKeyCallbackInstalled = false;
         m_previousKeyCallback = nullptr;
     }
@@ -330,8 +381,104 @@ void Window::setCursorLocked(bool lock) const {
 */
 void Window::setCursor(GLFWcursor *cursor) const {
     if(m_handle) {
-        glfwSetCursor(m_handle, cursor);
+        m_cursor = cursor;
+        if(!m_dragCursorEnabled) {
+            glfwSetCursor(m_handle, m_cursor);
+        }
     }
+}
+
+void Window::setDragCursorEnabled(bool enabled, NativeDragOperation operation) const {
+    if(!m_handle) {
+        return;
+    }
+    if(m_dragCursorEnabled == enabled) {
+        return;
+    }
+    if(enabled) {
+        if(m_dragCursor.setActive(true, operation)) {
+            m_dragCursorEnabled = true;
+        } else {
+            aWarning() << "Unable to activate the native drag cursor.";
+        }
+    } else {
+        m_dragCursorEnabled = false;
+        if(!m_dragCursor.setActive(false, operation)) {
+            aWarning() << "Unable to reset the native drag cursor.";
+        }
+        glfwSetCursor(m_handle, m_cursor);
+    }
+}
+
+NativeDragResult Window::startNativeDragDrop(NativeDragCallback callback, void *context,
+                                             NativeDragOperation operation) {
+#if defined(_WIN32) || defined(__APPLE__) || defined(__linux__)
+    if(!m_handle || !callback || m_nativeDragPending || m_pendingDragCallback) {
+        return NativeDragNotStarted;
+    }
+    m_pendingDragCallback = callback;
+    m_pendingDragContext = context;
+    m_pendingDragOperation = operation;
+    m_nativeDragPending = true;
+    return NativeDragPending;
+#else
+    A_UNUSED(callback);
+    A_UNUSED(context);
+    A_UNUSED(operation);
+    return NativeDragNotStarted;
+#endif
+}
+
+void Window::processNativeDragDrop() {
+    if(!m_nativeDragPending) {
+        return;
+    }
+    m_nativeDragPending = false;
+    const NativeDragResult result = m_nativeDragDrop.start(
+                m_width, m_height, nativeDragCallback, this, m_pendingDragOperation);
+    if(result != NativeDragDropped && m_pendingDragCallback) {
+        m_pendingDragCallback(m_pendingDragContext, m_nativeDragPositionX, m_nativeDragPositionY,
+                              NativeDragCancel);
+    }
+    m_pendingDragCallback = nullptr;
+    m_pendingDragContext = nullptr;
+    setDragCursorEnabled(false);
+    if(result == NativeDragNotStarted) {
+        aWarning() << "Unable to start the native drag-and-drop session.";
+    }
+}
+
+bool Window::nativeDragCallback(void *context, int32_t x, int32_t y, NativeDragEvent event) {
+    Window *window = static_cast<Window *>(context);
+    if(!window || !window->m_pendingDragCallback) {
+        return false;
+    }
+    window->m_nativeDragPositionX = x;
+    window->m_nativeDragPositionY = y;
+    DesktopAdaptor::updateNativeDragInput(window, x, y, event);
+    const bool accepted = window->m_pendingDragCallback(window->m_pendingDragContext, x, y, event);
+    if(event == NativeDragDropEvent || event == NativeDragCancel) {
+        DesktopAdaptor::clearNativeDragInput();
+    } else {
+        window->renderNativeDragFrame();
+    }
+    return accepted;
+}
+
+void Window::renderNativeDragFrame() {
+    beforeRender();
+    if(RenderSystem *renderSystem = Engine::renderSystem()) {
+        renderSystem->setPipelineContext(m_context);
+        renderSystem->setActiveWorld(m_world);
+        if(m_context) {
+            int framebufferWidth = 0;
+            int framebufferHeight = 0;
+            glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
+            m_context->resize(framebufferWidth, framebufferHeight);
+        }
+        renderSystem->processEvents();
+    }
+    swapBuffers();
 }
 
 void Window::setFileDropTarget(FileDropTarget *target) {

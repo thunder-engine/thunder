@@ -29,6 +29,7 @@ namespace {
     const char *gTexture("mainTexture");
     const char *gWeight("weight");
     const char *gUseSDF("useSdf");
+    const char *gColor("mainColor");
 };
 
 /*!
@@ -58,6 +59,8 @@ TextRender::TextRender() :
     if(material) {
         MaterialInstance *instance = material->createInstance();
         instance->setFloat(gWeight, &m_fontWeight);
+        Vector4 color(1.0f);
+        instance->setVector4(gColor, &color);
 
         m_materials.push_back(instance);
     }
@@ -255,7 +258,7 @@ MaterialInstance *TextRender::materialInstance(int index) {
         for(auto it : m_materials) {
             if(it) {
                 if(m_font) {
-                    it->setTexture(gTexture, m_font->page());
+                    it->setTexture(gTexture, m_font->sdfPage());
                 }
                 it->setFloat(gWeight, &m_fontWeight);
                 it->setPriority(m_priority);
