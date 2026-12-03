@@ -5,9 +5,12 @@ project(motiontools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
+    "editor/editor/*.cpp"
+    "editor/gadget/*.cpp"
+    "editor/gadget/widgets/*.cpp"
     "legacyeditor/actions/*.cpp"
     "legacyeditor/editor/*.cpp"
-	"legacyeditor/gadget/*.cpp"
+    "legacyeditor/gadget/*.cpp"
     "legacyeditor/property/*.cpp"
 )
 
@@ -23,6 +26,8 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/anim"
     "../../../thirdparty/pugixml/src"
     "../../../modules/editor/grapheditor/editor"
+    "../../../modules/uikit/includes"
+    "../../../modules/uikit/includes/components"
 )
 
 # This path is only needed on the BSDs
@@ -42,8 +47,10 @@ file(GLOB ${PROJECT_NAME}_ui
 file(GLOB MOC_HEADERS
     "*.h"
     "converter/*.h"
+    "editor/editor/*.h"
+    "editor/gadget/*.h"
     "legacyeditor/editor/*.h"
-	"legacyeditor/gadget/*.h"
+    "legacyeditor/gadget/*.h"
     "legacyeditor/property/*.h"
 )
 
@@ -60,6 +67,7 @@ if (desktop)
         next-editor
         engine-editor
         graph-editor
+        uikit-editor
         editor
         Qt::Core
         Qt::Gui

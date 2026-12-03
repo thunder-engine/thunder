@@ -26,6 +26,7 @@ Project {
         "../../../modules/editor/grapheditor/editor",
         "../../../modules/uikit/includes",
         "../../../modules/uikit/includes/components",
+        "../../../modules/uikit/includes/resources"
     ]
 
     DynamicLibrary {
