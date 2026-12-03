@@ -614,7 +614,7 @@ void MainWindow::on_actionReport_Issue_triggered() {
 }
 
 void MainWindow::on_actionAPI_Reference_triggered() {
-    Process::openUrl("https://doc.thunderengine.org/en/latest/reference/index.html");
+    Process::openUrl("https://docs.thunderengine.org/en/reference/index.html");
 }
 
 void MainWindow::on_actionThunder_Answers_triggered() {
@@ -622,7 +622,7 @@ void MainWindow::on_actionThunder_Answers_triggered() {
 }
 
 void MainWindow::on_actionThunder_Manual_triggered() {
-    Process::openUrl("https://doc.thunderengine.org/en/latest");
+    Process::openUrl("https://docs.thunderengine.org/en");
 }
 
 void MainWindow::on_actionExit_triggered() {
