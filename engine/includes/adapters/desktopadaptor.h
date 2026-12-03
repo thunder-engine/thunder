@@ -58,6 +58,11 @@ public:
 
     void mouseLockCursor(bool lock) override;
     void mouseSetCursor(Input::CursorShape shape) override;
+    void mouseSetDragCursorEnabled(bool enabled, NativeDragOperation operation) override;
+    NativeDragResult startNativeDragDrop(NativeDragCallback callback, void *context,
+                                         NativeDragOperation operation) override;
+    static void updateNativeDragInput(const Window *window, int32_t x, int32_t y, NativeDragEvent event);
+    static void clearNativeDragInput();
 
     uint32_t screenWidth() const override;
     uint32_t screenHeight() const override;

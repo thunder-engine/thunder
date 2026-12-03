@@ -22,6 +22,8 @@
 #include <cstdint>
 
 #include "engine.h"
+#include <os/nativedragcursor.h>
+#include <os/nativedragdrop.h>
 
 struct GLFWcursor;
 struct GLFWmonitor;
@@ -44,6 +46,8 @@ public:
     };
 
     Window();
+    /*! Copies configuration without sharing native window resources. */
+    Window(const Window &origin);
     ~Window() override;
 
     bool create(int32_t width, int32_t height, const char *title, uint32_t flags);
@@ -60,6 +64,11 @@ public:
     void swapBuffers() const;
     void setCursorLocked(bool lock) const;
     void setCursor(GLFWcursor *cursor) const;
+    /*! Prevents the application cursor from overriding the operating system's drag cursor. */
+    void setDragCursorEnabled(bool enabled, NativeDragOperation operation = NativeDragMoveOperation) const;
+    NativeDragResult startNativeDragDrop(NativeDragCallback callback, void *context,
+                                         NativeDragOperation operation);
+    void processNativeDragDrop();
     void setFileDropTarget(FileDropTarget *target);
     // Window does not own the model; it must outlive Window. Returns false only when
     // native attachment is supported but fails. Unsupported platforms retain the model
@@ -88,10 +97,22 @@ private:
     static void sizeCallback(GLFWwindow *handle, int width, int height);
     static void fileDropCallback(GLFWwindow *handle, int count, const char **paths);
     static void menuKeyCallback(GLFWwindow *handle, int key, int scancode, int action, int mods);
+    static bool nativeDragCallback(void *context, int32_t x, int32_t y, NativeDragEvent event);
     void restoreMenuKeyCallback();
+    void renderNativeDragFrame();
 
     GLFWwindow *m_handle;
     GLFWmonitor *m_monitor;
+    mutable GLFWcursor *m_cursor;
+    mutable NativeDragCursor m_dragCursor;
+    NativeDragDrop m_nativeDragDrop;
+    NativeDragCallback m_pendingDragCallback;
+    void *m_pendingDragContext;
+    NativeDragOperation m_pendingDragOperation;
+    int32_t m_nativeDragPositionX;
+    int32_t m_nativeDragPositionY;
+    bool m_nativeDragPending;
+    mutable bool m_dragCursorEnabled;
 
     mutable int32_t m_width;
     mutable int32_t m_height;

@@ -107,6 +107,26 @@ void DesktopAdaptor::update() {
     s_mouseScrollDelta = 0.0f;
 
     PlatformAdaptor::update();
+    if(m_window) {
+        m_window->processNativeDragDrop();
+    }
+}
+
+void DesktopAdaptor::updateNativeDragInput(const Window *window, int32_t x, int32_t y,
+                                           NativeDragEvent event) {
+    const int32_t width = window ? window->width() : 0;
+    const int32_t height = window ? window->height() : 0;
+    s_mousePosition = Vector4(static_cast<float>(x), static_cast<float>(y),
+                              width > 0 ? static_cast<float>(x) / width : 0.0f,
+                              height > 0 ? static_cast<float>(y) / height : 0.0f);
+    const int key = Input::MOUSE_LEFT | 0x10000000;
+    const bool released = event == NativeDragDropEvent || event == NativeDragCancel;
+    s_mouseButtons[key] = released ? RELEASE : REPEAT;
+}
+
+void DesktopAdaptor::clearNativeDragInput() {
+    const int key = Input::MOUSE_LEFT | 0x10000000;
+    s_mouseButtons[key] = NONE;
 }
 
 void DesktopAdaptor::loop() {
@@ -269,6 +289,17 @@ void DesktopAdaptor::mouseSetCursor(Input::CursorShape shape) {
     }
 }
 
+void DesktopAdaptor::mouseSetDragCursorEnabled(bool enabled, NativeDragOperation operation) {
+    if(m_window) {
+        m_window->setDragCursorEnabled(enabled, operation);
+    }
+}
+
+NativeDragResult DesktopAdaptor::startNativeDragDrop(NativeDragCallback callback, void *context,
+                                                     NativeDragOperation operation) {
+    return m_window ? m_window->startNativeDragDrop(callback, context, operation) : NativeDragNotStarted;
+}
+
 uint32_t DesktopAdaptor::screenWidth() const {
     if(m_window) {
         return m_window->width();
@@ -425,21 +456,10 @@ void DesktopAdaptor::syncConfiguration(VariantMap &map) const {
     if(m_window == nullptr) {
         return;
     }
-    const int32_t width = Engine::value(gScreenWidth, m_window->width()).toInt();
-    const int32_t height = Engine::value(gScreenHeight, m_window->height()).toInt();
-    const bool windowed = Engine::value(gScreenWindowed, m_window->isWindowed()).toBool();
-    const bool vSync = Engine::value(gScreenVsync, m_window->isVSync()).toBool();
-
-    uint32_t windowFlags = Window::None;
-    if(windowed) {
-        windowFlags |= Window::Windowed;
-    }
-    if(vSync) {
-        windowFlags |= Window::VSync;
-    }
-
-    m_window->setFlags(windowFlags);
-    m_window->setSize(width, height);
+    const int32_t width = m_window->width();
+    const int32_t height = m_window->height();
+    const bool windowed = m_window->isWindowed();
+    const bool vSync = m_window->isVSync();
 
     map[gScreenWidth] = width;
     map[gScreenHeight] = height;

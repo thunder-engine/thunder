@@ -231,11 +231,11 @@ void Viewport::screenshot(const ByteArray &pixels, int width, int height) {
 void Viewport::update(const Vector2 &position) {
     Canvas::update(position);
 
-    if(m_controller && !m_gameView) {
+    if(m_controller && !m_gameView && !isPopupInputCaptured()) {
         Vector2 size = Viewport::size();
         if(size.x > 0.0f && size.y > 0.0f) {
             m_controller->resize(static_cast<int32_t>(size.x), static_cast<int32_t>(size.y));
-            if(isHovered(position)) {
+            if(isHovered(position) || m_controller->isInputCaptured()) {
                 m_controller->update();
             }
         }
@@ -246,6 +246,13 @@ void Viewport::update(const Vector2 &position) {
     }
 
     // TODO: Port EditorPlatform game-view updates and mouse-lock handling from LegacyViewport.
+}
+
+bool Viewport::onMouseDown(int x, int y) {
+    A_UNUSED(x);
+    A_UNUSED(y);
+    Widget::setFocusWidget(this);
+    return true;
 }
 
 void Viewport::setSize(int width, int height) {

@@ -91,6 +91,7 @@ public:
     void screenshot(const ByteArray &pixels, int width, int height);
 
 protected:
+    bool onMouseDown(int x, int y) override;
     Menu *createSubmenu(Menu *parent, const TString &title);
     Action *addAction(Menu *menu, const TString &name, bool checked, const char *slot);
     void composeComponent() override;

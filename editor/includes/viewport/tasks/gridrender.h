@@ -47,6 +47,14 @@ public:
         Material *m = Engine::loadResource<Material>(".editor/grid.shader");
         if(m) {
             m_grid = m->createInstance();
+            int yOnly = 0;
+            int ortho = 0;
+            int gridMode = 0;
+            Vector2 gridOffset(0.0f);
+            m_grid->setInteger("ortho", &ortho);
+            m_grid->setInteger("yOnly", &yOnly);
+            m_grid->setInteger("gridMode", &gridMode);
+            m_grid->setVector2("gridOffset", &gridOffset);
         }
 
         m_inputs.push_back("In");
@@ -183,7 +191,8 @@ private:
         if(m_grid) {
             m_grid->setTransform(Matrix4(pos, rot, planeScale), 0, hash);
             m_grid->setBool("ortho", &ortho);
-            m_grid->setInteger("scale", &m_scale);
+            float scale = static_cast<float>(m_scale);
+            m_grid->setFloat("scale", &scale);
             m_grid->setFloat("width", &zoom);
             m_grid->setInteger("orientation", &orientation);
             m_grid->setVector4("gridColor", &gridColor);

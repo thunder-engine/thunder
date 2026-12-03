@@ -57,6 +57,7 @@ public:
     virtual void select(Object &object);
 
     virtual void update();
+    virtual bool isInputCaptured() const { return false; }
 
     void move();
 
