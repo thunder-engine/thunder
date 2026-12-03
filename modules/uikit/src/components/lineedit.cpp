@@ -41,7 +41,6 @@
 namespace {
     const char *gTexture("mainTexture");
     const char *gColor("mainColor");
-    const char *gUseSDF("useSdf");
 
     const char *gDefaultFont(".engine/DefaultFont.shader");
     const char *gDefaultSprite(".engine/DefaultSprite.shader");
@@ -66,7 +65,7 @@ LineEdit::LineEdit() :
         m_textMesh(Engine::objectCreate<Mesh>()),
         m_cursorPosition(0),
         m_selectionAnchor(0),
-        m_fontSize(14),
+        m_fontSize(12),
         m_textScroll(0.0f),
         m_cursorBlinkRate(0.85f),
         m_cursorBlinkCurrent(0.0f),
@@ -81,9 +80,12 @@ LineEdit::LineEdit() :
     setBackgroundColor(Vector4(0.38f, 0.38f, 0.38f, 1.0f));
     m_textMesh->makeDynamic();
 
+    const Vector4 color(1.0f);
+
     Material *fontMaterial = Engine::loadResource<Material>(gDefaultFont);
     if(fontMaterial) {
         m_fontMaterial = fontMaterial->createInstance();
+        m_fontMaterial->setVector4(gColor, &color);
         fontMaterial->subscribe(&LineEdit::materialUpdated, this);
     }
 
@@ -93,8 +95,7 @@ LineEdit::LineEdit() :
         m_selectionMaterial = cursorMaterial->createInstance();
         m_cursorMaterial->setTexture(gTexture, PipelineContext::whiteTexture());
         m_selectionMaterial->setTexture(gTexture, PipelineContext::whiteTexture());
-        const Vector4 cursorColor(1.0f);
-        m_cursorMaterial->setVector4(gColor, &cursorColor);
+        m_cursorMaterial->setVector4(gColor, &color);
         m_selectionMaterial->setVector4(gColor, &m_selectionColor);
         cursorMaterial->subscribe(&LineEdit::materialUpdated, this);
     }

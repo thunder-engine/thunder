@@ -19,10 +19,10 @@
 #define LISTVIEW_H
 
 #include <abstractitemview.h>
-#include <font.h>
+#include <components/itemviewdelegate.h>
+#include <vector>
 
 class Frame;
-class ItemViewDelegate;
 
 class UIKIT_EXPORT ListView : public AbstractItemView {
     A_OBJECT(ListView, AbstractItemView, UI)
@@ -102,13 +102,16 @@ private:
     Vector2 viewportSize();
 
     void updateDelegatesStates();
+    void updateRendererItems();
+    void attachDelegate();
 
 private:
-    std::list<ItemViewDelegate *> m_items;
+    std::vector<ItemViewDelegate::Item> m_renderItems;
 
     Vector2 m_gridSize;
 
     ItemViewDelegate *m_delegate;
+    ModelIndex m_hoveredIndex;
 
     int m_rowHeight;
 
@@ -119,8 +122,6 @@ private:
     int m_cachedColumns;
 
     int m_cachedRows;
-
-    int m_iconAlignment = Alignment::Left | Alignment::Middle;
 
     bool m_isPressed = false;
 

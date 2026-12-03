@@ -38,6 +38,7 @@ namespace {
     const char *gColor("mainColor");
 
     const char *gCssBackgroundColor("background-color");
+    const char *gCssBackgroundImage("background-image");
     const char *gCssBorderColor("border-color");
     const char *gCssBorderRadius("border-radius");
 
@@ -164,15 +165,21 @@ void Frame::applyStyle() {
 
     blockSignals(true);
     // Background color
-    auto it = m_styleRules.find(gCssBackgroundColor);
-    if(it != m_styleRules.end()) {
-        setBackgroundColor(StyleSheet::toColor(it->second.second));
+    TString value = styleValue(gCssBackgroundColor);
+    if(!value.isEmpty()) {
+        setBackgroundColor(StyleSheet::toColor(value));
     }
 
     // Border color
-    it = m_styleRules.find(gCssBorderColor);
-    if(it != m_styleRules.end()) {
-        setBorderColor(StyleSheet::toColor(it->second.second));
+    value = styleValue(gCssBorderColor);
+    if(!value.isEmpty()) {
+        setBorderColor(StyleSheet::toColor(value));
+    }
+
+    // Background Image
+    value = styleValue(gCssBackgroundImage);
+    if(!value.isEmpty()) {
+        setBackgroundImage(Engine::loadResource<Sprite>(value));
     }
 
     // Border radius
@@ -207,7 +214,7 @@ void Frame::setCorners(const Vector4 &corners) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         updateStyleProperty(gCssBorderRadius, m_borderRadius.v, 4);
     }
 #endif
@@ -233,7 +240,7 @@ void Frame::setBackgroundColor(const Vector4 &color) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         StyleSheet::setStyleProperty(this, gCssBackgroundColor, StyleSheet::toColor(m_backgroundColor));
     }
 #endif
@@ -256,7 +263,7 @@ void Frame::setBorderColor(const Vector4 &color) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         StyleSheet::setStyleProperty(this, gCssBorderColor, StyleSheet::toColor(m_borderColor));
     }
 #endif
@@ -276,6 +283,12 @@ void Frame::setBackgroundImage(Sprite *image) {
 
         m_dirtyBackground = true;
         repaint();
+
+#ifdef SHARED_DEFINE
+        if(!isSubWidget() && isEnableCssUpdate()) {
+            StyleSheet::setStyleProperty(this, gCssBackgroundImage, Engine::reference(m_backgroundImage));
+        }
+#endif
     }
 }
 /*!

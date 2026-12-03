@@ -17,10 +17,13 @@
 */
 #include "utils/pseudoselector.h"
 
+#include "widget.h"
+
 PseudoSelector::PseudoSelector(const TString &data) {
     m_selectorType = Selector::PseudoSelector;
     m_data = data;
     m_parameter = NULL;
+    m_stateIndex = 0;
 }
 
 PseudoSelector::~PseudoSelector() {
@@ -28,16 +31,21 @@ PseudoSelector::~PseudoSelector() {
     m_parameter = NULL;
 }
 
-bool PseudoSelector::isMeet(Widget *) {
-    return false;
+bool PseudoSelector::isMeet(Widget *widget) const {
+    m_stateIndex = widget->stateIndex(m_data);
+    return m_stateIndex != -1;
 }
 
 bool PseudoSelector::isBaseSelector() const {
     return true;
 }
 
-int PseudoSelector::weight() {
-    return 10;
+SelectorWeight PseudoSelector::weight() const {
+    return {0, 1, 0};
+}
+
+int PseudoSelector::stateIndex() const {
+    return m_stateIndex;
 }
 
 void PseudoSelector::setParameter(PseudoSelector::Parameter *p) {

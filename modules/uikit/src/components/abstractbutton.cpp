@@ -29,6 +29,8 @@
 namespace {
     const char *gBackgroundColor("backgroundColor");
     const char *gColor("mainColor");
+
+    const char *gCssBackgroundColor("background-color");
 }
 /*!
     \class AbstractButton
@@ -39,6 +41,12 @@ namespace {
     It allows customization of various visual properties and handles user interaction events.
     Internal methods are marked as internal and are intended for use within the framework rather than by external code.
 */
+
+enum ButtonState {
+    Idle,
+    Hovered,
+    Pressed
+};
 
 AbstractButton::AbstractButton() :
         m_highlightedColor(Vector4(0.6f, 0.6f, 0.6f, 1.0f)),
@@ -221,6 +229,31 @@ void AbstractButton::checkStateSet() {
                 }
             }
         }
+    }
+}
+/*!
+    \internal
+*/
+int AbstractButton::stateIndex(const TString &state) {
+    if(state == "hover") {
+        return Hovered;
+    } else if(state == "pressed") {
+        return Pressed;
+    }
+    return -1;
+}
+
+void AbstractButton::applyStyle() {
+    Frame::applyStyle();
+
+    TString value = styleValue(gCssBackgroundColor, Hovered);
+    if(!value.isEmpty()) {
+        setHighlightedColor(StyleSheet::toColor(value));
+    }
+
+    value = styleValue(gCssBackgroundColor, Pressed);
+    if(!value.isEmpty()) {
+        setPressedColor(StyleSheet::toColor(value));
     }
 }
 /*!

@@ -31,7 +31,7 @@ SignSelector::SignType SignSelector::signType() {
     return m_signType;
 }
 
-bool SignSelector::isMeet(Widget *) {
+bool SignSelector::isMeet(Widget *) const {
     return false;
 }
 
@@ -39,6 +39,6 @@ bool SignSelector::isBaseSelector() const {
     return true;
 }
 
-int SignSelector::weight() {
-    return 0;
+SelectorWeight SignSelector::weight() const {
+    return {};
 }

@@ -37,9 +37,9 @@ public:
 
     bool operator >(SignSelector *);
 
-    bool isMeet(Widget *) override;
+    bool isMeet(Widget *) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
 
 private:
     SignType m_signType;

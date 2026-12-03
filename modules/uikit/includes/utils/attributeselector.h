@@ -35,9 +35,9 @@ public:
 public:
     AttributeSelector(const TString &key, const TString &value, AttributeFilterRule rule);
 
-    bool isMeet(Widget *widget) override;
+    bool isMeet(Widget *widget) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
 
 private:
     TString m_key;

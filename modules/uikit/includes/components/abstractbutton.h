@@ -71,6 +71,10 @@ protected:
     bool onMouseDown(int x, int y) override;
     bool onMouseUp(int x, int y) override;
 
+    int stateIndex(const TString &state) override;
+
+    void applyStyle() override;
+
     virtual void checkStateSet();
 
 protected:

@@ -23,10 +23,12 @@
 
 #include "components/widget.h"
 #include "utils/selector.h"
+#include "utils/selectorgroup.h"
 #include "utils/cssparser.h"
 
 namespace {
     const char *gData("Data");
+    constexpr int      kDefaultState = 0;
 }
 
 /*!
@@ -53,9 +55,10 @@ TString StyleSheet::data() const {
     Sets a new content \a data.
 */
 void StyleSheet::setData(const TString &data) {
-    m_data = data;
-
-    addRawData(m_data);
+    reinterpret_cast<CSSParser *>(m_parser)->cleanRes();
+    if(addRawData(data)) {
+        m_data = data;
+    }
 }
 
 bool StyleSheet::addRawData(const TString &data) {
@@ -86,43 +89,68 @@ VariantMap StyleSheet::saveUserData() const {
 void StyleSheet::resolve(Widget *widget) {
     CSSParser *parser = reinterpret_cast<CSSParser *>(m_parser);
 
-    for(auto it : parser->selectors()) {
-        if(it->isMeet(widget)) {
-            widget->addStyleRules(it->ruleDataMap(), it->weight());
-        }
-    }
-}
-/*!
-    Resolves inline styles provided as a string (e.g., from the \a style attribute in XML).
-    The method splits the inline styles into key-value pairs and applies them to the \a widget.
-*/
-void StyleSheet::resolveInline(Widget *widget, const TString &style) {
-    if(!style.isEmpty()) {
-        TString inlineStyle = style;
-        std::map<TString, TString> result;
+    std::unordered_map<TString, std::unordered_map<int, std::pair<SelectorWeight, TString>>> rules;
 
-        inlineStyle = inlineStyle.trimmed();
+    TString style = widget->style();
+    if(!style.isEmpty()) {
+        TString inlineStyle = style.trimmed();
         auto keyValues = Selector::splitButSkipBrackets(inlineStyle.toStdString(), ';');
 
         for(const auto &pair : keyValues) {
             auto keyAndValue = Selector::splitButSkipBrackets(pair.toStdString(), ':');
-
             if(keyAndValue.size() < 2) {
                 continue;
             }
-            result[keyAndValue[0].trimmed()] = keyAndValue[1].trimmed();
-        }
 
-        widget->addStyleRules(result, 1000);
+            TString key = keyAndValue[0].trimmed();
+            if(!key.isEmpty()) {
+                rules[key][kDefaultState] = {SelectorWeight(0, 0, 0, true), keyAndValue[1].trimmed()};
+            }
+        }
+    }
+
+    auto applyRules = [&rules](Selector *selector, std::map<TString, TString> &declarations) {
+        const SelectorWeight weight = selector->weight();
+        const int stateIndex = selector->stateIndex();
+
+        for(auto &rule : declarations) {
+            auto &byState = rules[rule.first];
+            auto it = byState.find(stateIndex);
+            if(it != byState.end() && it->second.first > weight) {
+                continue;
+            }
+            byState[stateIndex] = {weight, rule.second};
+        }
+    };
+
+    for(auto selector : parser->selectors()) {
+        if(auto group = dynamic_cast<GroupSelector *>(selector)) {
+            for(auto groupedSelector : group->selectors()) {
+                if(groupedSelector->isMeet(widget)) {
+                    applyRules(groupedSelector, group->ruleDataMap());
+                }
+            }
+        } else if(selector->isMeet(widget)) {
+            applyRules(selector, selector->ruleDataMap());
+        }
+    }
+
+    for(auto &byProp : rules) {
+        for(auto &byState : byProp.second) {
+            widget->addStyleRule(byProp.first, byState.second.second, byState.first);
+        }
     }
 }
+/*!
+    \internal
+*/
 /*!
     Directly sets a style property for a \a widget.
     It adds the specified \a key and \a value pair to the widget's style rules.
 */
 void StyleSheet::setStyleProperty(Widget *widget, const TString &key, const TString &value) {
     if(widget) {
-        widget->addStyleRules({{key, value}}, 1000);
+        widget->addStyleRule(key, value);
     }
 }
 /*!
@@ -130,7 +158,7 @@ void StyleSheet::setStyleProperty(Widget *widget, const TString &key, const TStr
     It handles both named colors and hex codes (including short hex formats like #FFF).
 */
 Vector4 StyleSheet::toColor(const TString &value) {
-    static std::map<TString, TString> colors = {
+    static const std::map<TString, TString> colors = {
         {"aliceblue",       "#fff0f8ff"}, {"antiquewhite",    "#fffaebd7"}, {"aqua",            "#ff00ffff"}, {"aquamarine",      "#ff7fffd4"},
         {"azure",           "#fff0ffff"}, {"beige",           "#fff5f5dc"}, {"bisque",          "#ffffe4c4"}, {"black",           "#ff000000"},
         {"blanchedalmond",  "#ffffebcd"}, {"blue",            "#ff0000ff"}, {"blueviolet",      "#ff8a2be2"}, {"brown",           "#ffa52a2a"},
@@ -170,13 +198,17 @@ Vector4 StyleSheet::toColor(const TString &value) {
         {"yellow",          "#ffffff00"}, {"yellowgreen",     "#ff9acd32"},
     };
 
-    TString str = value;
+    Vector4 result(0.0f, 0.0f, 0.0f, 1.0f);
+
+    if(value.isEmpty()) {
+        return result;
+    }
+
+    TString str = value.toLower();
     auto it = colors.find(str);
     if(it != colors.end()) {
         str = it->second;
     }
-
-    Vector4 result(0.0f, 0.0f, 0.0f, 1.0f);
 
     if(str.front() == '#') {
         std::string s = str.toStdString();
@@ -211,17 +243,15 @@ Vector4 StyleSheet::toColor(const TString &value) {
         std::smatch match;
         std::regex_search(value.toStdString(), match, std::regex("([0-9]*[.]?[0-9]+),*[ ]*([0-9]*[.]?[0-9]+)?,*[ ]*([0-9]*[.]?[0-9]+)?,*[ ]*([0-9]*[.]?[0-9]+)?"));
 
-        for(int i = 1; i < match.size(); i++) {
-            std::string sub = match[i];
-            if(sub.empty() || i == 4) {
-                break;
+        for(int i = 1; i <= 3; i++) {
+            if(match[i].matched && !match[i].str().empty()) {
+                result[i-1] = std::stof(match[i].str()) / 255.0f;
             }
-            result[i-1] = stof(match[i]);
         }
 
-        result.x /= 255.0f;
-        result.y /= 255.0f;
-        result.z /= 255.0f;
+        if(match[4].matched && !match[4].str().empty()) {
+            result.w = std::stof(match[4].str());
+        }
     }
 
     return result;

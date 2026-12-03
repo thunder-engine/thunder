@@ -69,6 +69,8 @@ Button::Button() :
         m_fontMaterial = fontMaterial->createInstance();
         int sdf = 0;
         m_fontMaterial->setInteger(gUseSDF, &sdf);
+        Vector4 color(1.0f);
+        m_fontMaterial->setVector4(gColor, &color);
         fontMaterial->subscribe(&Button::materialUpdated, this);
     }
 
@@ -152,7 +154,7 @@ void Button::setFontSize(int size) {
         repaint();
 
 #ifdef SHARED_DEFINE
-        if(!isSubWidget() && !isSignalsBlocked()) {
+        if(!isSubWidget() && isEnableCssUpdate()) {
             StyleSheet::setStyleProperty(this, gCssFontSize, TString::number(m_fontSize) + "px");
         }
 #endif
@@ -176,7 +178,7 @@ void Button::setTextColor(const Vector4 &color) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         StyleSheet::setStyleProperty(this, gCssColor, StyleSheet::toColor(m_textColor));
     }
 #endif
@@ -196,7 +198,7 @@ void Button::setIconSize(const Vector2 &size) {
     repaint();
 
 #ifdef SHARED_DEFINE
-    if(!isSubWidget() && !isSignalsBlocked()) {
+    if(!isSubWidget() && isEnableCssUpdate()) {
         updateStyleProperty(gCssIconSize, m_iconSize.v, 2);
     }
 #endif
@@ -302,12 +304,10 @@ void Button::applyStyle() {
     bool pixels;
     setIconSize(styleBlock2Length(gCssIconSize, m_iconSize, pixels));
 
-    blockSignals(true);
-    auto it = m_styleRules.find(gCssColor);
-    if(it != m_styleRules.end()) {
-        setTextColor(StyleSheet::toColor(it->second.second));
+    TString value = styleValue(gCssColor);
+    if(!value.isEmpty()) {
+        setTextColor(StyleSheet::toColor(value));
     }
-    blockSignals(false);
 }
 /*!
     \internal

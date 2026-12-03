@@ -58,6 +58,7 @@ public:
     void markDirty();
 
     void update(const Vector2 &position) override;
+    bool dispatchNativeDragEvent(const Vector2 &position, NativeDragEvent event);
     void setCursorShape(Input::CursorShape shape);
     void setCursorOverride(Widget *owner, Input::CursorShape shape);
     void restoreCursorOverride(Widget *owner);
@@ -101,6 +102,8 @@ public:
     void fromBuffer(const TString &buffer);
     void documentLoaded();
 
+    void resolveStyleSheet(Widget *widget);
+
 protected:
     RenderTarget *renderTarget() const;
 
@@ -119,7 +122,6 @@ private:
 
     Canvas *rootCanvas();
     std::vector<TopMost *> orderedTopMostWidgets() const;
-    void resolveStyleSheet(Widget *widget);
     void cleanHierarchy(Widget *widget);
     Canvas *shortcutManager();
     void registerShortcut(Menu *menu, Action *action);

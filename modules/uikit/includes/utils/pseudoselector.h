@@ -58,9 +58,10 @@ public:
     PseudoSelector(const TString& data);
     ~PseudoSelector();
 
-    bool isMeet(Widget *) override;
+    bool isMeet(Widget *) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
+    int stateIndex() const override;
 
     Parameter* parameter();
     void setParameter(Parameter *);
@@ -69,6 +70,8 @@ private:
     TString m_data;
 
     Parameter *m_parameter;
+
+    mutable int m_stateIndex;
 
 };
 

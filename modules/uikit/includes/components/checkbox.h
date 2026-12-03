@@ -24,7 +24,7 @@ class UIKIT_EXPORT CheckBox : public AbstractButton {
     A_OBJECT(CheckBox, AbstractButton, UI)
 
     A_PROPERTIES(
-        A_PROPERTYEX(Vector4, indicatorColor, CheckBox::indicatorColor, CheckBox::setIndicatorColor, "editor=Color"),
+        A_PROPERTYEX(Vector4, indicatorColor, CheckBox::indicatorColor, CheckBox::setIndicatorColor, "editor=Color, css=color"),
         A_PROPERTYEX(Vector2, iconSize, CheckBox::indicatorSize, CheckBox::setIndicatorSize, "css=indicator-size")
     )
     A_NOMETHODS()

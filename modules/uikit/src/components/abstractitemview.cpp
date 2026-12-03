@@ -28,6 +28,7 @@ AbstractItemView::AbstractItemView() :
         m_selectionMode(SingleSelection),
         m_iconPosition(TextBesideIcon),
         m_dragDataRole(AbstractItemModel::UserRole),
+        m_dragOperation(Widget::DragMove),
         m_dragEnabled(false),
         m_acceptDrops(false),
         m_editor(nullptr),
@@ -55,19 +56,19 @@ bool AbstractItemView::edit(const ModelIndex &index) {
     return false;
 }
 
-bool AbstractItemView::beginEditing(const ModelIndex &index, Widget *geometry) {
-    if(m_editing || !m_model || !m_editor || !m_content || !geometry ||
+bool AbstractItemView::beginEditing(const ModelIndex &index, const Vector2 &position, const Vector2 &size) {
+    if(m_editing || !m_model || !m_editor || !m_content ||
        !isIndexValid(index) || !(m_model->flags(index) & AbstractItemModel::ItemIsEditable)) {
         return false;
     }
 
-    Vector3 worldPosition = geometry->worldPosition();
+    Vector3 worldPosition = m_content->worldTransform() * Vector3(position, 0.0f);
     Vector2 localPosition = m_content->mapFromGlobal(worldPosition.x, worldPosition.y);
     m_editor->setParent(m_content, -1, true);
     m_editor->setAnchors(Vector2(0.0f), Vector2(0.0f));
     m_editor->setPivot(Vector2(0.0f));
     m_editor->setPosition(Vector3(localPosition, 0.0f));
-    m_editor->setSize(geometry->size());
+    m_editor->setSize(size);
 
     Variant value = m_model->data(index, AbstractItemModel::EditRole);
     if(!value.isValid()) {
@@ -327,6 +328,10 @@ void AbstractItemView::setDragDataRole(int role) {
     m_dragDataRole = role;
 }
 
+void AbstractItemView::setDragOperation(Widget::DragOperation operation) {
+    m_dragOperation = operation;
+}
+
 void AbstractItemView::setDropMimeTypes(const StringList &mimeTypes) {
     m_dropMimeTypes = mimeTypes;
 }
@@ -352,7 +357,7 @@ void AbstractItemView::prepareDrag(const ModelIndex &index) {
         }
         data += value;
     }
-    Widget::setDragCandidate(this, m_dragMimeType, data);
+    Widget::setDragCandidate(this, m_dragMimeType, data, m_dragOperation);
 }
 
 bool AbstractItemView::onDrop(const TString &mimeType, const TString &data, int x, int y) {
@@ -374,6 +379,8 @@ bool AbstractItemView::dispatchContextMenuEvent(const Vector2 &pos) {
         return false;
     }
 
+    resetContextMenuEvent();
+
     Vector2 localPosition = mapFromGlobal(pos.x, pos.y);
     Vector2 eventPosition(localPosition.x, size().y - localPosition.y);
     onContextMenuRequested(eventPosition);
@@ -382,7 +389,7 @@ bool AbstractItemView::dispatchContextMenuEvent(const Vector2 &pos) {
         setCurrentIndex(index);
     }
     contextMenuRequested(localPosition);
-    return true;
+    return isContextMenuEventAccepted();
 }
 
 void AbstractItemView::onContextMenuRequested(const Vector2 &position) {

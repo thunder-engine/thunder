@@ -32,7 +32,7 @@ class UIKIT_EXPORT Frame : public Widget {
         A_PROPERTY(Vector4, corners, Frame::corners, Frame::setCorners),
         A_PROPERTYEX(Vector4, backgroundColor, Frame::backgroundColor, Frame::setBackgroundColor, "editor=Color, css=background-color"),
         A_PROPERTYEX(Vector4, borderColor, Frame::borderColor, Frame::setBorderColor, "editor=Color, css=border-color"),
-        A_PROPERTYEX(Sprite *, backgroundImage, Frame::backgroundImage, Frame::setBackgroundImage, "editor=Asset")
+        A_PROPERTYEX(Sprite *, backgroundImage, Frame::backgroundImage, Frame::setBackgroundImage, "editor=Asset, css=background-image")
     )
     A_NOMETHODS()
     A_NOENUMS()

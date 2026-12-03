@@ -44,20 +44,21 @@ public:
     void initialInstanceInhericalList(Selector *root, Selector *child);
     void initialNormalInhericalList(Selector *root, Selector *child);
 
-    bool isMeet(Widget *widget) override;
+    bool isMeet(Widget *widget) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
+    int stateIndex() const override;
 
-    Selector *before();
-    Selector *after();
+    Selector *before() const;
+    Selector *after() const;
 
-    std::vector<Widget *> matchingWidgets;
+    mutable std::vector<Widget *> matchingWidgets;
 
 private:
-    std::list<Selector*> m_instanceSiblingList;
-    std::list<Selector *> m_normalSiblingList;
-    std::list<Selector *> m_instanceInhericalList;
-    std::list<Selector *> m_normalInhericalList;
+    mutable std::list<Selector*> m_instanceSiblingList;
+    mutable std::list<Selector *> m_normalSiblingList;
+    mutable std::list<Selector *> m_instanceInhericalList;
+    mutable std::list<Selector *> m_normalInhericalList;
 
     CombineType m_combineType;
 

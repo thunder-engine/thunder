@@ -18,10 +18,46 @@
 #ifndef SELECTOR_H
 #define SELECTOR_H
 
+#include <cstdint>
 #include <map>
 #include <astring.h>
 
 class Widget;
+
+struct SelectorWeight {
+    std::uint64_t ids;
+    std::uint64_t classes;
+    std::uint64_t types;
+    bool inlineStyle;
+
+    SelectorWeight(std::uint64_t idCount = 0, std::uint64_t classCount = 0, std::uint64_t typeCount = 0, bool isInline = false) :
+            ids(idCount),
+            classes(classCount),
+            types(typeCount),
+            inlineStyle(isInline) {
+    }
+
+    SelectorWeight &operator+=(const SelectorWeight &other) {
+        ids += other.ids;
+        classes += other.classes;
+        types += other.types;
+        inlineStyle = inlineStyle || other.inlineStyle;
+        return *this;
+    }
+
+    bool operator>(const SelectorWeight &other) const {
+        if(inlineStyle != other.inlineStyle) {
+            return inlineStyle;
+        }
+        if(ids != other.ids) {
+            return ids > other.ids;
+        }
+        if(classes != other.classes) {
+            return classes > other.classes;
+        }
+        return types > other.types;
+    }
+};
 
 class Selector {
 public:
@@ -53,9 +89,10 @@ public:
 
     const TString &hostCSSFilePath() const;
 
-    virtual bool isMeet(Widget *) = 0;
+    virtual bool isMeet(Widget *) const = 0;
     virtual bool isBaseSelector() const = 0;
-    virtual int weight() = 0;
+    virtual SelectorWeight weight() const = 0;
+    virtual int stateIndex() const;
 
     static std::vector<TString> splitButSkipBrackets(const std::string &s, char separator);
 

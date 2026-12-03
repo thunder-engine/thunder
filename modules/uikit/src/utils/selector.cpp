@@ -63,20 +63,38 @@ void Selector::setHostCSSFilePath(const TString &path) {
     m_hostCSSFilePath = path;
 }
 
+int Selector::stateIndex() const {
+    return 0;
+}
+
 std::vector<TString> Selector::splitButSkipBrackets(const std::string &s, char separator) {
     std::vector<TString> container;
     size_t length = s.length();
     size_t i = 0, start = 0;
-    bool insideBracket = false;
+    size_t bracketDepth = 0;
+    char quote = 0;
+    bool escaped = false;
 
     for (; i < length; i++) {
-        if (s[i] == '(' || s[i] == '[' || s[i] == '{') {
-            insideBracket = true;
+        const char c = s[i];
+        if(quote) {
+            if(escaped) {
+                escaped = false;
+            } else if(c == '\\') {
+                escaped = true;
+            } else if(c == quote) {
+                quote = 0;
+            }
+            continue;
         }
-        else if (s[i] == ')' || s[i] == ']' || s[i] == '}') {
-            insideBracket = false;
-        }
-        else if (s[i] == separator && !insideBracket) {
+
+        if(c == '"' || c == '\'') {
+            quote = c;
+        } else if(c == '(' || c == '[' || c == '{') {
+            ++bracketDepth;
+        } else if((c == ')' || c == ']' || c == '}') && bracketDepth) {
+            --bracketDepth;
+        } else if(c == separator && bracketDepth == 0) {
             container.push_back(s.substr(start, i - start));
             start = i + 1;
         }

@@ -24,7 +24,7 @@ IdSelector::IdSelector(const TString &id) {
     m_selectorType = Selector::IDSelector;
 }
 
-bool IdSelector::isMeet(Widget *widget) {
+bool IdSelector::isMeet(Widget *widget) const {
     return m_id == widget->name();
 }
 
@@ -32,6 +32,6 @@ bool IdSelector::isBaseSelector() const {
     return true;
 }
 
-int IdSelector::weight() {
-    return 100;
+SelectorWeight IdSelector::weight() const {
+    return {1, 0, 0};
 }

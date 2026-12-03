@@ -29,12 +29,15 @@ public:
 
     void appendSelector(Selector *);
 
-    bool isMeet(Widget *widget) override;
+    bool isMeet(Widget *widget) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
+    int stateIndex() const override;
 
 private:
     std::list<Selector *> m_selectors;
+
+    mutable int m_stateIndex;
 
 };
 

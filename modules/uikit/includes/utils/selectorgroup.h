@@ -29,14 +29,16 @@ public:
 
     void addSelector(Selector *);
 
-    bool isMeet(Widget *widget) override;
+    bool isMeet(Widget *widget) const override;
     bool isBaseSelector() const override;
-    int weight() override;
+    SelectorWeight weight() const override;
+    int stateIndex() const override;
+    const std::vector<Selector *> &selectors() const;
 
 private:
     std::vector<Selector *> m_selectors;
 
-    unsigned int targetSelector = 0;
+    mutable unsigned int targetSelector = 0;
 
 };
 

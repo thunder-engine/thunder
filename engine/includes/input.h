@@ -20,6 +20,7 @@
 #define INPUT_H
 
 #include <amath.h>
+#include <os/nativedragdrop.h>
 
 #include "engine.h"
 
@@ -219,6 +220,10 @@ public:
 
     static void mouseLockCursor(bool lock);
     static void mouseSetCursor(CursorShape shape);
+    static void mouseSetDragCursorEnabled(bool enabled,
+                                          NativeDragOperation operation = NativeDragMoveOperation);
+    static NativeDragResult startNativeDragDrop(NativeDragCallback callback, void *context,
+                                                NativeDragOperation operation);
 
     static uint32_t joystickCount();
     static uint32_t joystickButtons(uint32_t index);

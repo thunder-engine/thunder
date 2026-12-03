@@ -27,28 +27,31 @@
 #include <algorithm>
 
 TreeView::TreeView() :
-        m_defaultDelegate(nullptr),
+        m_delegate(nullptr),
         m_rowHeight(20),
         m_indentation(16),
         m_firstVisibleIndex(0),
+        m_dropIndicator(ItemViewDelegate::NoDropIndicator),
         m_isPressed(false),
         m_dirtyItems(true) {
 }
 
 TreeView::~TreeView() {
-    clearDelegates();
-    if(m_defaultDelegate) {
-        delete m_defaultDelegate;
-    }
+    delete m_delegate;
 }
 
 void TreeView::setModel(AbstractItemModel *model) {
     AbstractItemView::setModel(model);
 
-    clearDelegates();
-
     m_itemsData.clear();
     m_expandedIndexes.clear();
+    m_dropTargetIndex = ModelIndex();
+    m_dropIndicator = ItemViewDelegate::NoDropIndicator;
+    m_hoveredIndex = ModelIndex();
+    m_renderItems.clear();
+    if(m_delegate) {
+        m_delegate->setItems(m_renderItems);
+    }
     m_firstVisibleIndex = 0;
     m_dirtyItems = true;
 }
@@ -74,9 +77,7 @@ bool TreeView::edit(const ModelIndex &index) {
             scrollToItem(static_cast<int>(row));
             rebuildItems();
             m_dirtyItems = false;
-            ItemData *data = getItemData(static_cast<int>(row));
-            return data && data->delegate && data->delegate->isEnabled() &&
-                   data->delegate->beginEditing(this);
+            return m_delegate && m_delegate->beginEditing(this, index);
         }
     }
     return false;
@@ -163,24 +164,46 @@ ItemViewDelegate *TreeView::delegate() const {
 }
 
 void TreeView::setDelegate(ItemViewDelegate *delegate) {
-    clearDelegates();
-    if(delegate) {
-        m_delegate = delegate;
-    } else {
-        m_delegate = m_defaultDelegate;
+    if(!delegate) {
+        delegate = Widget::createWidget<ItemViewDelegate>("delegate");
     }
+    if(m_delegate == delegate) {
+        return;
+    }
+    delete m_delegate;
+    m_delegate = delegate;
+    if(m_delegate) {
+        m_delegate->setView(this);
+    }
+    attachDelegate();
     m_dirtyItems = true;
+}
+
+ItemViewDelegate::DropIndicator TreeView::dropIndicator() const {
+    return m_dropIndicator;
+}
+
+ModelIndex TreeView::dropTargetIndex() const {
+    return m_dropTargetIndex;
+}
+
+void TreeView::setDropIndicatorMimeType(const TString &mimeType) {
+    if(m_dropIndicatorMimeType != mimeType) {
+        m_dropIndicatorMimeType = mimeType;
+        updateDelegatesStates();
+        repaint();
+    }
 }
 
 void TreeView::composeComponent() {
     AbstractItemView::composeComponent();
 
     setContent(Widget::createWidget<Widget>("content", this));
-    m_defaultDelegate = Widget::createWidget<ItemViewDelegate>("delegate");
-    m_defaultDelegate->setEnabled(false);
-    m_defaultDelegate->setVisible(false);
-    m_defaultDelegate->setArrowTabSize(m_indentation);
-    setDelegate(m_defaultDelegate);
+    if(!m_delegate) {
+        setDelegate(nullptr);
+    } else {
+        attachDelegate();
+    }
 
     setRowHeight(m_rowHeight);
 
@@ -226,17 +249,6 @@ void TreeView::toggleExpanded(int row) {
     }
 }
 
-void TreeView::clearDelegates() {
-    for(auto &data : m_itemsData) {
-        if(data.delegate) {
-            data.delegate->setEnabled(false);
-            data.delegate->setVisible(false);
-            data.delegate->deleteLater();
-        }
-        data.delegate = nullptr;
-    }
-}
-
 TreeView::ItemData* TreeView::getItemData(int row) {
     if(row < 0 || row >= static_cast<int>(m_itemsData.size())) {
         return nullptr;
@@ -253,74 +265,33 @@ const TreeView::ItemData* TreeView::getItemData(int row) const {
 
 void TreeView::rebuildItems() {
     if(!m_model || !m_content) {
-        return;
-    }
-
-    std::vector<ItemViewDelegate*> existingDelegates;
-    for(auto &data : m_itemsData) {
-        if(data.delegate) {
-            existingDelegates.push_back(data.delegate);
+        m_renderItems.clear();
+        if(m_delegate) {
+            m_delegate->setItems(m_renderItems);
         }
+        return;
     }
 
     m_itemsData.clear();
     appendVisible(m_rootIndex);
 
     if(m_itemsData.empty()) {
-        for(auto delegate : existingDelegates) {
-            if(delegate) {
-                delegate->setVisible(false);
-                delegate->setEnabled(false);
-            }
-        }
         m_content->setSize(Vector2(viewportSize().x, 0));
+        if(m_delegate) {
+            m_delegate->setSize(m_content->size());
+        }
+        updateRendererItems();
         updateScrollRange();
         return;
     }
 
     m_firstVisibleIndex = std::min(m_firstVisibleIndex, std::max(0, static_cast<int>(m_itemsData.size()) - 1));
 
-    int visibleCount = std::max(1, static_cast<int>(viewportSize().y / m_rowHeight) + 2);
-
-    int delegateIndex = 0;
-    for(int row = m_firstVisibleIndex; row < m_firstVisibleIndex + visibleCount && row < static_cast<int>(m_itemsData.size()); ++row) {
-        ItemData &data = m_itemsData[row];
-
-        ItemViewDelegate *delegate = nullptr;
-        if(delegateIndex < static_cast<int>(existingDelegates.size())) {
-            delegate = existingDelegates[delegateIndex];
-            delegateIndex++;
-        } else if(m_delegate) {
-            delegate = static_cast<ItemViewDelegate *>(m_delegate->clone(m_content));
-            if(delegate) {
-                m_content->setSubWidget(delegate);
-            }
-        }
-
-        data.delegate = delegate;
-        if(delegate) {
-            delegate->setEnabled(true);
-            delegate->setVisible(true);
-            delegate->setArrowTabSize(m_indentation);
-            delegate->bind(this, data.index);
-            delegate->setArrowExpanded(isExpanded(data.index));
-
-            delegate->setAnchors(Vector2(0, 1), Vector2(0, 1));
-            delegate->setPivot(Vector2(0, 1));
-
-            delegate->setSize(Vector2(viewportSize().x, m_rowHeight));
-            delegate->setPosition(Vector3(positionAtIndex(row), 0));
-        }
-    }
-
-    for(int i = delegateIndex; i < static_cast<int>(existingDelegates.size()); ++i) {
-        if(existingDelegates[i]) {
-            existingDelegates[i]->setEnabled(false);
-            existingDelegates[i]->setVisible(false);
-        }
-    }
-
     m_content->setSize(Vector2(viewportSize().x, m_itemsData.size() * m_rowHeight));
+    if(m_delegate) {
+        m_delegate->setSize(m_content->size());
+        m_delegate->setPosition(Vector3(0.0f, m_content->size().y - m_rowHeight, 0.0f));
+    }
 
     updateDelegatesStates();
     updateScrollRange();
@@ -328,11 +299,52 @@ void TreeView::rebuildItems() {
 }
 
 void TreeView::updateDelegatesStates() {
-    for(auto &data : m_itemsData) {
-        if(data.delegate && data.delegate->isEnabled()) {
-            data.delegate->setSelected(isIndexSelected(data.index));
+    updateRendererItems();
+}
+
+void TreeView::updateRendererItems() {
+    m_renderItems.clear();
+    if(m_delegate && m_model) {
+        const int visibleCount = std::max(1, static_cast<int>(viewportSize().y / m_rowHeight) + 2);
+        const int end = std::min(static_cast<int>(m_itemsData.size()), m_firstVisibleIndex + visibleCount);
+        m_renderItems.reserve(std::max(0, end - m_firstVisibleIndex));
+        for(int row = m_firstVisibleIndex; row < end; ++row) {
+            const ModelIndex index = m_itemsData[row].index;
+            ItemViewDelegate::Item item;
+            item.index = index;
+            item.position = positionAtIndex(row);
+            item.size = Vector2(viewportSize().x, m_rowHeight);
+            item.selected = isIndexSelected(index);
+            item.hovered = index == m_hoveredIndex;
+            item.dropIndicator = (index == m_dropTargetIndex) ? m_dropIndicator :
+                                 ItemViewDelegate::NoDropIndicator;
+            item.hasChildren = m_model->rowCount(index) > 0;
+            item.expanded = isExpanded(index);
+            ModelIndex parent = index.parent();
+            while(parent.isValid() && parent != m_rootIndex) {
+                ++item.depth;
+                parent = parent.parent();
+            }
+            item.indentation = m_indentation;
+            m_delegate->updateItem(item);
+            m_renderItems.push_back(item);
         }
     }
+    if(m_delegate) {
+        m_delegate->setItems(m_renderItems);
+    }
+}
+
+void TreeView::attachDelegate() {
+    if(!m_content || !m_delegate) {
+        return;
+    }
+    m_delegate->setParent(m_content, -1, true);
+    m_delegate->setAnchors(Vector2(0.0f, 1.0f), Vector2(0.0f, 1.0f));
+    m_delegate->setPivot(Vector2(0.0f, 1.0f));
+    m_delegate->setPosition(Vector3(0.0f, m_content->size().y - m_rowHeight, 0.0f));
+    m_delegate->setSize(m_content->size());
+    m_content->setSubWidget(m_delegate);
 }
 
 void TreeView::updateSelectionVisuals() {
@@ -397,8 +409,17 @@ bool TreeView::onMouseDown(int x, int y) {
         return false;
     }
     const ModelIndex index = data->index;
-    if(data->delegate && data->delegate->handleClick(mousePos, m_content ? m_content->position() : Vector2())) {
-        return true;
+    if(m_delegate) {
+        auto item = std::find_if(m_renderItems.begin(), m_renderItems.end(), [&index](const ItemViewDelegate::Item &entry) {
+            return entry.index == index;
+        });
+        if(item != m_renderItems.end()) {
+            TString area = m_delegate->hitTest(*item, Vector2(mousePos.x, m_rowHeight * 0.5f));
+            if(!area.isEmpty()) {
+                onDelegateAreaClicked(index, area);
+                return true;
+            }
+        }
     }
 
     m_isPressed = true;
@@ -436,16 +457,12 @@ bool TreeView::onMouseUp(int x, int y) {
 }
 
 bool TreeView::onMouseMove(int x, int y) {
-    int row = indexAtPosition(Vector2(x, y));
-    for(auto &data : m_itemsData) {
-        if(data.delegate && data.delegate->isEnabled()) {
-            bool hovered = false;
-            if(row >= 0 && row < static_cast<int>(m_itemsData.size())) {
-                hovered = data.index == m_itemsData[row].index;
-            }
-            data.delegate->setHovered(hovered);
-        }
+    if(Widget::isDragActive()) {
+        updateDropTarget(Vector2(static_cast<float>(x), static_cast<float>(y)), Widget::dragMimeType());
     }
+    int row = indexAtPosition(Vector2(x, y));
+    m_hoveredIndex = (row >= 0) ? m_itemsData[row].index : ModelIndex();
+    updateDelegatesStates();
     repaint();
     return true;
 }
@@ -459,6 +476,13 @@ ModelIndex TreeView::modelIndexAtPosition(const Vector2 &position) {
 void TreeView::onDragFinished(bool dropped) {
     AbstractItemView::onDragFinished(dropped);
     m_isPressed = false;
+    m_dropTargetIndex = ModelIndex();
+    m_dropIndicator = ItemViewDelegate::NoDropIndicator;
+    updateDelegatesStates();
+}
+
+bool TreeView::onDrop(const TString &mimeType, const TString &data, int x, int y) {
+    return AbstractItemView::onDrop(mimeType, data, x, y);
 }
 
 bool TreeView::onMouseDoubleClick(int x, int y) {
@@ -649,6 +673,47 @@ void TreeView::update(const Vector2 &pos) {
     if(m_dirtyItems) {
         rebuildItems();
         m_dirtyItems = false;
+    }
+
+    const Vector2 cursor = Widget::mousePosition();
+    if(Widget::isDragActive() && isHovered(cursor)) {
+        Vector2 localPosition = mapFromGlobal(cursor.x, cursor.y);
+        localPosition.y = size().y - localPosition.y;
+        updateDropTarget(localPosition, Widget::dragMimeType());
+    } else {
+        updateDropTarget(Vector2(-1.0f), TString());
+    }
+
+}
+
+void TreeView::updateDropTarget(const Vector2 &position, const TString &mimeType) {
+    ModelIndex dropTarget;
+    ItemViewDelegate::DropIndicator dropIndicator = ItemViewDelegate::NoDropIndicator;
+    const int row = mimeType.isEmpty() ? -1 : indexAtPosition(position);
+    const ItemData *item = getItemData(row);
+    if(item) {
+        dropTarget = item->index;
+        dropIndicator = ItemViewDelegate::DropOn;
+        Vector2 contentPosition(position);
+        if(m_content) {
+            contentPosition += m_content->position();
+        }
+        int dropPosition = static_cast<int>(contentPosition.y) - row * m_rowHeight;
+        if(mimeType == m_dropIndicatorMimeType) {
+            if(dropPosition < DropIndicatorEdge) {
+                dropIndicator = ItemViewDelegate::DropBefore;
+            } else if(dropPosition >= m_rowHeight - DropIndicatorEdge) {
+                dropIndicator = ItemViewDelegate::DropAfter;
+            }
+        }
+    }
+
+    const bool indicatorChanged = dropIndicator != m_dropIndicator;
+    m_dropIndicator = dropIndicator;
+    if(dropTarget != m_dropTargetIndex || indicatorChanged) {
+        m_dropTargetIndex = dropTarget;
+        updateDelegatesStates();
+        repaint();
     }
 }
 

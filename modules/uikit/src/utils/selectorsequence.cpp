@@ -19,6 +19,7 @@
 
 SequenceSelector::SequenceSelector() {
     m_selectorType = Selector::SelectorSequence;
+    m_stateIndex = 0;
 }
 
 SequenceSelector::~SequenceSelector() {
@@ -34,10 +35,15 @@ void SequenceSelector::appendSelector(Selector *s) {
     m_selectors.push_back(s);
 }
 
-bool SequenceSelector::isMeet(Widget *widget) {
+bool SequenceSelector::isMeet(Widget *widget) const {
+    m_stateIndex = 0;
     for(const auto &s : m_selectors) {
         if(!s->isMeet(widget)) {
             return false;
+        } else {
+            if(m_stateIndex == 0) {
+                m_stateIndex = s->stateIndex();
+            }
         }
     }
     return true;
@@ -47,13 +53,14 @@ bool SequenceSelector::isBaseSelector() const {
     return false;
 }
 
-int SequenceSelector::weight() {
-    auto it = m_selectors.begin();
-
-    int w = 0;
-    while(it != m_selectors.end()) {
-        w += (*it++)->weight();
+SelectorWeight SequenceSelector::weight() const {
+    SelectorWeight weight;
+    for(const auto &selector : m_selectors) {
+        weight += selector->weight();
     }
+    return weight;
+}
 
-    return w;
+int SequenceSelector::stateIndex() const {
+    return m_stateIndex;
 }

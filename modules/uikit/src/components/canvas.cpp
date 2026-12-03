@@ -94,7 +94,7 @@ namespace {
 
             TString style = node.attribute(gStyle).as_string();
             if(!style.isEmpty()) {
-                StyleSheet::resolveInline(widget, style);
+                widget->setStyle(style);
             }
         }
 
@@ -425,6 +425,58 @@ void Canvas::update(const Vector2 &position) {
         m_topMostClickCaptured = false;
         m_topMostPressedWidget = nullptr;
     }
+}
+
+bool Canvas::dispatchNativeDragEvent(const Vector2 &position, NativeDragEvent event) {
+    if(parentWidget()) {
+        Canvas *root = rootCanvas();
+        return root && root != this ? root->dispatchNativeDragEvent(position, event) : false;
+    }
+
+    const Vector2 globalPosition = mapToContent(position);
+    m_lastPosition = globalPosition;
+    m_lastPositionValid = true;
+    if(event == NativeDragCancel) {
+        Widget::clearMouseButtonPressed(Input::MOUSE_LEFT);
+        Widget::finishDrag(false);
+        return false;
+    }
+    const std::vector<TopMost *> topMostWidgets(orderedTopMostWidgets());
+    Widget *target = nullptr;
+    for(auto it = topMostWidgets.rbegin(); it != topMostWidgets.rend(); ++it) {
+        TopMost *widget = *it;
+        if(widget && widget->isVisible() && widget->isEnabled() && widget->isHovered(globalPosition)) {
+            target = widget;
+            break;
+        }
+    }
+    if(!target && m_topMostClickCaptured && m_topMostPressedWidget) {
+        target = m_topMostPressedWidget;
+    }
+    const bool topMostOpen = std::any_of(topMostWidgets.begin(), topMostWidgets.end(), [](TopMost *widget) {
+        return widget && widget->isVisible() && widget->isEnabled();
+    });
+    if(!target && topMostOpen) {
+        if(event == NativeDragDropEvent) {
+            Widget::clearMouseButtonPressed(Input::MOUSE_LEFT);
+            Widget::finishDrag(false);
+        }
+        return false;
+    }
+    if(!target) {
+        target = this;
+    }
+
+    if(event != NativeDragDropEvent) {
+        target->dispatchMouseEvent(globalPosition, Event::MouseMove, 0);
+        return event == NativeDragMove;
+    }
+
+    const bool accepted = target->dispatchMouseEvent(globalPosition, Event::MouseUp, Input::MOUSE_LEFT);
+    if(!accepted) {
+        Widget::finishDrag(false);
+    }
+    return accepted;
 }
 
 Canvas *Canvas::shortcutManager() {
@@ -880,10 +932,12 @@ void Canvas::draw() {
     \internal
 */
 void Canvas::resolveStyleSheet(Widget *widget) {
-    for(auto it : widget->childWidgets()) {
-        if(!it->isSubWidget()) {
-            m_styleSheet->resolve(it);
-            resolveStyleSheet(it);
+    if(m_styleSheet) {
+        m_styleSheet->resolve(widget);
+        for(auto it : widget->childWidgets()) {
+            if(!it->isSubWidget()) {
+                resolveStyleSheet(it);
+            }
         }
     }
 }
