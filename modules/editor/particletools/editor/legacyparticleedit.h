@@ -1,7 +1,6 @@
 #ifndef LEGACYPARTICLEEDIT_H
 #define LEGACYPARTICLEEDIT_H
 
-
 #include <editor/legacyasseteditor.h>
 
 class Actor;

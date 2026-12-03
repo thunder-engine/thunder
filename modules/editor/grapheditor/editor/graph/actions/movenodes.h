@@ -5,13 +5,13 @@
 
 class MoveNodes : public UndoCommand {
 public:
-    MoveNodes(const std::list<NodeWidget *> &selection, LegacyGraphController *ctrl, const TString &name = QObject::tr("Move Node").toStdString(), UndoCommand *parent = nullptr);
+    MoveNodes(const std::list<NodeWidget *> &selection, GraphControllerBase *ctrl, const TString &name = "Move Node", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
 
 private:
-    LegacyGraphController *m_controller;
+    GraphControllerBase *m_controller;
 
     std::vector<int32_t> m_indices;
     std::vector<Vector2> m_points;

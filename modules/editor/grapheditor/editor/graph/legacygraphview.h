@@ -10,6 +10,7 @@ class QMenu;
 
 class AbstractNodeGraph;
 class Canvas;
+class LegacyGraphController;
 class LegacyGraphViewProxy;
 class NodeWidget;
 class LinksRender;
@@ -45,6 +46,7 @@ public:
     void reselect();
 
     void showMenu();
+    void notifySelectionChanged() { emit selectionChanged(); }
 
     void onCutAction();
     void onCopyAction();
@@ -54,6 +56,7 @@ public:
     bool isPasteActionAvailable() const;
 
     UndoStack *undoRedo() const;
+    int gridCell() { return LegacyViewport::gridCell(); }
 
     Object::ObjectList selected() const;
 

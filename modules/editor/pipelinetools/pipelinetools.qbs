@@ -21,7 +21,10 @@ Project {
         "../../../thirdparty/next/inc",
         "../../../thirdparty/next/inc/math",
         "../../../thirdparty/next/inc/core",
-        "../../../modules/editor/grapheditor/editor"
+        "../../../modules/editor/grapheditor/editor",
+        "../../../modules/uikit/includes",
+        "../../../modules/uikit/includes/components",
+        "../../../modules/uikit/includes/resources"
     ]
 
     DynamicLibrary {
@@ -33,6 +36,7 @@ Project {
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "graph-editor" }
+        Depends { name: "uikit-editor" }
         Depends { name: "editor" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false

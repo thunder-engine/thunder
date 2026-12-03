@@ -3,7 +3,6 @@
 #include "portwidget.h"
 #include "nodewidget.h"
 #include "../abstractnodegraph.h"
-#include "../legacygraphcontroller.h"
 
 #include <canvas.h>
 

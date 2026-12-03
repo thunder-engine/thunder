@@ -1,6 +1,6 @@
 #include "legacygraphcontroller.h"
-
 #include "legacygraphview.h"
+
 #include "graphwidgets/nodewidget.h"
 #include "graphwidgets/groupwidget.h"
 #include "graphwidgets/portwidget.h"
@@ -19,13 +19,18 @@
 #include <pugixml.hpp>
 #include <sstream>
 
-LegacyGraphController::LegacyGraphController(LegacyGraphView *view) :
+LegacyGraphController::LegacyGraphController() :
         m_dragWidget(nullptr),
         m_graph(nullptr),
-        m_view(view),
-        m_zoom(1) {
+        m_view(nullptr),
+        m_zoom(1),
+        m_commandContext(this) {
 
     m_activeCamera->setOrthographic(true);
+}
+
+void LegacyGraphController::setView(LegacyGraphView *view) {
+    m_view = view;
 }
 
 AbstractNodeGraph *LegacyGraphController::graph() {
@@ -91,7 +96,7 @@ void LegacyGraphController::selectNodes(const std::list<int32_t> &nodes) {
         }
     }
 
-    emit m_view->selectionChanged();
+    m_view->notifySelectionChanged();
 }
 
 void LegacyGraphController::selectLinks(const std::list<int32_t> &links) {
@@ -109,7 +114,7 @@ void LegacyGraphController::selectLinks(const std::list<int32_t> &links) {
     m_selectedLinks = links;
     composeLinks();
 
-    emit m_view->selectionChanged();
+    m_view->notifySelectionChanged();
 }
 
 void LegacyGraphController::composeLinks() {
@@ -146,7 +151,7 @@ void LegacyGraphController::onSelectNodes(const std::list<int32_t> &nodes, bool 
             local.insert(local.end(), m_selectedNodes.begin(), m_selectedNodes.end());
         }
 
-        m_view->undoRedo()->push(new SelectNodes(local, {}, this));
+        m_view->undoRedo()->push(new SelectNodes(local, {}, commandContext()));
     }
 }
 
@@ -157,7 +162,7 @@ void LegacyGraphController::onSelectLinks(const std::list<int32_t> &links, bool 
             local.insert(local.end(), m_selectedLinks.begin(), m_selectedLinks.end());
         }
 
-        m_view->undoRedo()->push(new SelectNodes({}, links, this));
+        m_view->undoRedo()->push(new SelectNodes({}, links, commandContext()));
     }
 }
 
@@ -207,12 +212,12 @@ void LegacyGraphController::deleteNodes() {
         }
     }
     if(!selection.empty()) {
-        m_view->undoRedo()->push(new DeleteNodes(selection, this));
+        m_view->undoRedo()->push(new DeleteNodes(selection, commandContext()));
     }
 }
 
 void LegacyGraphController::deleteLinks() {
-    m_view->undoRedo()->push(new DeleteLinks(m_selectedLinks, this));
+    m_view->undoRedo()->push(new DeleteLinks(m_selectedLinks, commandContext()));
 }
 
 void LegacyGraphController::dragSelection(const Vector2 &position) {
@@ -323,7 +328,7 @@ void LegacyGraphController::endDrag() {
     for(auto it : m_softSelected) {
         list.push_back(static_cast<NodeWidget *>(m_graph->node(it)->widget()));
     }
-    m_view->undoRedo()->push(new MoveNodes(list, this));
+    m_view->undoRedo()->push(new MoveNodes(list, commandContext()));
 
     m_dragWidget = nullptr;
 }

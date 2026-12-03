@@ -5,17 +5,18 @@
 #include <editor/undostack.h>
 
 #include <graph/abstractnodegraph.h>
-
-class NodeWidget;
-class PortWidget;
+#include <graph/graphcontrollerbase.h>
 
 class LegacyGraphView;
+class NodeWidget;
+class PortWidget;
 
 class LegacyGraphController : public LegacyCameraController {
     Q_OBJECT
 
 public:
-    explicit LegacyGraphController(LegacyGraphView *view);
+    LegacyGraphController();
+    void setView(LegacyGraphView *view);
 
     AbstractNodeGraph *graph();
     void setGraph(AbstractNodeGraph *graph);
@@ -27,6 +28,7 @@ public:
     void selectLinks(const std::list<int32_t> &links);
 
     void composeLinks();
+    GraphControllerBase *commandContext() { return &m_commandContext; }
 
     void copySelected();
     const std::string &copyData() const;
@@ -78,6 +80,7 @@ private:
     LegacyGraphView *m_view;
 
     int32_t m_zoom;
+    GraphControllerAdapter<LegacyGraphController> m_commandContext;
 
 };
 

@@ -8,6 +8,12 @@ Project {
         "*.qrc",
         "converter/*.cpp",
         "converter/*.h",
+        "editor/editor/*.cpp",
+        "editor/editor/*.h",
+        "editor/gadget/*.cpp",
+        "editor/gadget/*.h",
+        "editor/gadget/widgets/*.cpp",
+        "editor/gadget/widgets/*.h",
         "legacyeditor/actions/*.cpp",
         "legacyeditor/actions/*.h",
         "legacyeditor/editor/*.cpp",
@@ -26,6 +32,10 @@ Project {
     property stringList incPaths: [
         "converter",
         "legacyeditor/gadget",
+        "../grapheditor/editor",
+        "../../uikit/includes",
+        "../../uikit/includes/components",
+        "../../uikit/includes/resources",
         "../../../engine/includes",
         "../../../engine/includes/components",
         "../../../engine/includes/resources",
@@ -34,8 +44,8 @@ Project {
         "../../../thirdparty/next/inc/math",
         "../../../thirdparty/next/inc/core",
         "../../../thirdparty/next/inc/anim",
-        "../../../thirdparty/pugixml/src",
-        "../../../modules/editor/grapheditor/editor"
+        "../../../thirdparty/next/inc/os",
+        "../../../thirdparty/pugixml/src"
     ]
 
     DynamicLibrary {

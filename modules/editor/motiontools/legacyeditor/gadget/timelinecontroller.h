@@ -6,15 +6,15 @@
 
 #include <editor/undostack.h>
 
-#include "timelineedit.h"
+#include "legacytimelineedit.h"
 
 class AssetConverterSettings;
 
-class TimelineController : public QObject {
+class LegacyTimelineController : public QObject {
     Q_OBJECT
 
 public:
-    TimelineController(TimelineEdit *editor);
+    LegacyTimelineController(LegacyTimelineEdit *editor);
 
     uint32_t findNear(uint32_t current, bool backward = false);
 
@@ -34,7 +34,7 @@ public:
 
     void propertyUpdated(Object *object, const QString &path, const QString &property, uint32_t position);
 
-    UndoStack *undoRedo() const { return m_editor->undoRedo(); }
+    UndoStack *undoRedo() { return m_editor->undoRedo(); }
 
 signals:
     void rebind();
@@ -47,26 +47,28 @@ protected:
 
     AssetConverterSettings *m_clipSettings;
 
-    TimelineEdit *m_editor;
+    LegacyTimelineEdit *m_editor;
 
 };
 
-class UndoAnimationClip : public UndoCommand {
+class LegacyUndoAnimationClip : public UndoCommand {
 public:
-    explicit UndoAnimationClip(TimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
+    explicit LegacyUndoAnimationClip(LegacyTimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
             UndoCommand(text, parent),
             m_controller(controller) {
 
     }
 
 protected:
-    TimelineController *m_controller;
+    LegacyTimelineController *m_controller;
 };
 
-class UndoUpdateKey : public UndoAnimationClip {
+class LegacyUndoUpdateKey : public LegacyUndoAnimationClip {
 public:
-    UndoUpdateKey(int row, int index, const std::vector<float> &value, const std::vector<float> &left, const std::vector<float> &right, uint32_t position, TimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
-            UndoAnimationClip(controller, text, parent),
+    LegacyUndoUpdateKey(int row, int index, const std::vector<float> &value,
+                  const std::vector<float> &left, const std::vector<float> &right, uint32_t position,
+                  LegacyTimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
+            LegacyUndoAnimationClip(controller, text, parent),
             m_row(row),
             m_index(index),
             m_value(value),
@@ -90,10 +92,10 @@ protected:
 
 };
 
-class UndoRemoveItems : public UndoAnimationClip {
+class LegacyUndoRemoveItems : public LegacyUndoAnimationClip {
 public:
-    UndoRemoveItems(std::list<int> rows, TimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
-            UndoAnimationClip(controller, text, parent),
+    LegacyUndoRemoveItems(std::list<int> rows, LegacyTimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
+            LegacyUndoAnimationClip(controller, text, parent),
             m_rows(rows) {
 
     }
@@ -105,10 +107,10 @@ protected:
     AnimationTracks m_tracks;
 };
 
-class UndoUpdateItems : public UndoAnimationClip {
+class LegacyUndoUpdateItems : public LegacyUndoAnimationClip {
 public:
-    UndoUpdateItems(AnimationTracks &tracks, TimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
-            UndoAnimationClip(controller, text, parent),
+    LegacyUndoUpdateItems(AnimationTracks &tracks, LegacyTimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
+            LegacyUndoAnimationClip(controller, text, parent),
             m_tracks(tracks) {
 
     }
@@ -120,10 +122,10 @@ protected:
 
 };
 
-class UndoInsertKey : public UndoAnimationClip {
+class LegacyUndoInsertKey : public LegacyUndoAnimationClip {
 public:
-    explicit UndoInsertKey(int row, float pos, TimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
-            UndoAnimationClip(controller, text, parent),
+    explicit LegacyUndoInsertKey(int row, float pos, LegacyTimelineController *controller, const TString &text, UndoCommand *parent = nullptr) :
+            LegacyUndoAnimationClip(controller, text, parent),
             m_row(row),
             m_position(pos) {
 

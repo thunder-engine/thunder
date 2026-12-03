@@ -8,16 +8,15 @@
 #include <engine.h>
 #include <pipelinetask.h>
 #include <pipelinecontext.h>
-#include <commandbuffer.h>
 
-#include <components/world.h>
-#include <components/scene.h>
-#include <components/actor.h>
-#include <components/transform.h>
-#include <components/meshrender.h>
-#include <components/directlight.h>
+#include <world.h>
+#include <scene.h>
+#include <actor.h>
+#include <transform.h>
+#include <meshrender.h>
+#include <directlight.h>
 
-#include <resources/mesh.h>
+#include <mesh.h>
 
 #include <viewport/legacycameracontroller.h>
 #include <editor/undostack.h>

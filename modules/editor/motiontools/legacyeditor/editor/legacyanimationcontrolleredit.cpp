@@ -1,5 +1,5 @@
-#include "animationedit.h"
-#include "ui_animationedit.h"
+#include "legacyanimationcontrolleredit.h"
+#include "ui_legacyanimationcontrolleredit.h"
 
 #include <world.h>
 #include <actor.h>
@@ -37,7 +37,7 @@ class AnimationProxy : public Object {
         A_SLOT(AnimationProxy::onVariableChanged)
     )
 public:
-    void setEditor(LegacyAnimationEdit *editor) {
+    void setEditor(LegacyAnimationControllerEdit *editor) {
         m_editor = editor;
     }
 
@@ -50,12 +50,12 @@ public:
     }
 
 private:
-    LegacyAnimationEdit *m_editor = nullptr;
+    LegacyAnimationControllerEdit *m_editor = nullptr;
 
 };
 
-LegacyAnimationEdit::LegacyAnimationEdit() :
-        ui(new Ui::LegacyAnimationEdit),
+LegacyAnimationControllerEdit::LegacyAnimationControllerEdit() :
+        ui(new Ui::LegacyAnimationControllerEdit),
         m_graph(new AnimationControllerGraph),
         m_builder(new AnimationControllerBuilder),
         m_controller(new LegacyCameraController),
@@ -88,7 +88,7 @@ LegacyAnimationEdit::LegacyAnimationEdit() :
     Object::connect(m_graph, _SIGNAL(graphUpdated()), m_proxy, _SLOT(onGraphUpdated()));
     Object::connect(m_graph, _SIGNAL(variableChanged()), m_proxy, _SLOT(onVariableChanged()));
 
-    connect(ui->schemeWidget, &LegacyGraphView::selectionChanged, this, &LegacyAnimationEdit::selectionChanged);
+    connect(ui->schemeWidget, &LegacyGraphView::selectionChanged, this, &LegacyAnimationControllerEdit::selectionChanged);
 
     ui->schemeWidget->setEditor(this);
     ui->schemeWidget->setWorld(Engine::objectCreate<World>("World"));
@@ -96,17 +96,17 @@ LegacyAnimationEdit::LegacyAnimationEdit() :
     ui->schemeWidget->init();
 
     QAction *renAction = m_variablesMenu.addAction(tr("Rename Variable"));
-    connect(renAction, &QAction::triggered, this, &LegacyAnimationEdit::onRenameVariable);
+    connect(renAction, &QAction::triggered, this, &LegacyAnimationControllerEdit::onRenameVariable);
 
     QAction *delAction = m_variablesMenu.addAction(tr("Delete Variable"));
-    connect(delAction, &QAction::triggered, this, &LegacyAnimationEdit::onDeleteVariable);
+    connect(delAction, &QAction::triggered, this, &LegacyAnimationControllerEdit::onDeleteVariable);
 
     readSettings();
 
     startTimer(16);
 }
 
-LegacyAnimationEdit::~LegacyAnimationEdit() {
+LegacyAnimationControllerEdit::~LegacyAnimationControllerEdit() {
     writeSettings();
 
     delete m_graph;
@@ -132,7 +132,7 @@ LegacyAnimationEdit::~LegacyAnimationEdit() {
     delete ui;
 }
 
-void LegacyAnimationEdit::readSettings() {
+void LegacyAnimationControllerEdit::readSettings() {
     QSettings settings(COMPANY_NAME, EDITOR_NAME);
     QVariant value = settings.value("animation.geometry");
     if(value.isValid()) {
@@ -140,12 +140,12 @@ void LegacyAnimationEdit::readSettings() {
     }
 }
 
-void LegacyAnimationEdit::writeSettings() {
+void LegacyAnimationControllerEdit::writeSettings() {
     QSettings settings(COMPANY_NAME, EDITOR_NAME);
     settings.setValue("animation.geometry", ui->splitter->saveState());
 }
 
-void LegacyAnimationEdit::timerEvent(QTimerEvent *) {
+void LegacyAnimationControllerEdit::timerEvent(QTimerEvent *) {
     if(ui->preview->isVisible()) {
         if(m_animator) {
             m_animator->update();
@@ -157,7 +157,7 @@ void LegacyAnimationEdit::timerEvent(QTimerEvent *) {
     }
 }
 
-StringList LegacyAnimationEdit::suffixes() const {
+StringList LegacyAnimationControllerEdit::suffixes() const {
     StringList result;
     for(auto &it : m_builder->suffixes()) {
         result.push_back(it);
@@ -165,11 +165,11 @@ StringList LegacyAnimationEdit::suffixes() const {
     return result;
 }
 
-TString LegacyAnimationEdit::assetType() const {
+TString LegacyAnimationControllerEdit::assetType() const {
     return "Animation";
 }
 
-void LegacyAnimationEdit::onAddVariable(QAction *action) {
+void LegacyAnimationControllerEdit::onAddVariable(QAction *action) {
     TString name;
     Variant value;
     switch(action->data().toInt()) {
@@ -182,30 +182,30 @@ void LegacyAnimationEdit::onAddVariable(QAction *action) {
     m_undoRedo->push(new AddVariable(name, value, m_graph));
 }
 
-void LegacyAnimationEdit::onActivated() {
+void LegacyAnimationControllerEdit::onActivated() {
     ui->schemeWidget->reselect();
 }
 
-void LegacyAnimationEdit::onObjectsChanged(const TString &property, const Variant &value) {
+void LegacyAnimationControllerEdit::onObjectsChanged(const TString &property, const Variant &value) {
     LegacyEditorGadget *gadget = dynamic_cast<LegacyEditorGadget *>(sender());
     if(gadget) {
         ui->schemeWidget->onObjectsChanged(gadget->selected(), property, value);
     }
 }
 
-void LegacyAnimationEdit::onCutAction() {
+void LegacyAnimationControllerEdit::onCutAction() {
     ui->schemeWidget->onCutAction();
 }
 
-void LegacyAnimationEdit::onCopyAction() {
+void LegacyAnimationControllerEdit::onCopyAction() {
     ui->schemeWidget->onCopyAction();
 }
 
-void LegacyAnimationEdit::onPasteAction() {
+void LegacyAnimationControllerEdit::onPasteAction() {
     ui->schemeWidget->onPasteAction();
 }
 
-QWidget *LegacyAnimationEdit::propertiesWidget() {
+QWidget *LegacyAnimationControllerEdit::propertiesWidget() {
     if(m_variableButton == nullptr) {
         m_variableButton = new QToolButton;
 
@@ -222,7 +222,7 @@ QWidget *LegacyAnimationEdit::propertiesWidget() {
         rootMenu->addAction("Integer")->setData(MetaType::INTEGER);
         rootMenu->addAction("Float")->setData(MetaType::FLOAT);
 
-        connect(rootMenu, &QMenu::triggered, this, &LegacyAnimationEdit::onAddVariable);
+        connect(rootMenu, &QMenu::triggered, this, &LegacyAnimationControllerEdit::onAddVariable);
 
         m_variableButton->setMenu(rootMenu);
     }
@@ -230,7 +230,7 @@ QWidget *LegacyAnimationEdit::propertiesWidget() {
     return m_variableButton;
 }
 
-QMenu *LegacyAnimationEdit::propertyContextMenu(Object *object, const TString &property) {
+QMenu *LegacyAnimationControllerEdit::propertyContextMenu(Object *object, const TString &property) {
     if(object == m_graph) {
         m_variablesMenu.setProperty(gProperty, property.data());
         return &m_variablesMenu;
@@ -238,7 +238,7 @@ QMenu *LegacyAnimationEdit::propertyContextMenu(Object *object, const TString &p
     return nullptr;
 }
 
-void LegacyAnimationEdit::onSelectionChanged() {
+void LegacyAnimationControllerEdit::onSelectionChanged() {
     Object::ObjectList objects = ui->schemeWidget->selected();
     if(!objects.empty()) {
         if(m_variableButton) {
@@ -259,7 +259,7 @@ void LegacyAnimationEdit::onSelectionChanged() {
     emit selectionChanged();
 }
 
-void LegacyAnimationEdit::onRenameVariable() {
+void LegacyAnimationControllerEdit::onRenameVariable() {
     QString oldName = m_variablesMenu.property(gProperty).toString();
     RenameDialog dlg;
     dlg.setText(oldName);
@@ -269,19 +269,19 @@ void LegacyAnimationEdit::onRenameVariable() {
     }
 }
 
-void LegacyAnimationEdit::onDeleteVariable() {
+void LegacyAnimationControllerEdit::onDeleteVariable() {
     m_undoRedo->push(new RemoveVariable(qPrintable(m_variablesMenu.property(gProperty).toString()), m_graph));
 }
 
-bool LegacyAnimationEdit::isCopyActionAvailable() const {
+bool LegacyAnimationControllerEdit::isCopyActionAvailable() const {
     return ui->schemeWidget->isCopyActionAvailable();
 }
 
-bool LegacyAnimationEdit::isPasteActionAvailable() const {
+bool LegacyAnimationControllerEdit::isPasteActionAvailable() const {
     return ui->schemeWidget->isPasteActionAvailable();
 }
 
-void LegacyAnimationEdit::loadAsset(AssetConverterSettings *settings) {
+void LegacyAnimationControllerEdit::loadAsset(AssetConverterSettings *settings) {
     if(std::find(m_settings.begin(), m_settings.end(), settings) == m_settings.end()) {
         LegacyAssetEditor::loadAsset(settings);
 
@@ -322,13 +322,13 @@ void LegacyAnimationEdit::loadAsset(AssetConverterSettings *settings) {
     }
 }
 
-void LegacyAnimationEdit::saveAsset(const TString &path) {
+void LegacyAnimationControllerEdit::saveAsset(const TString &path) {
     if(!path.isEmpty() || !m_settings.front()->source().isEmpty()) {
         m_graph->save(path.isEmpty() ? m_settings.front()->source() : path);
     }
 }
 
-void LegacyAnimationEdit::onGraphUpdated() {
+void LegacyAnimationControllerEdit::onGraphUpdated() {
     if(m_builder) {
         m_stateMachine->loadUserData(m_graph->data());
     }
@@ -336,12 +336,12 @@ void LegacyAnimationEdit::onGraphUpdated() {
     emit updated();
 }
 
-void LegacyAnimationEdit::changeEvent(QEvent *event) {
+void LegacyAnimationControllerEdit::changeEvent(QEvent *event) {
     if(event->type() == QEvent::LanguageChange) {
         ui->retranslateUi(this);
     }
 }
 
-Object::ObjectList LegacyAnimationEdit::selected() const {
+Object::ObjectList LegacyAnimationControllerEdit::selected() const {
     return ui->schemeWidget->selected();
 }

@@ -5,7 +5,7 @@
 
 class SelectNodes : public UndoCommand {
 public:
-    SelectNodes(const std::list<int32_t> &nodes, const std::list<int32_t> &links, LegacyGraphController *ctrl, const TString &name = QObject::tr("Select Node").toStdString(), UndoCommand *parent = nullptr);
+    SelectNodes(const std::list<int32_t> &nodes, const std::list<int32_t> &links, GraphControllerBase *ctrl, const TString &name = "Select Node", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
@@ -14,7 +14,7 @@ private:
     std::list<int32_t> m_nodes;
     std::list<int32_t> m_links;
 
-    LegacyGraphController *m_controller;
+    GraphControllerBase *m_controller;
 
 };
 

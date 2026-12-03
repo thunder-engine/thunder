@@ -1,5 +1,5 @@
-#ifndef ANIMATIONEDIT_H
-#define ANIMATIONEDIT_H
+#ifndef LEGACYANIMATIONEDIT_H
+#define LEGACYANIMATIONEDIT_H
 
 #include <QMenu>
 
@@ -18,15 +18,15 @@ class AnimationProxy;
 class QToolButton;
 
 namespace Ui {
-    class LegacyAnimationEdit;
+    class LegacyAnimationControllerEdit;
 }
 
-class LegacyAnimationEdit : public LegacyAssetEditor {
+class LegacyAnimationControllerEdit : public LegacyAssetEditor {
     Q_OBJECT
 
 public:
-    LegacyAnimationEdit();
-    ~LegacyAnimationEdit();
+    LegacyAnimationControllerEdit();
+    ~LegacyAnimationControllerEdit();
 
     void onGraphUpdated();
 
@@ -71,7 +71,7 @@ private:
 private:
     friend class AnimationProxy;
 
-    Ui::LegacyAnimationEdit *ui;
+    Ui::LegacyAnimationControllerEdit *ui;
 
     AnimationControllerGraph *m_graph;
     AnimationControllerBuilder *m_builder;
@@ -94,4 +94,4 @@ private:
 
 };
 
-#endif // ANIMATIONEDIT_H
+#endif // LEGACYANIMATIONEDIT_H

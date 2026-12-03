@@ -9,8 +9,6 @@ class NodePort;
 class Image;
 class Label;
 class Layout;
-class GraphView;
-
 class NodeWidget : public Frame {
     A_OBJECT(NodeWidget, Frame, Editor/Graph)
 

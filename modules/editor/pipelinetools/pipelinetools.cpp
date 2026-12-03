@@ -7,6 +7,7 @@
 
 #include "converter/pipelineconverter.h"
 #include "editor/legacypipelineedit.h"
+//#include "editor/pipelineedit.h"
 
 static const char *meta = \
 "{"
@@ -16,7 +17,8 @@ static const char *meta = \
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"PipelineConverter\": \"converter\","
-"       \"LegacyPipelineEdit\": \"legacyeditor\""
+"       \"LegacyPipelineEdit\": \"legacyeditor\","
+"       \"PipelineEdit\": \"editor\""
 "   }"
 "}";
 
@@ -37,6 +39,8 @@ void *PipelineTools::getObject(const char *name) {
         return new PipelineConverter;
     } else if(strcmp(name, "LegacyPipelineEdit") == 0) {
         return new LegacyPipelineEdit;
+    } else if(strcmp(name, "PipelineEdit") == 0) {
+        //return new PipelineEdit;
     }
     return nullptr;
 }

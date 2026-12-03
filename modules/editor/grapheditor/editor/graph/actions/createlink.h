@@ -5,13 +5,13 @@
 
 class CreateLink : public UndoCommand {
 public:
-    CreateLink(int sender, int oport, int receiver, int iport, LegacyGraphController *ctrl, const TString &name = QObject::tr("Create Link").toStdString(), UndoCommand *parent = nullptr);
+    CreateLink(int sender, int oport, int receiver, int iport, GraphControllerBase *ctrl, const TString &name = "Create Link", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
 
 private:
-    LegacyGraphController *m_controller;
+    GraphControllerBase *m_controller;
 
     int m_sender;
     int m_oPort;

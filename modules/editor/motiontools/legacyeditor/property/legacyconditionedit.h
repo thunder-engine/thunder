@@ -1,5 +1,5 @@
-#ifndef CONDITIONEDIT_H
-#define CONDITIONEDIT_H
+#ifndef LEGACYCONDITIONEDIT_H
+#define LEGACYCONDITIONEDIT_H
 
 #include <editor/legacypropertyedit.h>
 
@@ -44,4 +44,4 @@ private:
 
 };
 
-#endif // CONDITIONEDIT_H
+#endif // LEGACYCONDITIONEDIT_H

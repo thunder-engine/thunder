@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>TimelineEdit</class>
+ <class>LegacyTimelineEdit</class>
  <widget class="QWidget" name="TimelineEdit">
   <property name="geometry">
    <rect>
