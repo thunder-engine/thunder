@@ -14,13 +14,16 @@ public:
         }
     }
 
-    void mount(const char *path, bool writable = false) override {
+    bool mount(const char *path, bool writable = false) override {
         if(PHYSFS_mount(path, "/", 0) == 0) {
             aError() << "[ FileIO ] Filed to add search path." << path << PHYSFS_getLastError();
+            return false;
         }
         if(writable && PHYSFS_setWriteDir(path) == 0) {
             aError() << "[ FileIO ] Can't set directory for writing.";
+            return false;
         }
+        return PHYSFS_exists("index") != 0;
     }
 
     void unmount(const char *path) override {

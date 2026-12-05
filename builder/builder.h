@@ -23,6 +23,7 @@
 #include <log.h>
 
 #include <stack>
+#include <vector>
 
 #include <astring.h>
 
@@ -36,6 +37,7 @@ public:
     Builder();
 
     void setPlatform(const TString &platform);
+    bool setResourceManifest(const TString &manifest, bool codeGenerationOnly = false);
     void abort();
     int run();
     void setRecord(Log::LogTypes type, const char *record) override;
@@ -47,10 +49,20 @@ private:
     void onBuildSuccessful(bool result);
     void startNativeBuild();
     void packageAssets();
-    void compileEditorResources();
+    bool compileManifestResources();
+    void rescanAssets();
+
+    struct ManifestFile {
+        TString source;
+        TString localPrefix;
+        bool convert;
+    };
 
 private:
     std::stack<TString> m_platformsToBuild;
+    std::vector<ManifestFile> m_manifestFiles;
+    TString m_resourceManifest;
+    bool m_manifestOnly;
     int m_exitCode;
     bool m_finished;
 };

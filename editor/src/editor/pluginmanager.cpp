@@ -22,6 +22,7 @@
 #include <system.h>
 
 #include <systems/rendersystem.h>
+#include <systems/resourcesystem.h>
 
 #include "projectsettings.h"
 
@@ -180,6 +181,9 @@ bool PluginManager::loadPlugin(const TString &path, bool reload) {
 
                 Plugin plug;
                 plug.name = metaInfo[MODULE].toString();
+                if(!Engine::resourceSystem()->isBundleLoaded(plug.name)) {
+                    Engine::resourceSystem()->loadBundle(plug.name);
+                }
                 plug.path = path;
                 plug.version = metaInfo[VERSION].toString();
                 plug.description = metaInfo[DESC].toString();

@@ -98,8 +98,8 @@ FileHandler *File::handler() {
     return s_handler;
 }
 
-void File::mount(const TString &path, bool writable) {
-    s_handler->mount(path.data(), writable);
+bool File::mount(const TString &path, bool writable) {
+    return s_handler && s_handler->mount(path.data(), writable);
 }
 
 void File::unmount(const TString &path) {

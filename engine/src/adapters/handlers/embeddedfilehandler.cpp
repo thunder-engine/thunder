@@ -49,17 +49,34 @@ namespace {
 }
 
 EmbeddedFileHandler::EmbeddedFileHandler(FileHandler *fallback) :
-        m_fallback(fallback) {
+        m_fallback(fallback),
+        m_registrationCheckpoint(0) {
 }
 
 FileHandler *EmbeddedFileHandler::fallback() {
     return m_fallback;
 }
 
-void EmbeddedFileHandler::mount(const char *path, bool writable) {
+bool EmbeddedFileHandler::mount(const char *path, bool writable) {
     if(m_fallback && path && path[0] != '\0') {
         m_fallback->mount(path, writable);
     }
+
+    bool hasIndex = false;
+    ResourceRegistry &resources = registry();
+    std::lock_guard<std::mutex> lock(resources.mutex);
+    for(const RegisteredTable &table : resources.tables) {
+        if(table.id <= m_registrationCheckpoint) {
+            continue;
+        }
+        m_registrationCheckpoint = table.id;
+        for(size_t i = 0; i < table.count; ++i) {
+            if(table.files[i].name && normalize(table.files[i].name) == "index") {
+                hasIndex = true;
+            }
+        }
+    }
+    return hasIndex;
 }
 
 void EmbeddedFileHandler::unmount(const char *path) {
@@ -70,7 +87,7 @@ void EmbeddedFileHandler::unmount(const char *path) {
 
 StringList EmbeddedFileHandler::list(const char *path, bool recursive) {
     StringList result;
-    if(m_fallback) {
+    if(m_fallback && m_fallback->isDir(path)) {
         result = m_fallback->list(path, recursive);
     }
 
