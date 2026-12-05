@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="borderWidth" type="vec4" />
         <property name="borderRadius" type="vec4" />
@@ -84,7 +84,7 @@ void main(void) {
     rgb = mix(vec4(backgroundColor.xyz, backgroundColor.w * surface), borderColor, border);
 }
 ]]></fragment>
-    <pass type="Surface" twoSided="true" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
     </pass>
 </shader>

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="threshold" type="float" />
         <property name="rgbMap" binding="0" type="texture2d" target="true" />
@@ -31,5 +31,5 @@ void main(void) {
     rgb = color * clamp(luminance - threshold, 0.0f, 1.0f);
 }
 ]]></fragment>
-    <pass type="PostProcess" twoSided="true" lightModel="Unlit" wireFrame="false"/>
+    <pass vertexVariants="" type="PostProcess" twoSided="true" lightModel="Unlit" />
 </shader>

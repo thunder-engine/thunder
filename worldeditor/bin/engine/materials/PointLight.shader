@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="matrix" type="mat4" count="6" />
         <property name="tiles" type="vec4" count="6" />
@@ -179,7 +179,7 @@ void main(void) {
     gl_Position = _vertex;
 }
 ]]></vertex>
-    <pass type="LightFunction" twoSided="false" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="" type="LightFunction" twoSided="false" lightModel="Unlit">
         <blend op="Add" dst="One" src="One" />
     </pass>
 </shader>

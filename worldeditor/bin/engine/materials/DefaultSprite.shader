@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="mainColor" type="vec4" />
         <property path=".engine/invalid.png" name="mainTexture" binding="0" type="texture2d" />
@@ -38,7 +38,7 @@ void main() {
     color = rgb * _color * mainColor;
 }
 ]]></fragment>
-    <pass type="Surface" twoSided="true" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
         <depth comp="Less" write="false" test="true" />
     </pass>

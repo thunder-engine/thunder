@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="depthMap" binding="0" type="texture2d" target="true" />
         <property name="normalsMap" binding="1" type="texture2d" target="true" />
@@ -133,5 +133,5 @@ void main(void) {
     gl_Position = vec4(_vertex, 1.0f);
 }
 ]]></vertex>
-    <pass type="PostProcess" twoSided="true" lightModel="Unlit" wireFrame="false" />
+    <pass vertexVariants="" type="PostProcess" twoSided="true" lightModel="Unlit" />
 </shader>
