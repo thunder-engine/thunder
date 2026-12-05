@@ -29,6 +29,7 @@ class Reflections : public PipelineTask {
 
 public:
     Reflections();
+    ~Reflections();
 
 private:
     void exec() override;

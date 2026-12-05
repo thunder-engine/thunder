@@ -124,12 +124,25 @@ AmbientOcclusion::AmbientOcclusion() :
 }
 
 AmbientOcclusion::~AmbientOcclusion() {
-    m_noiseTexture->deleteLater();
-    m_aoTexture->deleteLater();
-    m_blurTexture->deleteLater();
+    if(m_noiseTexture) {
+        m_noiseTexture->deleteLater();
+    }
+    if(m_aoTexture) {
+        m_aoTexture->deleteLater();
+    }
+    if(m_blurTexture) {
+        m_blurTexture->deleteLater();
+    }
 
-    m_aoTarget->deleteLater();
-    m_blurTarget->deleteLater();
+    if(m_aoTarget) {
+        m_aoTarget->deleteLater();
+    }
+    if(m_blurTarget) {
+        m_blurTarget->deleteLater();
+    }
+
+    delete m_occlusion;
+    delete m_blur;
 }
 
 void AmbientOcclusion::analyze(World *world) {

@@ -29,6 +29,7 @@ class DeferredIndirect : public PipelineTask {
 
 public:
     DeferredIndirect();
+    ~DeferredIndirect();
 
 private:
     void analyze(World *world) override;

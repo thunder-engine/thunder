@@ -61,6 +61,20 @@ ShadowMap::ShadowMap() :
     m_outputs.push_back(std::make_pair(m_shadowMap->name(), m_shadowMap));
 }
 
+ShadowMap::~ShadowMap() {
+    if(m_root) {
+        delete m_root;
+    }
+
+    if(m_shadowMap) {
+        m_shadowMap->deleteLater();
+    }
+
+    if(m_shadowTarget) {
+        m_shadowTarget->deleteLater();
+    }
+}
+
 void ShadowMap::analyze(World *world) {
     A_UNUSED(world);
     RenderList &components = m_context->sceneRenderables();

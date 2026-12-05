@@ -32,6 +32,7 @@ class ShadowMap : public PipelineTask {
 
 public:
     ShadowMap();
+    ~ShadowMap();
 
 private:
     void analyze(World *world) override;

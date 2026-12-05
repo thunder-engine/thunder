@@ -89,7 +89,21 @@ Tonemap::Tonemap() :
 }
 
 Tonemap::~Tonemap() {
-    m_resultTarget->deleteLater();
+    if(m_resultMaterial) {
+        delete m_resultMaterial;
+    }
+
+    if(m_resultTexture) {
+        m_resultTexture->deleteLater();
+    }
+
+    if(m_defaultLutTexture) {
+        m_defaultLutTexture->deleteLater();
+    }
+
+    if(m_resultTarget) {
+        m_resultTarget->deleteLater();
+    }
 }
 
 void Tonemap::exec() {

@@ -55,7 +55,15 @@ AntiAliasing::AntiAliasing() :
 }
 
 AntiAliasing::~AntiAliasing() {
-    m_resultTarget->deleteLater();
+    if(m_resultTexture) {
+        m_resultTexture->deleteLater();
+    }
+
+    if(m_resultTarget) {
+        m_resultTarget->deleteLater();
+    }
+
+    delete m_resultMaterial;
 }
 
 void AntiAliasing::exec() {
