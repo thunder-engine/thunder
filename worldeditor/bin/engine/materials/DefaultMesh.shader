@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties />
     <fragment><![CDATA[
 #version 450 core
@@ -42,7 +42,7 @@ void main() {
 #endif
 }
 ]]></fragment>
-    <pass type="Surface" twoSided="false" lightModel="Lit" wireFrame="false">
+    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="false" lightModel="Lit">
         <depth comp="Less" write="true" test="true" />
     </pass>
 </shader>

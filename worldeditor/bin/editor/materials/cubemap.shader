@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property path=".engine/invalid.png" name="mainTexture" binding="0" type="samplercube" />
     </properties>
@@ -46,7 +46,7 @@ void main(void) {
     gl_Position = cameraWorldToScreen() * vec4(_vertex, 1.0);
 }
 ]]></vertex>
-    <pass type="Surface" twoSided="true" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
         <depth comp="Less" write="true" test="true" />
     </pass>
 </shader>

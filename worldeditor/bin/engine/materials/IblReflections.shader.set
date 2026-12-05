@@ -5,10 +5,9 @@
 	"meta": {
 	},
 	"settings": {
-		"CurrentRHI": 1
 	},
 	"subitems": {
 	},
 	"type": "Material",
-	"version": 14
+	"version": 16
 }

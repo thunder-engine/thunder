@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="direction" type="vec2" />
         <property name="size" type="vec2" />
@@ -51,7 +51,7 @@ void main(void) {
     rgb = sum;
 }
 ]]></fragment>
-    <pass type="PostProcess" twoSided="true" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="" type="PostProcess" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="One" src="One" />
     </pass>
 </shader>

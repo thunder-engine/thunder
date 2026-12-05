@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<shader version="14">
+<shader version="15">
     <properties>
         <property name="mainColor" type="vec4" />
         <property name="scale" type="int" />
@@ -115,7 +115,7 @@ void main(void) {
     gl_Position = _vertex;
 }
 ]]></vertex>
-    <pass type="Surface" twoSided="true" lightModel="Unlit" wireFrame="false">
+    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
         <depth comp="Less" write="false" test="true" />
     </pass>
