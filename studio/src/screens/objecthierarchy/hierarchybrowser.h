@@ -32,6 +32,7 @@ class ObjectHierarchyFilterProxyModel;
 class HierarchyBrowser : public EditorGadget {
     A_OBJECT(HierarchyBrowser, EditorGadget, Editor)
 
+    A_NOPROPERTIES()
     A_METHODS(
         A_SLOT(HierarchyBrowser::onObjectsHierarchyChanged),
         A_SLOT(HierarchyBrowser::onUpdated),
@@ -48,7 +49,6 @@ class HierarchyBrowser : public EditorGadget {
         A_SLOT(HierarchyBrowser::onContextMenuDestroyed)
     )
     A_NOENUMS()
-    A_NOPROPERTIES()
 
 public:
     HierarchyBrowser();

@@ -11,8 +11,8 @@
 #include "legacyeditor/property/legacyconditionedit.h"
 #include "legacyeditor/gadget/legacytimelineedit.h"
 
-//#include "editor/gadget/animationedit.h"
-//#include "editor/editor/animationcontrolleredit.h"
+#include "editor/gadget/animationedit.h"
+#include "editor/editor/animationcontrolleredit.h"
 
 static const char *meta = \
 "{"
@@ -53,9 +53,9 @@ void *MotionTools::getObject(const char *name) {
     } else if(strcmp(name, "LegacyTimelineEdit") == 0) {
         return new LegacyTimelineEdit;
     } else if(strcmp(name, "AnimationEdit") == 0) {
-        //return new AnimationEdit;
+        return new AnimationEdit;
     } else if(strcmp(name, "AnimationControllerEdit") == 0) {
-        //return new AnimationControllerEdit;
+        return new AnimationControllerEdit;
     }
     return nullptr;
 }

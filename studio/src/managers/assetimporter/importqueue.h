@@ -23,9 +23,11 @@
 class ImportQueue : public ProgressBar {
     A_OBJECT(ImportQueue, ProgressBar, Components/UI)
 
+    A_NOPROPERTIES()
     A_METHODS(
         A_SIGNAL(ImportQueue::importFinished)
     )
+    A_NOENUMS()
 
 public:
     ImportQueue();

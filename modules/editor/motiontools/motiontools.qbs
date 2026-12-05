@@ -6,6 +6,7 @@ Project {
         "*.cpp",
         "*.h",
         "*.qrc",
+        "generated/*.cpp",
         "converter/*.cpp",
         "converter/*.h",
         "editor/editor/*.cpp",

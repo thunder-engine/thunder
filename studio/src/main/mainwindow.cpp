@@ -137,8 +137,6 @@ bool MainWindow::create() {
         return false;
     }
 
-    Engine::resourceSystem()->loadBundle(TString());
-
     Editor::initDocumentSystem(false);
 
     initUI();

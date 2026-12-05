@@ -30,6 +30,7 @@ class TabBar;
 class ToolWindowManagerArea : public Widget {
     A_OBJECT(ToolWindowManagerArea, Widget, Components/UI)
 
+    A_NOPROPERTIES()
     A_METHODS(
         A_SIGNAL(ToolWindowManagerArea::currentToolWindowChanged),
         A_SLOT(ToolWindowManagerArea::onCurrentIndexChanged),

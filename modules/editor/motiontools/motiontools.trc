@@ -1,0 +1,5 @@
+<TRC>
+    <group prefix=".editor" convert="true">
+        <file>../../../worldeditor/bin/editor/textures/motion.png</file>
+    </group>
+</TRC>

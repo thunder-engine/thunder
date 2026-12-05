@@ -35,6 +35,7 @@ class Action;
 class SceneComposer : public AssetEditor {
     A_OBJECT(SceneComposer, AssetEditor, Editor)
 
+    A_NOPROPERTIES()
     A_METHODS(
         A_SLOT(SceneComposer::onActivated),
         A_SLOT(SceneComposer::onNewAsset),
@@ -80,7 +81,6 @@ class SceneComposer : public AssetEditor {
         A_SLOT(SceneComposer::onComponentHelpClicked)
     )
     A_NOENUMS()
-    A_NOPROPERTIES()
 
 public:
     SceneComposer();

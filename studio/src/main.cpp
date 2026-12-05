@@ -23,6 +23,7 @@
 #include <file.h>
 #include <adapters/handlers/embeddedfilehandler.h>
 #include <adapters/handlers/defaultfilehandler.h>
+#include <systems/resourcesystem.h>
 
 #include <global.h>
 
@@ -38,6 +39,7 @@ int main(int argc, char *argv[]) {
     File::setHandler(new EmbeddedFileHandler(new DefaultFileHandler));
 
     Engine engine;
+    Engine::resourceSystem()->loadBundle(EDITOR_NAME);
     Editor::init(argc, argv);
 
     MainWindow window;
