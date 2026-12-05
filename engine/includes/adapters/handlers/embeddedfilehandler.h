@@ -44,7 +44,7 @@ public:
 
     FileHandler *fallback();
 
-    void mount(const char *path, bool writable = false) override;
+    bool mount(const char *path, bool writable = false) override;
     void unmount(const char *path) override;
     StringList list(const char *path, bool recursive = false) override;
     bool mkDir(const char *path) override;
@@ -74,6 +74,7 @@ private:
                                size_t size, size_t count, size_t &position);
 
     FileHandler *m_fallback;
+    uint64_t m_registrationCheckpoint;
 };
 
 class ENGINE_EXPORT EmbeddedFileRegistration {

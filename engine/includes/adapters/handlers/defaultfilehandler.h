@@ -13,8 +13,13 @@ public:
         m_searchPath.clear();
     }
 
-    void mount(const char *path, bool writable = false) override {
+    bool mount(const char *path, bool writable = false) override {
+        A_UNUSED(writable);
         m_searchPath.push_back(path);
+        if(path && path[0] != '\0') {
+            return std::filesystem::is_regular_file(std::filesystem::path(path) / "index");
+        }
+        return exists("index");
     }
 
     void unmount(const char *path) override {

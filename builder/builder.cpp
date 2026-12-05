@@ -24,20 +24,144 @@
 #include <editor/pluginmanager.h>
 #include <editor/editorsettings.h>
 #include <editor/assetmanager.h>
+#include <editor/assetconverter.h>
 #include <editor/nativecodebuilder.h>
 #include <editor/editorplatform.h>
 
 #include <compat/zip.h>
 
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include <pugixml.hpp>
+
 #include "rcc.h"
 
+bool Builder::setResourceManifest(const TString &manifest, bool codeGenerationOnly) {
+    const std::filesystem::path manifestPath =
+            std::filesystem::absolute(std::filesystem::u8path(manifest.data())).lexically_normal();
+    std::ifstream input(manifestPath, std::ios::binary);
+    if(!input) {
+        aError() << "Unable to open resource manifest:" << TString(manifestPath.u8string());
+        return false;
+    }
+
+    const std::string xml((std::istreambuf_iterator<char>(input)),
+                          std::istreambuf_iterator<char>());
+    pugi::xml_document document;
+    const pugi::xml_parse_result result = document.load_buffer(xml.data(), xml.size());
+    if(!result) {
+        aError() << "Unable to parse resource manifest:" << TString(manifestPath.u8string())
+                 << result.description();
+        return false;
+    }
+
+    const pugi::xml_node root = document.document_element();
+    if(!root || std::string(root.name()) != "TRC") {
+        aError() << "Resource manifest must have a TRC root element:"
+                 << TString(manifestPath.u8string());
+        return false;
+    }
+
+    std::vector<ManifestFile> manifestFiles;
+    bool foundGroup = false;
+    for(pugi::xml_node group : root.children()) {
+        if(group.type() != pugi::node_element) {
+            continue;
+        }
+        if(std::string(group.name()) != "group") {
+            aError() << "Unexpected element in resource manifest:" << group.name();
+            return false;
+        }
+        foundGroup = true;
+        bool groupConvert = false;
+        const pugi::xml_attribute groupConvertAttribute = group.attribute("convert");
+        if(groupConvertAttribute) {
+            const std::string value(groupConvertAttribute.as_string());
+            if(value != "true" && value != "false") {
+                aError() << "The group convert attribute must be 'true' or 'false'.";
+                return false;
+            }
+            groupConvert = value == "true";
+        }
+
+        TString localPrefix(group.attribute("prefix").as_string());
+        TString normalizedPrefix(localPrefix);
+        normalizedPrefix.replace('\\', '/');
+        for(const TString &component : normalizedPrefix.split('/')) {
+            if(component == "..") {
+                aError() << "Invalid resource group prefix:" << localPrefix;
+                return false;
+            }
+        }
+
+        for(pugi::xml_node file : group.children()) {
+            if(file.type() != pugi::node_element) {
+                continue;
+            }
+            if(std::string(file.name()) != "file") {
+                aError() << "Unexpected element in resource group:" << file.name();
+                return false;
+            }
+
+            TString relativePath(file.text().as_string());
+            relativePath = relativePath.trimmed();
+            if(relativePath.isEmpty()) {
+                aError() << "Empty file path in resource manifest.";
+                return false;
+            }
+
+            const std::filesystem::path relative = std::filesystem::u8path(relativePath.data());
+            if(relative.is_absolute()) {
+                aError() << "Resource manifest paths must be relative:" << relativePath;
+                return false;
+            }
+
+            if(file.attribute("convert")) {
+                aError() << "The convert attribute must be set on the group, not the file:"
+                         << relativePath;
+                return false;
+            }
+            const bool convert = groupConvert;
+
+            const std::filesystem::path source =
+                    std::filesystem::absolute(manifestPath.parent_path() / relative).lexically_normal();
+            std::error_code error;
+            if(!std::filesystem::is_regular_file(source, error) || error) {
+                aError() << "Resource file does not exist or is not a file:"
+                         << TString(source.u8string());
+                return false;
+            }
+
+            const TString sourcePath(source.u8string());
+            if(convert && !Editor::assets()->getConverter(sourcePath)) {
+                aError() << "No asset converter is available for manifest file:" << sourcePath;
+                return false;
+            }
+            manifestFiles.push_back({sourcePath, localPrefix, convert});
+        }
+    }
+
+    if(!foundGroup) {
+        aError() << "Resource manifest contains no resource groups.";
+        return false;
+    }
+
+    m_resourceManifest = TString(manifestPath.u8string());
+    m_manifestOnly = codeGenerationOnly;
+    m_manifestFiles.swap(manifestFiles);
+    Editor::assets()->clearManifestLocalPrefixes();
+    return true;
+}
+
 Builder::Builder() :
+        m_manifestOnly(false),
         m_exitCode(0),
         m_finished(false) {
 
@@ -53,10 +177,19 @@ void Builder::pollImport() {
         if(m_exitCode != 0) {
             return;
         }
+        if(!m_resourceManifest.isEmpty()) {
+            if(!compileManifestResources()) {
+                m_finished = true;
+                m_exitCode = 1;
+                return;
+            }
+            if(m_manifestOnly) {
+                m_finished = true;
+                return;
+            }
+        }
         if(Editor::project()->currentPlatformName() == "bundle") {
             packageAssets();
-        } else if(Editor::project()->currentPlatformName() == "editor") {
-            compileEditorResources();
         } else {
             startNativeBuild();
         }
@@ -95,9 +228,22 @@ void Builder::setRecord(Log::LogTypes type, const char *record) {
 void Builder::setPlatform(const TString &platform) {
     ProjectSettings *project = Editor::project();
     Editor::settings()->loadSettings();
-    if(platform.isEmpty()) {
+    if(m_manifestOnly) {
+        if(!platform.isEmpty()) {
+            project->setCurrentPlatform(platform);
+        }
+        EditorPlatform::instance().setImportPath(project->importPath());
+        rescanAssets();
+        pollImport();
+        return;
+    } else if(platform.isEmpty()) {
         for(const TString &it : project->platforms()) {
             m_platformsToBuild.push(it);
+        }
+        if(m_platformsToBuild.empty()) {
+            aError() << "No target platforms are available for this project.";
+            m_exitCode = 1;
+            return;
         }
     } else {
         m_platformsToBuild.push(platform);
@@ -108,60 +254,102 @@ void Builder::setPlatform(const TString &platform) {
         EditorPlatform::instance().setImportPath(Editor::project()->importPath());
         m_platformsToBuild.pop();
 
-        if(project->currentPlatformName() != "bundle" && project->currentPlatformName() != "editor") {
+        if(project->currentPlatformName() != "bundle") {
             NativeCodeBuilder *builder = project->currentBuilder();
             if(builder) {
                 builder->convertFile(nullptr);
             }
         }
 
-        Editor::assets()->rescan();
+        rescanAssets();
         pollImport();
     }
 }
 
-void Builder::compileEditorResources() {
-    ProjectSettings *project = Editor::project();
-    TString targetPath = project->targetPath() + "/generated";
-    if(!File::exists(targetPath) && !File::mkPath(targetPath)) {
-        aError() << "Unable to create editor resource output directory at:" << targetPath;
-        m_finished = true;
-        m_exitCode = 1;
-        return;
+void Builder::rescanAssets() {
+    if(!m_manifestOnly) {
+        Editor::assets()->rescan();
     }
-
-    TString outputPath = targetPath + "/editor_resources.cpp";
-    TString importPath = project->importPath();
-
-    std::vector<std::string> arguments;
-    arguments.emplace_back(BUILDER_NAME);
-    arguments.emplace_back("--output");
-    arguments.emplace_back(outputPath.data());
-    arguments.emplace_back("--root");
-    arguments.emplace_back(importPath.data());
-
-    for(const TString &file : File::list(importPath)) {
-        if(File::isFile(file)) {
-            arguments.emplace_back(file.data());
+    for(const ManifestFile &file : m_manifestFiles) {
+        if(file.convert) {
+            Editor::assets()->pushToImport(file.source, file.localPrefix);
         }
     }
+}
 
-    if(arguments.size() == 5) {
-        aError() << "No converted editor resources found in:" << importPath;
-        m_finished = true;
-        m_exitCode = 1;
-        return;
+bool Builder::compileManifestResources() {
+    ProjectSettings *project = Editor::project();
+    TString targetPath = project->targetPath() + "/generated";
+    if(!m_manifestOnly) {
+        targetPath += TString("/") + project->currentPlatformName();
+    }
+    if(!File::exists(targetPath) && !File::mkPath(targetPath)) {
+        aError() << "Unable to create resource output directory at:" << targetPath;
+        return false;
     }
 
+    std::map<std::string, std::string> sourceOverrides;
+    std::map<std::string, std::string> resourceNameOverrides;
+    std::vector<ResourceCompilerFile> additionalFiles;
+    for(const ManifestFile &file : m_manifestFiles) {
+        if(!file.convert) {
+            continue;
+        }
+
+        AssetConverterSettings *settings = Editor::assets()->fetchSettings(file.source);
+        if(!settings || settings->info().uuid.isEmpty()) {
+            aError() << "Resource file was not converted:" << file.source;
+            return false;
+        }
+
+        const TString convertedPath = project->importPath() + "/" + settings->info().uuid;
+        if(!File::exists(convertedPath)) {
+            aError() << "Converted resource output does not exist:" << convertedPath;
+            return false;
+        }
+        sourceOverrides.emplace(
+                    std::filesystem::u8path(file.source.data()).lexically_normal().u8string(),
+                    std::filesystem::u8path(convertedPath.data()).lexically_normal().u8string());
+        const std::string sourcePath =
+                std::filesystem::u8path(file.source.data()).lexically_normal().u8string();
+        resourceNameOverrides.emplace(sourcePath, settings->info().uuid.data());
+        for(const TString &key : settings->subKeys()) {
+            const ResourceSystem::ResourceInfo info = settings->subItem(key);
+            const TString subItemPath = project->importPath() + "/" + info.uuid;
+            if(!File::exists(subItemPath)) {
+                aError() << "Converted subresource output does not exist:" << subItemPath;
+                return false;
+            }
+            additionalFiles.emplace_back(
+                        std::filesystem::u8path(subItemPath.data()).lexically_normal().u8string(),
+                        info.uuid.data());
+        }
+    }
+    const TString indexPath = project->importPath() + "/index";
+    if(File::exists(indexPath)) {
+        additionalFiles.emplace_back(
+                    std::filesystem::u8path(indexPath.data()).lexically_normal().u8string(),
+                    "index");
+    }
+
+    const TString outputPath = targetPath +
+                               (m_manifestOnly ? "/editor_resources.cpp" : "/resources.cpp");
+    std::vector<std::string> arguments = {
+        BUILDER_NAME,
+        "--output",
+        outputPath.data(),
+        m_resourceManifest.data()
+    };
     std::vector<char *> argv;
     argv.reserve(arguments.size());
     for(std::string &argument : arguments) {
         argv.push_back(argument.data());
     }
 
-    aInfo() << "Embedding converted editor resources to:" << outputPath;
-    m_exitCode = runResourceCompiler(static_cast<int>(argv.size()), argv.data());
-    m_finished = true;
+    aInfo() << "Generating project resources from:" << m_resourceManifest
+            << "to:" << outputPath;
+    return runResourceCompiler(static_cast<int>(argv.size()), argv.data(), sourceOverrides,
+                               resourceNameOverrides, additionalFiles) == 0;
 }
 
 void Builder::packageAssets() {
@@ -185,7 +373,7 @@ void Builder::packageAssets() {
         project->setCurrentPlatform(m_platformsToBuild.top());
         EditorPlatform::instance().setImportPath(Editor::project()->importPath());
         m_platformsToBuild.pop();
-        Editor::assets()->rescan();
+        rescanAssets();
         pollImport();
         return;
     }
@@ -203,6 +391,12 @@ bool Builder::package(const TString &target) {
         aError() << "Can't open package.";
         return false;
     }
+    const auto failPackage = [&](const TString &message) {
+        zipClose(zf, nullptr);
+        File::remove(pak);
+        aError() << message;
+        return false;
+    };
 
     StringList list(File::list(Editor::project()->importPath()));
     for(auto &it : list) {
@@ -214,23 +408,35 @@ bool Builder::package(const TString &target) {
 
             File inFile(it);
             if(!inFile.open(File::Read)) {
-                zipClose(zf, nullptr);
-                aError() << "Can't open input file.";
-                return false;
+                return failPackage(TString("Can't open input file: ") + it);
             }
 
             zip_fileinfo zi = {0};
-            zipOpenNewFileInZip(zf, info.name().data(), &zi, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED, Z_NO_COMPRESSION);
+            if(zipOpenNewFileInZip(zf, info.name().data(), &zi, nullptr, 0,
+                                   nullptr, 0, nullptr, Z_DEFLATED,
+                                   Z_NO_COMPRESSION) != ZIP_OK) {
+                inFile.close();
+                return failPackage(TString("Can't add file to package: ") + it);
+            }
 
             ByteArray data(inFile.readAll());
             inFile.close();
 
-            zipWriteInFileInZip(zf, data.data(), data.size());
-            zipCloseFileInZip(zf);
+            if(zipWriteInFileInZip(zf, data.data(), data.size()) != ZIP_OK) {
+                zipCloseFileInZip(zf);
+                return failPackage(TString("Can't write file to package: ") + it);
+            }
+            if(zipCloseFileInZip(zf) != ZIP_OK) {
+                return failPackage(TString("Can't close packaged file: ") + it);
+            }
         }
     }
 
-    zipClose(zf, nullptr);
+    if(zipClose(zf, nullptr) != ZIP_OK) {
+        File::remove(pak);
+        aError() << "Can't finalize package:" << pak;
+        return false;
+    }
 
     aInfo() << "Packaging Done.";
     return true;
@@ -266,7 +472,11 @@ void Builder::onBuildSuccessful(bool buildResult) {
         NativeCodeBuilder *builder = project->currentBuilder();
         if(builder && builder->packagingMode() == NativeCodeBuilder::After) {
             // Package right to install dir
-            package(targetPath);
+            if(!package(targetPath)) {
+                m_exitCode = 1;
+                m_finished = true;
+                return;
+            }
         }
 
         if(m_exitCode != 0) {
@@ -277,7 +487,7 @@ void Builder::onBuildSuccessful(bool buildResult) {
             project->setCurrentPlatform(m_platformsToBuild.top());
             EditorPlatform::instance().setImportPath(Editor::project()->importPath());
             m_platformsToBuild.pop();
-            Editor::assets()->rescan();
+            rescanAssets();
             pollImport();
 
             return;
@@ -291,13 +501,20 @@ void Builder::onBuildSuccessful(bool buildResult) {
 void Builder::startNativeBuild() {
     ProjectSettings *project = Editor::project();
     NativeCodeBuilder *builder = project->currentBuilder();
-    if(builder) {
-        if(builder->packagingMode() == NativeCodeBuilder::Before) {
-            package(project->cachePath() + "/" + project->currentPlatformName());
-        }
-        if(builder->buildProject()) {
+    if(!builder) {
+        aError() << "No native code builder available for platform:"
+                 << project->currentPlatformName();
+        m_exitCode = 1;
+        return;
+    }
+    if(builder->packagingMode() == NativeCodeBuilder::Before) {
+        if(!package(project->cachePath() + "/" + project->currentPlatformName())) {
+            m_exitCode = 1;
             return;
         }
+    }
+    if(builder->buildProject()) {
+        return;
     }
     m_exitCode = 1;
 }

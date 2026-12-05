@@ -15,6 +15,8 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
+#include "rcc.h"
+
 #include <cstdint>
 #include <algorithm>
 #include <cctype>
@@ -22,6 +24,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
@@ -92,11 +95,11 @@ bool writeString(std::ostream &output, const std::string &value) {
 }
 
 void showUsage(const char *program) {
-    std::cout << "Usage: " << program << " --rcc --output <file.cpp> <manifest.xml>\n"
-              << "       " << program << " --rcc --output <file.cpp> --manifest <manifest.xml>\n"
-              << "       " << program << " --rcc --output <file.cpp> [--root <directory>] <files...>\n"
+    std::cout << "Usage: " << program << " --trc --output <file.cpp> <manifest.trc>\n"
+              << "       " << program << " --trc --output <file.cpp> [--root <directory>] <files...>\n"
               << "Embed arbitrary files in a C++ source file.\n"
-              << "The XML manifest contains resource groups with optional prefixes and file aliases.\n"
+              << "The TRC manifest contains groups with optional prefixes and file aliases.\n"
+              << "Groups may set convert=\"true\" to convert all files in the group.\n"
               << "Paths in the manifest are relative to the manifest file.\n";
 }
 
@@ -118,7 +121,9 @@ bool resourceName(const std::filesystem::path &source,
 
 bool loadManifest(const std::filesystem::path &manifestPath,
                   std::vector<InputFile> &files,
-                  std::set<std::string> &resourceNames) {
+                  std::set<std::string> &resourceNames,
+                  const std::map<std::string, std::string> &sourceOverrides,
+                  const std::map<std::string, std::string> &resourceNameOverrides) {
     std::ifstream manifestFile(manifestPath, std::ios::binary);
     if(!manifestFile) {
         std::cerr << "Unable to open resource manifest: " << manifestPath.u8string() << '\n';
@@ -136,8 +141,8 @@ bool loadManifest(const std::filesystem::path &manifestPath,
     }
 
     pugi::xml_node root = document.document_element();
-    if(!root) {
-        std::cerr << "Resource manifest has no root element: "
+    if(!root || std::string(root.name()) != "TRC") {
+        std::cerr << "Resource manifest must have a TRC root element: "
                   << manifestPath.u8string() << '\n';
         return false;
     }
@@ -147,11 +152,22 @@ bool loadManifest(const std::filesystem::path &manifestPath,
         if(child.type() != pugi::node_element) {
             continue;
         }
-        if(std::string(child.name()) != "qresource") {
+        if(std::string(child.name()) != "group") {
             std::cerr << "Unexpected element in resource manifest: " << child.name() << '\n';
             return false;
         }
         foundGroup = true;
+
+        bool groupConvert = false;
+        const pugi::xml_attribute groupConvertAttribute = child.attribute("convert");
+        if(groupConvertAttribute) {
+            const std::string value(groupConvertAttribute.as_string());
+            if(value != "true" && value != "false") {
+                std::cerr << "The group convert attribute must be 'true' or 'false'.\n";
+                return false;
+            }
+            groupConvert = value == "true";
+        }
 
         const std::string prefixValue = child.attribute("prefix").as_string();
         std::string prefix;
@@ -176,33 +192,61 @@ bool loadManifest(const std::filesystem::path &manifestPath,
                 std::cerr << "Empty file path in resource manifest.\n";
                 return false;
             }
+            if(fileNode.attribute("convert")) {
+                std::cerr << "The convert attribute must be set on the group, not the file: "
+                          << filePath << '\n';
+                return false;
+            }
+            const bool convert = groupConvert;
             std::filesystem::path relativePath = fromUtf8(filePath.c_str());
             if(relativePath.is_absolute()) {
                 std::cerr << "Resource manifest paths must be relative: " << filePath << '\n';
                 return false;
             }
 
-            const std::string alias = fileNode.attribute("alias") ?
-                        fileNode.attribute("alias").as_string() : filePath;
+            std::filesystem::path source = std::filesystem::absolute(
+                        manifestPath.parent_path() / relativePath).lexically_normal();
+            const std::string sourceKey = source.u8string();
             std::string resourcePath;
-            if(!normalizeResourceName(alias, resourcePath)) {
-                std::cerr << "Invalid resource alias or file path: " << alias << '\n';
-                return false;
-            }
-            if(!prefix.empty()) {
-                resourcePath = prefix + "/" + resourcePath;
-            }
-            if(!normalizeResourceName(resourcePath, resourcePath)) {
-                std::cerr << "Invalid resource path after applying prefix: " << resourcePath << '\n';
-                return false;
+            auto resourceName = resourceNameOverrides.find(sourceKey);
+            if(convert) {
+                auto override = sourceOverrides.find(sourceKey);
+                if(override == sourceOverrides.end()) {
+                    std::cerr << "Resource file requires conversion by Builder: "
+                              << sourceKey << '\n';
+                    return false;
+                }
+                if(resourceName == resourceNameOverrides.end()) {
+                    std::cerr << "Converted resource name is unavailable for: "
+                              << sourceKey << '\n';
+                    return false;
+                }
+                if(!normalizeResourceName(resourceName->second, resourcePath)) {
+                    std::cerr << "Invalid converted resource name: "
+                              << resourceName->second << '\n';
+                    return false;
+                }
+                source = fromUtf8(override->second.c_str());
+            } else {
+                const std::string alias = fileNode.attribute("alias") ?
+                            fileNode.attribute("alias").as_string() : filePath;
+                if(!normalizeResourceName(alias, resourcePath)) {
+                    std::cerr << "Invalid resource alias or file path: " << alias << '\n';
+                    return false;
+                }
+                if(!prefix.empty()) {
+                    resourcePath = prefix + "/" + resourcePath;
+                }
+                if(!normalizeResourceName(resourcePath, resourcePath)) {
+                    std::cerr << "Invalid resource path after applying prefix: "
+                              << resourcePath << '\n';
+                    return false;
+                }
             }
             if(!resourceNames.insert(resourcePath).second) {
                 std::cerr << "Duplicate embedded resource name: " << resourcePath << '\n';
                 return false;
             }
-
-            std::filesystem::path source = std::filesystem::absolute(
-                        manifestPath.parent_path() / relativePath).lexically_normal();
             std::error_code error;
             if(!std::filesystem::is_regular_file(source, error) || error) {
                 std::cerr << "Resource file does not exist or is not a file: "
@@ -226,7 +270,10 @@ bool loadManifest(const std::filesystem::path &manifestPath,
 
 }
 
-int runResourceCompiler(int argc, char *argv[]) {
+int runResourceCompiler(int argc, char *argv[],
+                        const std::map<std::string, std::string> &sourceOverrides,
+                        const std::map<std::string, std::string> &resourceNameOverrides,
+                        const std::vector<ResourceCompilerFile> &additionalFiles) {
     std::filesystem::path outputPath;
     std::filesystem::path root;
     std::filesystem::path manifestPath;
@@ -238,8 +285,11 @@ int runResourceCompiler(int argc, char *argv[]) {
             showUsage(argv[0]);
             return 0;
         }
-        if(argument == "-o" || argument == "--output" ||
-           argument == "--root" || argument == "--manifest") {
+        if(argument == "--manifest") {
+            std::cerr << "Pass the TRC manifest as the input file.\n";
+            return 1;
+        }
+        if(argument == "-o" || argument == "--output" || argument == "--root") {
             if(i + 1 >= argc) {
                 std::cerr << "Missing value for " << argument << ".\n";
                 return 1;
@@ -247,8 +297,6 @@ int runResourceCompiler(int argc, char *argv[]) {
             std::filesystem::path value = fromUtf8(argv[++i]);
             if(argument == "--root") {
                 root = std::filesystem::absolute(value).lexically_normal();
-            } else if(argument == "--manifest") {
-                manifestPath = std::filesystem::absolute(value).lexically_normal();
             } else {
                 outputPath = value;
             }
@@ -261,7 +309,7 @@ int runResourceCompiler(int argc, char *argv[]) {
         std::string extension = inputPaths.front().extension().u8string();
         std::transform(extension.begin(), extension.end(), extension.begin(),
                        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-        if(extension == ".qrc") {
+        if(extension == ".trc") {
             manifestPath = std::filesystem::absolute(inputPaths.front()).lexically_normal();
             inputPaths.clear();
         }
@@ -280,7 +328,8 @@ int runResourceCompiler(int argc, char *argv[]) {
     std::vector<InputFile> files;
     std::set<std::string> resourceNames;
     if(!manifestPath.empty()) {
-        if(!loadManifest(manifestPath, files, resourceNames)) {
+        if(!loadManifest(manifestPath, files, resourceNames, sourceOverrides,
+                         resourceNameOverrides)) {
             return 1;
         }
     }
@@ -324,6 +373,41 @@ int runResourceCompiler(int argc, char *argv[]) {
         std::uintmax_t size = std::filesystem::file_size(source, error);
         if(error) {
             std::cerr << "Unable to get input file size: " << source.u8string() << '\n';
+            return 1;
+        }
+        files.push_back({source, name, size});
+    }
+
+    for(const ResourceCompilerFile &additional : additionalFiles) {
+        std::filesystem::path source = std::filesystem::absolute(
+                    fromUtf8(additional.first.c_str())).lexically_normal();
+        std::error_code error;
+        if(!std::filesystem::is_regular_file(source, error) || error) {
+            std::cerr << "Additional resource input is not a readable file: "
+                      << source.u8string() << '\n';
+            return 1;
+        }
+        if(source == absoluteOutputPath || source == absoluteTemporaryPath) {
+            std::cerr << "Output source or its temporary file cannot also be an input file: "
+                      << source.u8string() << '\n';
+            return 1;
+        }
+
+        std::string name;
+        if(!normalizeResourceName(additional.second, name)) {
+            std::cerr << "Invalid additional resource name: "
+                      << additional.second << '\n';
+            return 1;
+        }
+        if(!resourceNames.insert(name).second) {
+            std::cerr << "Duplicate embedded resource name: " << name << '\n';
+            return 1;
+        }
+
+        const std::uintmax_t size = std::filesystem::file_size(source, error);
+        if(error) {
+            std::cerr << "Unable to get additional resource file size: "
+                      << source.u8string() << '\n';
             return 1;
         }
         files.push_back({source, name, size});

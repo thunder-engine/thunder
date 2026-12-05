@@ -56,6 +56,8 @@ public:
     void makePrefab(const TString &source, const TString &target);
 
     bool pushToImport(const TString &source);
+    bool pushToImport(const TString &source, const TString &localPrefix);
+    void clearManifestLocalPrefixes();
     bool import(const TString &source, const TString &target);
 
     void registerConverter(AssetConverter *converter);
@@ -110,6 +112,8 @@ protected:
     std::map<TString, AssetConverterSettings *> m_converterSettings;
 
     std::map<TString, TString> m_paths;
+
+    std::map<TString, TString> m_manifestLocalPrefixes;
 
     std::set<TString> m_labels;
 

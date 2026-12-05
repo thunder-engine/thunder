@@ -18,6 +18,16 @@
 #ifndef RCC_H
 #define RCC_H
 
-int runResourceCompiler(int argc, char *argv[]);
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+using ResourceCompilerFile = std::pair<std::string, std::string>;
+
+int runResourceCompiler(int argc, char *argv[],
+                        const std::map<std::string, std::string> &sourceOverrides = {},
+                        const std::map<std::string, std::string> &resourceNameOverrides = {},
+                        const std::vector<ResourceCompilerFile> &additionalFiles = {});
 
 #endif // RCC_H

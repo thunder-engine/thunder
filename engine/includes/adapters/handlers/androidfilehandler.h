@@ -8,8 +8,15 @@
 
 class AndroidFileHandler : public FileHandler {
 public:
-    void mount(const char *path, bool writable = false) override {
-
+    bool mount(const char *path, bool writable = false) override {
+        A_UNUSED(path);
+        A_UNUSED(writable);
+        AAsset *index = AAssetManager_open(glfmAndroidGetActivity()->assetManager, "index", AASSET_MODE_UNKNOWN);
+        if(index) {
+            AAsset_close(index);
+            return true;
+        }
+        return false;
     }
 
     void unmount(const char *path) override {

@@ -101,50 +101,66 @@ ResourceSystem::~ResourceSystem() {
         it.first->setState(Resource::ToBeDeleted);
     }
 }
-/*
+/*!
     This loads the resource bundle at given \a path.
     Returns true in case of success; otherwise returns false.
 */
 bool ResourceSystem::loadBundle(const TString &path) {
-    File::mount(path);
+    if(!File::mount(path)) {
+        File::unmount(path);
+        return false;
+    }
 
     File fp(gIndex);
     if(fp.open(File::Read)) {
-        Variant var = Json::load(TString(fp.readAll()));
-        if(var.isValid()) {
-            VariantMap root = var.toMap();
+        const TString indexData(fp.readAll());
+        fp.close();
+        return loadBundleData(path, indexData);
+    }
+    return false;
+}
 
-            int32_t version = root[gVersion].toInt();
-            if(version == INDEX_VERSION) {
-                for(auto &it : root[gContent].toMap()) {
-                    VariantList item = it.second.toList();
-                    auto i = item.begin();
-                    TString filePath = i->toString();
+bool ResourceSystem::loadBundle(const TString &path, const TString &indexData) {
+    File::mount(path);
+    return loadBundleData(path, indexData);
+}
+
+bool ResourceSystem::loadBundleData(const TString &path, const TString &indexData) {
+    Variant var = Json::load(indexData);
+    if(var.isValid()) {
+        VariantMap root = var.toMap();
+
+        int32_t version = root[gVersion].toInt();
+        if(version == INDEX_VERSION) {
+            for(auto &it : root[gContent].toMap()) {
+                VariantList item = it.second.toList();
+                auto i = item.begin();
+                TString filePath = i->toString();
+                i++;
+                TString type = i->toString();
+                i++;
+                TString md5 = i->toString();
+
+                uint32_t id = 0;
+                if(item.size() > 3) {
                     i++;
-                    TString type = i->toString();
-                    i++;
-                    TString md5 = i->toString();
-
-                    uint32_t id = 0;
-                    if(item.size() > 3) {
-                        i++;
-                        id = static_cast<uint32_t>(i->toInt());
-                    }
-
-                    m_indexMap[it.first] = {path, type, it.first, md5, id};
-                    m_aliases[filePath] = it.first;
+                    id = static_cast<uint32_t>(i->toInt());
                 }
 
-                for(auto &it : root[gSettings].toMap()) {
-                    Engine::setValue(it.first, it.second);
-                }
-
-                for(auto it : m_observers) {
-                    (*it.first)(path, false, it.second);
-                }
-
-                return true;
+                m_indexMap[it.first] = {path, type, it.first, md5, id};
+                m_aliases[filePath] = it.first;
             }
+
+            for(auto &it : root[gSettings].toMap()) {
+                Engine::setValue(it.first, it.second);
+            }
+
+            m_loadedBundles.insert(path);
+            for(auto it : m_observers) {
+                (*it.first)(path, false, it.second);
+            }
+
+            return true;
         }
     }
     return false;
@@ -159,13 +175,24 @@ bool ResourceSystem::unloadBundle(const TString &path) {
     for(auto &it : indexCopy) {
         if(it.second.bundle == path) {
             m_indexMap.erase(it.second.uuid);
-            m_aliases.erase(it.second.uuid);
+            for(auto alias = m_aliases.begin(); alias != m_aliases.end();) {
+                if(alias->second == it.second.uuid) {
+                    alias = m_aliases.erase(alias);
+                } else {
+                    ++alias;
+                }
+            }
         }
     }
 
     File::unmount(path);
+    m_loadedBundles.erase(path);
 
     return true;
+}
+
+bool ResourceSystem::isBundleLoaded(const TString &path) const {
+    return m_loadedBundles.find(path) != m_loadedBundles.end();
 }
 
 void ResourceSystem::factoryAdd(const TString &name, const TString &url, const MetaObject *meta) {

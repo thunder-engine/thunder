@@ -22,6 +22,8 @@
 #include "system.h"
 #include "resource.h"
 
+#include <set>
+
 class ENGINE_EXPORT ResourceSystem : public System {
 public:
     struct ResourceInfo {
@@ -45,7 +47,9 @@ public:
     ~ResourceSystem();
 
     bool loadBundle(const TString &path);
+    bool loadBundle(const TString &path, const TString &indexData);
     bool unloadBundle(const TString &path);
+    bool isBundleLoaded(const TString &path) const;
 
     Resource *loadResource(const TString &path, uint32_t lod = 0);
 
@@ -93,11 +97,14 @@ private:
     Object *instantiateObject(const MetaObject *meta, const TString &name, Object *parent) override;
 
     void processState(Resource *resource);
+    bool loadBundleData(const TString &path, const TString &indexData);
 
     void removeObject(Object *object) override;
 
 private:
     std::list<std::pair<ResourceSystem::BundleUpdatedCallback, void *>> m_observers;
+
+    std::set<TString> m_loadedBundles;
 
     ResourceSystem::Dictionary m_indexMap;
     ResourceSystem::Aliases m_aliases;

@@ -49,7 +49,7 @@ public:
 
     static FileHandler *handler();
 
-    static void mount(const TString &path, bool writable = false);
+    static bool mount(const TString &path, bool writable = false);
 
     static void unmount(const TString &path);
 
@@ -82,7 +82,7 @@ protected:
 
 class NEXT_LIBRARY_EXPORT FileHandler {
 public:
-    virtual void mount(const char *path, bool writable = false) = 0;
+    virtual bool mount(const char *path, bool writable = false) = 0;
 
     virtual void unmount(const char *path) = 0;
 

@@ -17,6 +17,7 @@
 */
 #include "assetmanager.h"
 
+#include <algorithm>
 #include <fstream>
 
 #include "config.h"
@@ -127,7 +128,18 @@ void AssetManager::rescan() {
         }
 
         Engine::resourceSystem()->unloadBundle(TString());
-        m_force |= !Engine::resourceSystem()->loadBundle(TString());
+        File indexFile(Editor::project()->importPath() + "/" + gIndex);
+        if(indexFile.open(File::Read)) {
+            const TString indexData(indexFile.readAll());
+            indexFile.close();
+            if(!Engine::resourceSystem()->loadBundle(TString(), indexData)) {
+                aError() << "Unable to load project resource index:"
+                         << Editor::project()->importPath() + "/" + gIndex;
+                m_force = true;
+            }
+        } else if(!Engine::resourceSystem()->isBundleLoaded(EDITOR_NAME)) {
+            m_force |= !Engine::resourceSystem()->loadBundle(TString());
+        }
         m_force |= update;
     } else {
         m_force = true;
@@ -171,6 +183,37 @@ bool AssetManager::pushToImport(const TString &source) {
     return true;
 }
 
+bool AssetManager::pushToImport(const TString &source, const TString &localPrefix) {
+    TString sourcePath(source);
+    sourcePath.replace('\\', '/');
+
+    TString prefix(localPrefix);
+    prefix.replace('\\', '/');
+    while(prefix.startsWith("/")) {
+        prefix = prefix.mid(1, prefix.size() - 1);
+    }
+    while(!prefix.isEmpty() && prefix.at(prefix.size() - 1) == '/') {
+        prefix = prefix.left(prefix.size() - 1);
+    }
+    for(const TString &component : prefix.split('/')) {
+        if(component == "..") {
+            aError() << "Invalid manifest local path prefix:" << localPrefix;
+            return false;
+        }
+    }
+
+    if(prefix.isEmpty()) {
+        m_manifestLocalPrefixes.erase(sourcePath);
+    } else {
+        m_manifestLocalPrefixes[sourcePath] = prefix + "/";
+    }
+    return pushToImport(source);
+}
+
+void AssetManager::clearManifestLocalPrefixes() {
+    m_manifestLocalPrefixes.clear();
+}
+
 /*!
     Queues converter settings for import and returns true when accepted.
 */
@@ -191,6 +234,21 @@ bool AssetManager::pushToImport(AssetConverterSettings *settings) {
 */
 TString AssetManager::pathToLocal(const TString &source) const {
     Url info(source);
+    TString normalizedSource(source);
+    normalizedSource.replace('\\', '/');
+
+    for(const auto &it : m_manifestLocalPrefixes) {
+        if(normalizedSource == it.first || normalizedSource.startsWith(it.first + "/")) {
+            TString path = info.name();
+            TString sub;
+            if(info.suffix().isEmpty()) {
+                path = Url(info.absoluteDir()).name();
+                sub = TString("/") + info.name();
+            }
+            return it.second + path + sub;
+        }
+    }
+
     if(!source.contains(Editor::project()->contentPath())) {
         TString path = info.name();
         TString sub;
@@ -616,11 +674,18 @@ void AssetManager::dumpBundle() {
 
     File file(Editor::project()->importPath() + "/" + gIndex);
     if(file.open(File::Write)) {
-        file.write(Json::save(root, 0));
+        const TString indexData(Json::save(root, 0));
+        if(file.write(indexData) != 1) {
+            file.close();
+            aError() << "Unable to write updated resource index.";
+            return;
+        }
         file.close();
 
         Engine::resourceSystem()->unloadBundle(TString());
-        Engine::resourceSystem()->loadBundle(TString());
+        if(!Engine::resourceSystem()->loadBundle(TString(), indexData)) {
+            aError() << "Unable to load updated resource index.";
+        }
     }
 }
 

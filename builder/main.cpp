@@ -16,15 +16,18 @@
     limitations under the License.
 */
 #include <QCoreApplication>
-#include <QTemporaryDir>
 
+#include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
+#include <filesystem>
 
 #include <engine.h>
 #include <file.h>
+#include <temporarydir.h>
 
 #include <global.h>
 
@@ -45,18 +48,20 @@ struct BuilderOptions {
     std::string source;
     std::string target;
     std::string platform;
+    std::string resourceManifest;
 };
 
 void printHelp(std::ostream &output, const char *program) {
-    output << "Usage: " << program << " --target <directory> [--source <project>] [options]\n"
+    output << "Usage: " << program << " --target <directory> --source <project.forge|resources.trc> [options]\n"
            << "Thunder Engine Builder tool.\n\n"
            << "Options:\n"
            << "  -h, --help                 Display this help.\n"
            << "  -v, --version              Display version information.\n"
-           << "  -s, --source <project>     Project file <.forge> (required for game builds; omit for 'editor').\n"
-           << "  -t, --target <directory>   Build project into <directory>.\n"
-           << "  -p, --platform <platform>  Target platform; 'bundle' packages assets, 'editor' generates embedded editor resources.\n"
-           << "      --rcc                  Run the resource compiler (must be the first argument).\n";
+           << "  -s, --source <file>        Project file <.forge> or resource manifest <.trc>.\n"
+           << "                             TRC paths are relative to the manifest; groups may set convert=\"true\".\n"
+           << "  -t, --target <directory>   Build project or place generated C++ resources in <directory>.\n"
+           << "  -p, --platform <platform>  Target platform for project builds or manifest output.\n"
+           << "      --trc                  Run the resource compiler (must be the first argument).\n";
 }
 
 int parseOptions(int argc, char *argv[], BuilderOptions &options) {
@@ -104,9 +109,9 @@ int parseOptions(int argc, char *argv[], BuilderOptions &options) {
             destination = &options.target;
         } else if(option == "-p" || option == "--platform") {
             destination = &options.platform;
-        } else if(option == "--rcc") {
-            std::cerr << (hasValue ? "The --rcc option does not take a value.\n" :
-                                     "The --rcc option must be the first argument.\n");
+        } else if(option == "--trc") {
+            std::cerr << (hasValue ? "The --trc option does not take a value.\n" :
+                                     "The --trc option must be the first argument.\n");
             return -1;
         } else {
             std::cerr << "Unknown option: " << argument << '\n';
@@ -130,12 +135,20 @@ int parseOptions(int argc, char *argv[], BuilderOptions &options) {
         *destination = value;
     }
 
+    std::string sourceExtension = std::filesystem::path(options.source).extension().string();
+    std::transform(sourceExtension.begin(), sourceExtension.end(), sourceExtension.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    if(sourceExtension == ".trc") {
+        options.resourceManifest.swap(options.source);
+    }
+
+    if(options.platform == "editor") {
+        std::cerr << "'editor' is not a target platform; omit --platform for resource generation.\n";
+        return -1;
+    }
+
     if(options.target.empty() ||
-       (options.platform != "editor" && options.source.empty()) ||
-       (options.platform == "editor" && !options.source.empty())) {
-        if(options.platform == "editor" && !options.source.empty()) {
-            std::cerr << "The editor platform does not accept a project file.\n";
-        }
+       (options.source.empty() && options.resourceManifest.empty())) {
         printHelp(std::cerr, argv[0]);
         return -1;
     }
@@ -145,7 +158,7 @@ int parseOptions(int argc, char *argv[], BuilderOptions &options) {
 }
 
 int main(int argc, char *argv[]) {
-    if(argc > 1 && std::string(argv[1]) == "--rcc") {
+    if(argc > 1 && std::string(argv[1]) == "--trc") {
         std::vector<char *> arguments;
         arguments.reserve(argc - 1);
         arguments.push_back(argv[0]);
@@ -182,23 +195,41 @@ int main(int argc, char *argv[]) {
 
     Editor::init(argc, argv);
 
-    std::unique_ptr<QTemporaryDir> internalWorkspace;
+    std::unique_ptr<TemporaryDir> internalWorkspace;
+    const bool manifestOnly = options.source.empty();
     std::string projectPath = options.source;
-    if(options.platform == "editor") {
-        internalWorkspace.reset(new QTemporaryDir);
+    if(manifestOnly) {
+        internalWorkspace.reset(new TemporaryDir("builder"));
         if(!internalWorkspace->isValid()) {
-            std::cerr << "Unable to create a temporary workspace for editor resources.\n";
-            return 1;
+            const TString temporaryError(internalWorkspace->errorString());
+
+            internalWorkspace.reset(new TemporaryDir("builder", TString(options.target)));
+            if(internalWorkspace->isValid()) {
+                std::cerr << "Temporary location is not usable (" << temporaryError.data()
+                          << "), workspace created at: " << internalWorkspace->path().data() << '\n';
+            } else {
+                std::cerr << "Unable to create a temporary workspace for resource generation.\n"
+                          << "  temporary location: " << temporaryError.data() << '\n'
+                          << "  build target: " << internalWorkspace->errorString().data() << '\n';
+                return 1;
+            }
         }
         projectPath = (internalWorkspace->path() + "/internal.forge").toStdString();
+        const TString temporaryProjectPath(projectPath);
+        File projectFile(temporaryProjectPath);
+        if(!projectFile.open(File::Write)) {
+            aError() << "Unable to create temporary project file:" << temporaryProjectPath;
+            return 1;
+        }
+        if(projectFile.write("{}") != 1) {
+            projectFile.close();
+            aError() << "Unable to write temporary project file:" << temporaryProjectPath;
+            return 1;
+        }
+        projectFile.close();
     }
 
     Editor::project()->init(projectPath, options.target);
-    if(options.platform == "editor") {
-        Editor::project()->setCurrentPlatform("editor");
-        EditorPlatform::instance().setImportPath(Editor::project()->importPath());
-    }
-
     // Strict after project initialization
     Editor::assets()->init();
 
@@ -207,6 +238,11 @@ int main(int argc, char *argv[]) {
     }
     Editor::plugins()->initSystems();
 
-    builder->setPlatform(options.platform);
+    if(!options.resourceManifest.empty() &&
+       !builder->setResourceManifest(TString(options.resourceManifest), manifestOnly)) {
+        return 1;
+    }
+
+    builder->setPlatform(TString(options.platform));
     return builder->run();
 }
