@@ -86,8 +86,9 @@ Bloom::~Bloom() {
     delete m_thresholdMaterial;
     delete m_downMaterial;
 
-
-    m_resultTarget->deleteLater();
+    if(m_resultTarget) {
+        m_resultTarget->deleteLater();
+    }
 
     for(auto it : m_bloomPasses) {
         it.blurTempTarget->deleteLater();

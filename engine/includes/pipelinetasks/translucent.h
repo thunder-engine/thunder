@@ -28,6 +28,7 @@ class Translucent : public PipelineTask {
 
 public:
     Translucent();
+    ~Translucent();
 
 private:
     void exec() override;

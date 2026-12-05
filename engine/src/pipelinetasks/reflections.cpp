@@ -55,6 +55,20 @@ Reflections::Reflections() :
     }
 }
 
+Reflections::~Reflections() {
+    if(m_sslrMaterial) {
+        delete m_sslrMaterial;
+    }
+
+    if(m_sslrTexture) {
+        m_sslrTexture->deleteLater();
+    }
+
+    if(m_sslrTarget) {
+        m_sslrTarget->deleteLater();
+    }
+}
+
 void Reflections::exec() {
     if(m_sslrMaterial) {
         CommandBuffer *buffer = m_context->buffer();

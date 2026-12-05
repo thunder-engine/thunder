@@ -75,6 +75,24 @@ DeferredIndirect::DeferredIndirect() :
 
 }
 
+DeferredIndirect::~DeferredIndirect() {
+    if(m_iblMaterial) {
+        delete m_iblMaterial;
+    }
+
+    if(m_cameraTexture) {
+        m_cameraTexture->deleteLater();
+    }
+
+    if(m_iblTexture) {
+        m_iblTexture->deleteLater();
+    }
+
+    if(m_iblTarget) {
+        m_iblTarget->deleteLater();
+    }
+}
+
 void DeferredIndirect::analyze(World *world) {
     A_UNUSED(world);
     Camera *camera = Camera::current();

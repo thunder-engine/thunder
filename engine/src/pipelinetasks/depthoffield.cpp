@@ -61,9 +61,12 @@ DepthOfField::DepthOfField() :
         m_resultTexture(Engine::objectCreate<Texture>("depthOfField")),
         m_downTexture(Engine::objectCreate<Texture>("downTexture")),
         m_blurTexture(Engine::objectCreate<Texture>("downTexture")),
-        m_resultTarget(Engine::objectCreate<RenderTarget>("depthOfField")),
         m_downTarget(Engine::objectCreate<RenderTarget>("downTarget")),
         m_blurTarget(Engine::objectCreate<RenderTarget>("blurTarget")),
+        m_resultTarget(Engine::objectCreate<RenderTarget>("depthOfField")),
+        m_downMaterial(nullptr),
+        m_blurMaterial(nullptr),
+        m_dofMaterial(nullptr),
         m_focusDistance(1.0f),
         m_focusScale(10.0f),
         m_blurSize(20.0f),
@@ -131,13 +134,28 @@ DepthOfField::DepthOfField() :
 }
 
 DepthOfField::~DepthOfField() {
-    m_resultTarget->deleteLater();
-    m_downTarget->deleteLater();
+    if(m_resultTarget) {
+        m_resultTarget->deleteLater();
+    }
+    if(m_blurTarget) {
+        m_blurTarget->deleteLater();
+    }
+    if(m_downTarget) {
+        m_downTarget->deleteLater();
+    }
 
-    m_resultTexture->deleteLater();
-    m_downTexture->deleteLater();
+    if(m_resultTexture) {
+        m_resultTexture->deleteLater();
+    }
+    if(m_blurTexture) {
+        m_blurTexture->deleteLater();
+    }
+    if(m_downTexture) {
+        m_downTexture->deleteLater();
+    }
 
     delete m_dofMaterial;
+    delete m_blurMaterial;
     delete m_downMaterial;
 }
 

@@ -35,6 +35,12 @@ Translucent::Translucent() :
     m_outputs.push_back(std::make_pair("Result", nullptr));
 }
 
+Translucent::~Translucent() {
+    if(m_translucentPass) {
+        m_translucentPass->deleteLater();
+    }
+}
+
 void Translucent::exec() {
     CommandBuffer *buffer = m_context->buffer();
 
