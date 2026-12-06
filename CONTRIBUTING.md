@@ -25,6 +25,19 @@ In any case, be sure to describe the feature in enough detail, to consider its i
 
 If you can't a code, but realy like to contribute to project please help us to improve [Thunder Engine Documentation](https://github.com/eprikazchikov/thunder-doc)
 
+## Debugging and Reporting Problems
+
+Debugging tools are optional; use the ones available on your platform and that fit the problem.
+
+| Tool | Useful for |
+|------|------------|
+| Qt Creator | Building and debugging on Windows, Linux, and macOS; the maintainer uses it across platforms |
+| GDB or LLDB | Setting breakpoints, inspecting variables, and collecting backtraces from command-line debuggers |
+| Valgrind | Checking memory errors and leaks on supported Linux and BSD systems |
+| `ldd`, `nm`, and `readelf` | Inspecting shared-library dependencies and symbols on ELF-based systems |
+
+When reporting a crash or a rendering problem, include the operating system, build type, reproduction steps, and any relevant debugger backtrace. For a memory issue, include both the failing operation and the Valgrind report.
+
 ## Making a Donation
 
 You can also support further development of Thunder Engine with [a monthly donation to Thunder Engine](https://www.patreon.com/thunderengine) on Patreon.
