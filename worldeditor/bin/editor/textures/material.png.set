@@ -1,0 +1,42 @@
+{
+	"guid": "{030ed445-7922-4d16-9ffe-f6fe61f2fa5f}",
+	"id": 1694237499,
+	"md5": "",
+	"meta": {
+		"Icon": {
+			"borderMax": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"borderMin": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"max": {
+				"Vector2": [16.000000,16.000000]
+			},
+			"min": {
+				"Vector2": [0.000000,0.000000]
+			},
+			"mode": 1,
+			"pivot": {
+				"Vector2": [0.500000,0.500000]
+			}
+		}
+	},
+	"settings": {
+		"compressed": false,
+		"filtering": 1,
+		"mipMaping": false,
+		"pixelsPerUnit": 1,
+		"type": 2,
+		"wrap": 1
+	},
+	"subitems": {
+		"Icon": [
+			"{060214f4-d9a3-437e-aee2-d1a4a2db2ff8}",
+			"Sprite",
+			363445533
+		]
+	},
+	"type": "Texture",
+	"version": 11
+}

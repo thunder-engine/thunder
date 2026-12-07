@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "viewport/viewport.h"
+#include "screens/preview/preview.h"
 #include "scenecomposer/scenecomposer.h"
 #include "scenecomposer/tools/spline/splinepanel.h"
 
@@ -78,6 +79,7 @@ MainWindow::MainWindow() :
         m_canvas(nullptr),
         m_toolWindowManager(nullptr),
         m_sceneComposer(nullptr),
+        m_preview(nullptr),
         m_menuBarWidget(nullptr),
         m_fileMenu(nullptr),
         m_buildMenu(nullptr),
@@ -124,6 +126,7 @@ bool MainWindow::create() {
     ToolWindowManager::registerClassFactory(&Engine::instance());
     ImportQueue::registerClassFactory(&Engine::instance());
     Viewport::registerClassFactory(&Engine::instance());
+    Preview::registerClassFactory(&Engine::instance());
     SceneComposer::registerClassFactory(&Engine::instance());
     HierarchyBrowser::registerClassFactory(&Engine::instance());
     PropertyBrowser::registerClassFactory(&Engine::instance());
@@ -339,6 +342,11 @@ void MainWindow::initProjectUI() {
         m_toolWindowManager->setPrimaryToolWindow(composer);
     }
 
+    m_preview = Widget::createWidget<Preview>("Preview", m_toolWindowManager);
+    if(m_preview) {
+        m_toolWindowManager->addToolWindow(m_preview, ToolWindowManager::NoArea);
+    }
+
     // Hierarchy
     m_hierarchyBrowser = Widget::createWidget<HierarchyBrowser>("Hierarchy", m_toolWindowManager);
     if(m_hierarchyBrowser && composer) {
@@ -403,6 +411,38 @@ void MainWindow::initProjectUI() {
 
     if(!m_toolWindowManager->restoreState()) {
         aWarning() << "Unable to restore the saved tool window layout";
+    }
+    if(m_preview && m_toolWindowManager->areaFor(m_preview)) {
+        m_preview->onActivate();
+    }
+
+    ToolWindowManagerArea *gadgetArea = m_toolWindowManager->areaFor(m_hierarchyBrowser);
+    if(gadgetArea) {
+        Widget *branch = gadgetArea;
+        Splitter *horizontalSplitter = nullptr;
+        Widget *rightBranch = nullptr;
+        for(Widget *parent = gadgetArea->parentWidget(); parent;
+            branch = parent, parent = parent->parentWidget()) {
+            Splitter *splitter = dynamic_cast<Splitter *>(parent);
+            if(splitter && splitter->orentation() == Widget::Horizontal) {
+                horizontalSplitter = splitter;
+                rightBranch = branch;
+            }
+        }
+
+        if(horizontalSplitter && horizontalSplitter->count() == 2 &&
+           horizontalSplitter->widget(1) == rightBranch) {
+            float splitterWidth = horizontalSplitter->size().x;
+            if(splitterWidth <= 0.0f) {
+                splitterWidth = m_toolWindowManager->size().x;
+            }
+            const float availableWidth = splitterWidth - horizontalSplitter->handleWidth();
+            const float minimumWidth = rightBranch->minimumSize().x;
+            if(availableWidth > minimumWidth) {
+                horizontalSplitter->setInitialShare((availableWidth - minimumWidth) /
+                                                    availableWidth);
+            }
+        }
     }
 
     if(m_windowMenu) {
@@ -591,6 +631,10 @@ void MainWindow::onToolWindowVisibilityChanged(Widget *toolWindow) {
 }
 
 void MainWindow::onCurrentToolWindowChanged(Widget *toolWindow) {
+    if(Preview *preview = dynamic_cast<Preview *>(toolWindow)) {
+        preview->onActivate();
+    }
+
     if(AssetEditor *editor = dynamic_cast<AssetEditor *>(toolWindow)) {
         m_currentAssetEditor = editor;
         Editor::setCurrentEditor(editor);
@@ -722,7 +766,7 @@ void MainWindow::beforeRender() {
                                   stack ? TString("Redo %1").arg(stack->redoText().data()) : TString("Redo"));
     }
 
-    if(!Engine::isGameMode()/* || (m_preview && m_preview->isPaused())*/) {
+    if(!Engine::isGameMode() || (m_preview && m_preview->isPaused())) {
         Timer::update();
     }
 

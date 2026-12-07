@@ -1,6 +1,6 @@
 #include "destroysprite.h"
 
-DestroySprite::DestroySprite(LegacySpriteController *ctrl, UndoCommand *group) :
+DestroySprite::DestroySprite(SpriteControllerInterface *ctrl, UndoCommand *group) :
         UndoCommand("Destroy Sprite Element", group),
         m_key(ctrl->selectedElement()),
         m_controller(ctrl) {

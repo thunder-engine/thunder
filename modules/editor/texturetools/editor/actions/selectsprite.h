@@ -2,19 +2,18 @@
 #define SELECTSPRITE_H
 
 #include <editor/undostack.h>
-
-class LegacySpriteController;
+#include "../spritecontrollerinterface.h"
 
 class SelectSprite : public UndoCommand {
 public:
-    SelectSprite(const TString &key, LegacySpriteController *ctrl, UndoCommand *group = nullptr);
+    SelectSprite(const TString &key, SpriteControllerInterface *ctrl, UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
 protected:
     TString m_key;
 
-    LegacySpriteController *m_controller;
+    SpriteControllerInterface *m_controller;
 
 };
 

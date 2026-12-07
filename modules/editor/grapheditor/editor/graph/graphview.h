@@ -77,6 +77,7 @@ private:
     void onComponentSelected(Action *action);
     void createNodeMenu();
     void addNodeMenu(const TString &type);
+    Vector2 graphPositionAtMouse() const;
 
 private:
     GraphController *m_graphController;
@@ -87,6 +88,7 @@ private:
     Menu *m_createMenu;
     LinksRender *m_linksRender;
     Frame *m_rubberBand;
+    Vector2 m_creationPosition;
     std::map<Action *, TString> m_nodeActions;
     std::map<TString, Menu *> m_createSubmenus;
     bool m_initialized;

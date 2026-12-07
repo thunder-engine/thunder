@@ -55,7 +55,7 @@ void LegacySpriteController::selectElement(const TString &key) {
     selectionChanged();
 }
 
-TString LegacySpriteController::selectedElement() {
+TString LegacySpriteController::selectedElement() const {
     return m_key;
 }
 
@@ -72,6 +72,9 @@ Vector3 LegacySpriteController::world() const {
 
 void LegacySpriteController::drawHandles() {
     LegacyCameraController::drawHandles();
+    if(!m_settings) {
+        return;
+    }
 
     Vector4 pos(Input::mousePosition());
     Handles::s_Mouse = Vector2(pos.z, pos.w);

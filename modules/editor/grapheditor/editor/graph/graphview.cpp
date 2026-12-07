@@ -163,6 +163,7 @@ GraphView::GraphView() :
         m_createMenu(nullptr),
         m_linksRender(nullptr),
         m_rubberBand(nullptr),
+        m_creationPosition(0.0f),
         m_initialized(false),
         m_updateLinks(false) {
 
@@ -216,6 +217,8 @@ void GraphView::initialize() {
         aError() << "Unable to create the graph node menu.";
         return;
     }
+    m_createMenu->setAnchors(Vector2(0.0f), Vector2(0.0f));
+    m_createMenu->setPivot(Vector2(0.0f, 1.0f));
     m_createSubmenus[""] = m_createMenu;
     connect(m_createMenu, _SIGNAL(actionTriggered(Action *)), this,
             _SLOT(onComponentSelected(Action *)));
@@ -244,6 +247,10 @@ AbstractNodeGraph *GraphView::graph() const {
 
 void GraphView::createNodeMenu() {
     m_nodeActions.clear();
+    m_createMenu->clear();
+    m_createSubmenus.clear();
+    m_createSubmenus[""] = m_createMenu;
+
     StringList types = m_graph->nodeList();
     types.sort();
     for(const TString &type : types) {
@@ -341,6 +348,7 @@ void GraphView::showMenu() {
         return;
     }
     Vector4 mouse(Input::mousePosition());
+    m_creationPosition = graphPositionAtMouse();
     Vector2 localPosition = mapFromGlobal(mouse.x, mouse.y);
     m_createMenu->show(localPosition);
 }
@@ -399,11 +407,7 @@ void GraphView::onPasteAction() {
     if(!undoRedo() || !isPasteActionAvailable()) {
         return;
     }
-    Vector4 mouse(Input::mousePosition());
-    Vector3 localPosition(m_view->worldTransform().inverse() *
-                          Vector3(mouse.x, mouse.y, 0.0f));
-    localPosition.x -= m_view->size().x * 0.5f;
-    localPosition.y -= m_view->size().y * 0.5f;
+    Vector2 localPosition = graphPositionAtMouse();
     undoRedo()->push(new PasteNodes(m_graphController->copyData(), localPosition.x,
                                     localPosition.y, m_graphController->commandContext()));
 }
@@ -579,11 +583,7 @@ void GraphView::onComponentSelected(Action *action) {
     if(actionIt == m_nodeActions.end() || !undoRedo()) {
         return;
     }
-    Vector4 mouse(Input::mousePosition());
-    Vector3 localPosition(m_view->worldTransform().inverse() *
-                          Vector3(mouse.x, mouse.y, 0.0f));
-    localPosition.x -= m_view->size().x * 0.5f;
-    localPosition.y -= m_view->size().y * 0.5f;
+    const Vector2 &localPosition = m_creationPosition;
     const TString &type = actionIt->second;
     Widget *creation = m_linksRender->creationLink();
     if(PortWidget *portWidget = dynamic_cast<PortWidget *>(creation)) {
@@ -604,6 +604,19 @@ void GraphView::onComponentSelected(Action *action) {
                                         localPosition.y, m_graphController->commandContext()));
     }
     m_createMenu->hide();
+}
+
+Vector2 GraphView::graphPositionAtMouse() const {
+    Vector4 mouse(Input::mousePosition());
+    Vector2 contentPosition(mouse.x, mouse.y);
+    if(Canvas *uiCanvas = m_view->canvas()) {
+        contentPosition = uiCanvas->mapToContent(contentPosition);
+    }
+
+    Vector3 localPosition(m_view->worldTransform().inverse() *
+                          Vector3(contentPosition, 0.0f));
+    return Vector2(localPosition.x - m_view->size().x * 0.5f,
+                   localPosition.y - m_view->size().y * 0.5f);
 }
 
 void GraphView::update(const Vector2 &position) {

@@ -471,7 +471,11 @@ void GraphController::update() {
         }
     } else {
         if(Input::isMouseButtonUp(Input::MOUSE_LEFT)) {
-            m_view->cancelLinkCreation();
+            if(hovered) {
+                m_view->cancelLinkCreation();
+            } else {
+                m_view->showMenu();
+            }
         }
     }
 }

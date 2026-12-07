@@ -5,6 +5,8 @@
 
 #include <QFile>
 
+#include <file.h>
+#include <log.h>
 #include <url.h>
 #include <pugixml.hpp>
 
@@ -19,62 +21,72 @@ public:
     CustomFunction() { }
 
     void exposeFunction(const TString &path) {
-        QFile file(path.data());
-        if(file.open(QFile::ReadOnly | QFile::Text)) {
-            QByteArray byteData = file.readAll();
-            pugi::xml_document doc;
-            if(doc.load_string(byteData.data()).status == pugi::status_ok) {
-                pugi::xml_node function = doc.document_element();
+        pugi::xml_document doc;
+        bool loaded = false;
+        File file(path);
+        if(file.open(File::Read | File::Text)) {
+            ByteArray data = file.readAll();
+            loaded = doc.load_buffer(data.data(), data.size()).status == pugi::status_ok;
+        } else {
+            QFile qtFile(path.data());
+            if(qtFile.open(QFile::ReadOnly | QFile::Text)) {
+                QByteArray data = qtFile.readAll();
+                loaded = doc.load_buffer(data.constData(), static_cast<size_t>(data.size())).status == pugi::status_ok;
+            }
+        }
+        if(!loaded || !doc.document_element()) {
+            aWarning() << "Unable to load custom shader function:" << path;
+            return;
+        }
 
-                m_funcName = Url(function.attribute("name").as_string()).baseName();
-                setTypeName(m_funcName);
-                setName(m_funcName);
+        pugi::xml_node function = doc.document_element();
+        m_funcName = Url(function.attribute("name").as_string()).baseName();
+        setTypeName(m_funcName);
+        setName(m_funcName);
 
-                pugi::xml_node element = function.first_child();
-                while(element) {
-                    std::string name(element.name());
-                    if(name == "inputs") { // parse inputs
-                        pugi::xml_node inputElement = element.first_child();
-                        while(inputElement) {
-                            TString inputName = inputElement.attribute("name").as_string();
+        pugi::xml_node element = function.first_child();
+        while(element) {
+            std::string name(element.name());
+            if(name == "inputs") {
+                pugi::xml_node inputElement = element.first_child();
+                while(inputElement) {
+                    TString inputName = inputElement.attribute("name").as_string();
 
-                            uint32_t type = convertType(inputElement.attribute("type").as_string());
+                    uint32_t type = convertType(inputElement.attribute("type").as_string());
 
-                            m_inputs.push_back(std::make_pair(inputName, type));
+                    m_inputs.push_back(std::make_pair(inputName, type));
 
-                            TString value = inputElement.attribute("embedded").as_string();
-                            if(value.isEmpty()) {
-                                value = inputElement.attribute("default").as_string();
-                                if(!value.isEmpty()) {
-                                    setProperty(inputName.data(), convertValue(type, value.data()));
-                                }
-                            } else {
-                                setProperty(inputName.data(), value);
-                            }
-
-                            inputElement = inputElement.next_sibling();
+                    TString value = inputElement.attribute("embedded").as_string();
+                    if(value.isEmpty()) {
+                        value = inputElement.attribute("default").as_string();
+                        if(!value.isEmpty()) {
+                            setProperty(inputName.data(), convertValue(type, value.data()));
                         }
-                    } else if(name == "outputs") {
-                        pugi::xml_node outputElement = element.first_child();
-                        while(outputElement) {
-                            TString outputName = outputElement.attribute("name").as_string();
-
-                            uint32_t type = convertType(outputElement.attribute("type").as_string());
-
-                            m_outputs.push_back(std::make_pair(outputName, type));
-
-                            outputElement = outputElement.next_sibling();
-                        }
-                    } else if(name == "code") {
-                        m_func = element.child_value();
+                    } else {
+                        setProperty(inputName.data(), value);
                     }
 
-                    element = element.next_sibling();
+                    inputElement = inputElement.next_sibling();
                 }
+            } else if(name == "outputs") {
+                pugi::xml_node outputElement = element.first_child();
+                while(outputElement) {
+                    TString outputName = outputElement.attribute("name").as_string();
+
+                    uint32_t type = convertType(outputElement.attribute("type").as_string());
+
+                    m_outputs.push_back(std::make_pair(outputName, type));
+
+                    outputElement = outputElement.next_sibling();
+                }
+            } else if(name == "code") {
+                m_func = element.child_value();
             }
 
-            ShaderNode::createParams();
+            element = element.next_sibling();
         }
+
+        ShaderNode::createParams();
     }
 
     uint32_t convertType(const TString &type) const {
@@ -113,6 +125,10 @@ public:
     }
 
     int32_t build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) override {
+        if(!link.oport) {
+            return -1;
+        }
+
         if(m_position == -1) {
             if(!m_func.isEmpty()) {
                 static_cast<ShaderGraph *>(m_graph)->addFragmentFunction(m_funcName, m_func);

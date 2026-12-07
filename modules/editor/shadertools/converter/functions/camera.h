@@ -34,7 +34,7 @@ public:
     }
 
     int32_t build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) override {
-        stack.push("cameraTarget()");
+        stack.push("cameraDirection()");
         return ShaderNode::build(code, stack, link, depth, type);
     }
 };

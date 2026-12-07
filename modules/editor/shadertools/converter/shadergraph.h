@@ -70,6 +70,8 @@ private:
     void setPragma(const TString &key, const TString &value);
 
     void scanForCustomFunctions();
+    bool scanForCustomFunctionsNoQt();
+    void scanForCustomFunctionsQt();
 
 private:
     struct MaterialInput {

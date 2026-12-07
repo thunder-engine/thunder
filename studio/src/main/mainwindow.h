@@ -21,6 +21,7 @@ class Widget;
 class AssetEditor;
 class WelcomeScreen;
 class Console;
+class Preview;
 
 class ContentBrowser;
 
@@ -76,6 +77,7 @@ private:
     Canvas *m_canvas;
     ToolWindowManager *m_toolWindowManager;
     SceneComposer *m_sceneComposer;
+    Preview *m_preview;
     MenuBar *m_menuBarWidget;
     MenuBar::MenuModel *m_fileMenu;
     MenuBar::MenuModel *m_buildMenu;

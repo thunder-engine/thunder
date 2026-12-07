@@ -1024,9 +1024,7 @@ void ToolWindowManager::setInitialSplitSize(ToolWindowManagerArea *target,
         }
     }
     if(orientation == Widget::Horizontal) {
-        size.x = size.x > 0.0f ?
-            MAX(kMinimumToolWindowAreaSize, size.x * kDropSplitShare) :
-            kMinimumToolWindowAreaSize;
+        size.x = kMinimumToolWindowAreaSize;
     } else {
         size.y = size.y > 0.0f ?
             MAX(kMinimumToolWindowAreaSize, size.y * kDropSplitShare) :
