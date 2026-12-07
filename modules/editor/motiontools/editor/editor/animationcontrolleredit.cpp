@@ -156,11 +156,10 @@ Widget *AnimationControllerEdit::propertiesWidget() {
         m_addVariableButton = Widget::createWidget<Button>("AddVariable");
         m_addVariableButton->setText("Add Variable");
 
-        m_addVariableMenu = Widget::createWidget<Menu>("AddVariableMenu");
+        m_addVariableMenu = Widget::createWidget<Menu>("AddVariableMenu", m_addVariableButton);
         for(const TString &name : {TString("Boolean"), TString("Integer"), TString("Float")}) {
             m_addVariableMenu->addAction(name);
         }
-        m_addVariableButton->setSubWidget(m_addVariableMenu);
 
         connect(m_addVariableMenu, _SIGNAL(actionTriggered(Action *)), this, _SLOT(onAddVariable(Action *)));
         connect(m_addVariableButton, _SIGNAL(clicked()), this, _SLOT(onPopupMenuClicked()));

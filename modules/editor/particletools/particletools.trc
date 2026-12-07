@@ -1,5 +1,7 @@
 <TRC>
     <group prefix="/">
+		<file>templates/ParticleEffect.efx</file>
+        <file>templates/VisualEffect.vfx</file>
         <file>modules/addvelocity.vfm</file>
         <file>modules/initparticle.vfm</file>
         <file>modules/updatestate.vfm</file>
@@ -10,4 +12,7 @@
         <file>modules/subuvanimation.vfm</file>
         <file>modules/spawnrate.vfm</file>
     </group>
+	<group prefix=".editor" convert="true">
+        <file>../../../worldeditor/bin/editor/textures/particle.png</file>
+	</group>
 </TRC>

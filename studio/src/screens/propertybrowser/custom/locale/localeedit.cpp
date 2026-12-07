@@ -45,7 +45,6 @@ LocalePropertyEditor::LocalePropertyEditor() : PropertyEdit() {
         return;
     }
     m_button->setSize(Vector2(0.0f, 24.0f));
-    m_button->setSubWidget(m_menu);
     addEditor(m_button);
     for(const LocaleChoice &locale : kLocales) {
         m_menu->addAction(locale.label);

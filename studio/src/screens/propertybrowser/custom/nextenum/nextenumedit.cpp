@@ -24,7 +24,6 @@ EnumPropertyEditor::EnumPropertyEditor() :
     m_menu = Widget::createWidget<Menu>("EnumChoices", m_button);
     if(m_button && m_menu) {
         m_button->setSize(Vector2(0.0f, 24.0f));
-        m_button->setSubWidget(m_menu);
         addEditor(m_button);
         connect(m_button, _SIGNAL(clicked()), this, _SLOT(onButtonClicked()));
         connect(m_menu, _SIGNAL(triggered(int)), this, _SLOT(onMenuTriggered(int)));

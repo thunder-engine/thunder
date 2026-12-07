@@ -246,7 +246,7 @@ void Menu::addSubmenu(const TString &text, Menu *submenu) {
     item.submenu = submenu;
     m_items.push_back(item);
     if(submenu) {
-        setSubWidget(submenu);
+        submenu->setParent(this);
     }
 
     m_dirtyText = true;

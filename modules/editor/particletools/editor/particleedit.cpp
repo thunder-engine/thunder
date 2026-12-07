@@ -1,6 +1,7 @@
 #include "particleedit.h"
 
 #include <global.h>
+#include <log.h>
 
 #include <viewport/cameracontroller.h>
 #include <editor/editorgadget.h>
@@ -31,16 +32,19 @@ const char *gEffectRender("EffectRender");
 }
 
 ParticleEdit::ParticleEdit() :
-    m_builder(new EffectBuilder),
-    m_previewController(new CameraController),
-    m_graphView(nullptr),
-    m_preview(nullptr),
-    m_previewWorld(nullptr),
-    m_light(nullptr),
-    m_render(nullptr),
-    m_moduleButton(nullptr),
-    m_moduleButtonMenu(nullptr),
-    m_splitter(nullptr) {
+        m_builder(new EffectBuilder),
+        m_previewController(new CameraController),
+        m_graphView(nullptr),
+        m_preview(nullptr),
+        m_previewWorld(nullptr),
+        m_light(nullptr),
+        m_render(nullptr),
+        m_moduleButton(nullptr),
+        m_moduleButtonMenu(nullptr),
+        m_splitter(nullptr) {
+
+    setName("Effect Editor");
+    setIcon(Engine::loadResource<Sprite>(".editor/particle.png/Icon"));
 
     m_previewController->blockMovement(true);
     m_previewController->setFree(false);
@@ -144,8 +148,19 @@ bool ParticleEdit::isPasteActionAvailable() const {
 }
 
 void ParticleEdit::onAddModule(Action *action) {
+    auto it = m_moduleActions.find(action);
+    if(it == m_moduleActions.end()) {
+        return;
+    }
+
     EffectGraph *graph = &m_builder->graph();
-    m_undoRedo->push(new CreateModule(action->text().toStdString(), graph, TString("Create %1").arg(action->text())));
+    m_undoRedo->push(new CreateModule(it->second, graph, TString("Create %1").arg(action->text())));
+}
+
+void ParticleEdit::onModuleMenuClicked() {
+    if(m_moduleButtonMenu) {
+        m_moduleButtonMenu->show(Vector2());
+    }
 }
 
 void ParticleEdit::onObjectsChanged(const TString &property, const Variant &value) {
@@ -172,42 +187,82 @@ std::list<Widget *> ParticleEdit::propertiesActionWidgets(Object *object) {
     return result;
 }
 
+void ParticleEdit::createModuleMenu() {
+    m_moduleButtonMenu = Widget::createWidget<Menu>("AddModificatorMenu", m_moduleButton);
+    if(!m_moduleButtonMenu) {
+        aError() << "Unable to create the Add Modificator menu.";
+        return;
+    }
+
+    m_moduleButtonMenu->setAnchors(Vector2(0.0f), Vector2(0.0f));
+    std::map<TString, Menu *> submenus;
+    submenus[""] = m_moduleButtonMenu;
+    connect(m_moduleButtonMenu, _SIGNAL(actionTriggered(Action *)), this, _SLOT(onAddModule(Action *)));
+
+    for(const TString &module : m_builder->graph().modules()) {
+        StringList parts = module.split('/');
+        if(parts.empty()) {
+            continue;
+        }
+
+        Menu *menu = m_moduleButtonMenu;
+        TString path;
+        bool validPath = true;
+        auto part = parts.begin();
+        for(; part != parts.end(); ++part) {
+            auto next = part;
+            ++next;
+            if(next == parts.end()) {
+                break;
+            }
+            if(part->isEmpty()) {
+                validPath = false;
+                break;
+            }
+            if(!path.isEmpty()) {
+                path += "/";
+            }
+            path += *part;
+
+            auto submenuIt = submenus.find(path);
+            if(submenuIt == submenus.end()) {
+                Menu *submenu = Widget::createWidget<Menu>(path + "Menu", menu);
+                if(!submenu) {
+                    aError() << "Unable to create a submenu for module:" << module;
+                    validPath = false;
+                    break;
+                }
+                menu->addSubmenu(*part, submenu);
+                connect(submenu, _SIGNAL(actionTriggered(Action *)), this, _SLOT(onAddModule(Action *)));
+                submenuIt = submenus.insert(std::make_pair(path, submenu)).first;
+            }
+            menu = submenuIt->second;
+        }
+
+        if(!validPath || part == parts.end() || part->isEmpty()) {
+            continue;
+        }
+        Action *action = menu->addAction(*part);
+        if(action) {
+            m_moduleActions[action] = module;
+        } else {
+            aError() << "Unable to add module to the menu:" << module;
+        }
+    }
+}
+
 Widget *ParticleEdit::propertiesWidget() {
     if(m_moduleButton == nullptr) {
-        m_moduleButton = new Button;
+        m_moduleButton = Widget::createWidget<Button>("AddModificator");
+        if(!m_moduleButton) {
+            aError() << "Unable to create the Add Modificator button.";
+            return nullptr;
+        }
 
         m_moduleButton->setText("Add Modificator");
         //m_moduleButton->setToolTip(tr("Adds a new Modificator to this Emitter."));
-
-        //m_moduleButtonMenu = new Menu;
-        //for(auto &it : m_builder->graph().modules()) {
-        //    Menu *menu = m_moduleButtonMenu;
-        //    TString str(it);
-        //    StringList list = str.split('/');
-        //    for(int i = 0; i < list.size(); i++) {
-        //        if(i == list.size() - 1) {
-        //            menu->addAction(list.at(i));
-        //        } else {
-        //            bool found = false;
-        //            for(auto &it : menu->actions()) {
-        //                if(it->text() == list.at(i)) {
-        //                    if(it->menu()) {
-        //                        found = true;
-        //                        menu = it->menu();
-        //                        break;
-        //                    }
-        //                }
-        //            }
-        //            if(!found) {
-        //                menu = menu->addMenu(list.at(i));
-        //            }
-        //        }
-        //    }
-        //}
-
-        //connect(m_moduleButtonMenu, &Menu::triggered, this, &ParticleEdit::onAddModule);
-
-        //m_moduleButton->setMenu(m_moduleButtonMenu);
+        connect(m_moduleButton, _SIGNAL(clicked()), this, _SLOT(onModuleMenuClicked()));
+        createModuleMenu();
     }
     return m_moduleButton;
 }
@@ -240,7 +295,7 @@ void ParticleEdit::onUpdateTemplate() {
         ResourceSystem::loadResourceData(effect, m_builder->graph().data());
         m_render->setEffect(effect);
 
-        emit updated();
+        updated();
     }
 }
 

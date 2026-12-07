@@ -14,6 +14,7 @@ class ParticleEdit : public AssetEditor {
     A_OBJECT(ParticleEdit, AssetEditor, Editor)
     A_METHODS(
         A_SLOT(ParticleEdit::onAddModule),
+        A_SLOT(ParticleEdit::onModuleMenuClicked),
         A_SLOT(ParticleEdit::onUpdateTemplate),
         A_SLOT(ParticleEdit::onModuleChanged),
         A_SLOT(ParticleEdit::onDeleteModule)
@@ -31,6 +32,7 @@ public:
     TString assetType() const override;
 
     void onAddModule(Action *action);
+    void onModuleMenuClicked();
     void onUpdateTemplate();
     void onModuleChanged();
     void onDeleteModule();
@@ -50,12 +52,14 @@ protected:
     std::list<Widget *> propertiesActionWidgets(Object *object) override;
 
 private:
+    void createModuleMenu();
     void refreshVariableMenu();
     void renameVariable(const TString &name);
     void deleteVariable(const TString &name);
 
 private:
     std::map<Action *, TString> m_variableActions;
+    std::map<Action *, TString> m_moduleActions;
 
     EffectBuilder *m_builder;
     CameraController *m_previewController;

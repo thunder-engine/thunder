@@ -938,7 +938,6 @@ std::list<Widget *> SceneComposer::propertiesActionWidgets(Object *object) {
             connect(remove, _SIGNAL(destroyed()), this, _SLOT(onComponentActionDestroyed()));
         }
         menu->setAnchors(Vector2(0.0f), Vector2(0.0f));
-        button->setSubWidget(menu);
         connect(button, _SIGNAL(clicked()), this, _SLOT(onPopupMenuClicked()));
         result.push_back(button);
     }
