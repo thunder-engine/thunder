@@ -213,12 +213,12 @@ void ReferencePropertyEditor::setTemplateData(const Variant &data) {
         name = Url(path).baseName().data();
         AssetConverterSettings *settings = Editor::assets()->fetchSettings(path);
         if(settings) {
-            setAssetIcon(settings->icon());
+            setAssetIcon(settings->icon(settings->destination()));
         } else {
-            setAssetIcon(AssetConverterSettings::documentIcon());
+            setAssetIcon(AssetConverterSettings::documentIcon(m_referenceType));
         }
     } else {
-        setAssetIcon(AssetConverterSettings::documentIcon());
+        setAssetIcon(AssetConverterSettings::documentIcon(m_referenceType));
     }
 
     m_value->setText(TString("%1 (%2)").arg(name, m_referenceType));

@@ -164,6 +164,7 @@ GraphView::GraphView() :
         m_linksRender(nullptr),
         m_rubberBand(nullptr),
         m_creationPosition(0.0f),
+        m_portLabelsVisible(true),
         m_initialized(false),
         m_updateLinks(false) {
 
@@ -239,6 +240,24 @@ void GraphView::setGraph(AbstractNodeGraph *graph) {
     Object::connect(m_graph, _SIGNAL(graphLoaded()), m_proxy, _SLOT(onGraphLoaded()));
     createNodeMenu();
     onGraphUpdated();
+}
+
+void GraphView::setPortLabelsVisible(bool visible) {
+    m_portLabelsVisible = visible;
+    if(!m_graph) {
+        return;
+    }
+
+    for(GraphNode *node : m_graph->nodes()) {
+        if(node) {
+            for(NodePort &port : node->ports()) {
+                PortWidget *widget = dynamic_cast<PortWidget *>(port.m_widget);
+                if(widget) {
+                    widget->setLabelVisible(visible);
+                }
+            }
+        }
+    }
 }
 
 AbstractNodeGraph *GraphView::graph() const {
@@ -568,6 +587,7 @@ void GraphView::onGraphUpdated() {
             children.remove(widget);
         }
     }
+    setPortLabelsVisible(m_portLabelsVisible);
     for(Object *child : children) {
         delete child;
     }

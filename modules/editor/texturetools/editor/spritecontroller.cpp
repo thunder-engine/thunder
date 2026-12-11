@@ -16,6 +16,7 @@
 #include <components/canvas.h>
 #include <components/widget.h>
 #include <editor/undostack.h>
+#include <gizmos.h>
 #include <input.h>
 #include <sprite.h>
 
@@ -72,6 +73,17 @@ void SpriteController::updateViewGeometry() {
     m_scale = fitScale * m_zoom;
     m_spriteTool->setUIKitTransform(m_scale, m_offset);
     m_view->repaint();
+}
+
+void SpriteController::drawGizmos(CommandBuffer *buffer, float displayScale) {
+    if(!buffer) {
+        return;
+    }
+
+    Gizmos::init();
+    Gizmos::clear();
+    m_spriteTool->drawUIKitGizmos(displayScale);
+    Gizmos::render(buffer);
 }
 
 Vector2 SpriteController::pointerPosition() {

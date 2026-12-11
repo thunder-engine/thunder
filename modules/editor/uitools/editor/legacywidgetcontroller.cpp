@@ -30,6 +30,7 @@
 
 #include "actions/selectwidgets.h"
 #include "actions/deletewiget.h"
+#include "actions/changeproperty.h"
 
 LegacyWidgetController::LegacyWidgetController(LegacyUiEdit *editor) :
         LegacyCameraController(),
@@ -64,6 +65,41 @@ Object::ObjectList LegacyWidgetController::selected() {
     }
 
     return result;
+}
+
+Widget *LegacyWidgetController::widgetToolSelected() const {
+    return dynamic_cast<Widget *>(Engine::findObject(m_selected));
+}
+
+void LegacyWidgetController::widgetToolSelectAt(const Vector2 &position) {
+    A_UNUSED(position);
+}
+
+void LegacyWidgetController::widgetToolCommit(Widget *widget, const VariantMap &before,
+                                              const VariantMap &after) {
+    if(!widget) {
+        return;
+    }
+
+    UndoCommand *group = new UndoCommand("Widget Transform");
+    const MetaObject *meta = widget->metaObject();
+    for(int i = 0; i < meta->propertyCount(); ++i) {
+        MetaProperty property = meta->property(i);
+        auto oldValue = before.find(property.name());
+        auto newValue = after.find(property.name());
+        if(oldValue == before.end() || newValue == after.end() ||
+           oldValue->second == newValue->second) {
+            continue;
+        }
+
+        property.write(widget, oldValue->second);
+        new ChangeProperty({widget}, property.name(), newValue->second, this, "", group);
+    }
+    if(group->childCount() > 0) {
+        undoRedo()->push(group);
+    } else {
+        delete group;
+    }
 }
 
 void LegacyWidgetController::select(Object &object) {

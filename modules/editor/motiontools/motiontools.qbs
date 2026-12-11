@@ -11,6 +11,8 @@ Project {
         "converter/*.h",
         "editor/editor/*.cpp",
         "editor/editor/*.h",
+        "editor/property/*.cpp",
+        "editor/property/*.h",
         "editor/gadget/*.cpp",
         "editor/gadget/*.h",
         "editor/gadget/widgets/*.cpp",

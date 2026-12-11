@@ -2,7 +2,6 @@
 #define SPRITETOOL_H
 
 #include <array>
-#include <map>
 
 #include <editor/editortool.h>
 #include <input.h>
@@ -11,7 +10,6 @@
 
 class SpriteControllerInterface;
 class Sprite;
-class Frame;
 class Widget;
 
 class SpriteTool : public EditorTool {
@@ -23,6 +21,7 @@ public:
     void setUIKitView(Widget *view);
     void setUIKitTransform(float scale, const Vector2 &offset);
     void refreshUIKitOverlay();
+    void drawUIKitGizmos(float displayScale);
     void updateUIKit(Widget *view, const Vector2 &viewPosition, const Vector2 &point,
                      const Vector2 &clamped, float scale, float contentScale,
                      bool nearImage, bool insideImage);
@@ -56,15 +55,8 @@ protected:
     void finishUIKitControl();
     void cancelUIKitControl();
     void updateUIKitDraft(const Vector2 &point);
-    Frame *createUIKitFrame(const TString &name, const Vector4 &color);
-    Frame *createUIKitHandle(const TString &name, const Vector4 &color);
     Vector2 spriteMinimum(const Sprite *sprite) const;
     Vector2 spriteMaximum(const Sprite *sprite) const;
-    void setFrameRect(Frame *frame, const Vector2 &minimum, const Vector2 &maximum);
-    void setHandlePosition(Frame *frame, const Vector2 &point);
-    void hideSliceControls();
-    void refreshSliceControls(Sprite *sprite, const Vector2 &minimum, const Vector2 &maximum);
-    void clearUIKitOverlay();
 
     VariantMap m_savedElements;
 
@@ -92,11 +84,6 @@ protected:
     Widget *m_uiCursorOwner;
     bool m_uiCursorActive;
     Widget *m_uiParent;
-    Frame *m_uiDraftFrame;
-    std::array<Frame *, 4> m_uiBorderFrames;
-    std::array<Frame *, 4> m_uiCornerHandles;
-    std::array<Frame *, 8> m_uiBorderHandles;
-    std::map<TString, Frame *> m_uiElementFrames;
     float m_uiScale;
     Vector2 m_uiOffset;
 };

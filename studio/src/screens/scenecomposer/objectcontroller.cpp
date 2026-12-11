@@ -563,8 +563,7 @@ void ObjectController::onChangeTool(EditorTool *tool) {
     if(tool && std::find(m_tools.begin(), m_tools.end(), tool) != m_tools.end()) {
         m_activeTool = tool;
         blockPicking(m_activeTool->blockSelection());
-        /// \todo Return this
-        //showToolPanel(m_activeTool->panel());
+        showToolPanel(m_activeTool->panel(m_viewport));
     }
 }
 

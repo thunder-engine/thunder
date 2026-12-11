@@ -24,6 +24,7 @@
 
 class Widget;
 class SpriteTool;
+class CommandBuffer;
 
 class SpriteController : public Object, public SpriteControllerInterface {
     A_OBJECT(SpriteController, Object, Editor)
@@ -41,6 +42,7 @@ public:
     void setView(Widget *view);
     void update(const Vector2 &position);
     void updateViewGeometry();
+    void drawGizmos(CommandBuffer *buffer, float displayScale);
 
     void setUndoStack(UndoStack *undoRedo) { m_undoRedo = undoRedo; }
     void setWorld(const Vector3 &world) { m_world = world; }

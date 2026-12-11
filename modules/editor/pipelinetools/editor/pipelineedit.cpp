@@ -13,6 +13,7 @@
 
 #include <mesh.h>
 
+#include <layout.h>
 #include <splitter.h>
 
 #include <editor/undostack.h>
@@ -38,10 +39,16 @@ PipelineEdit::PipelineEdit() :
 
     connect(m_graph, _SIGNAL(graphUpdated()), this, _SLOT(onGraphUpdated()));
 
+    Layout *rootLayout = new Layout;
+    rootLayout->setOrientation(Widget::Vertical);
+    rootLayout->setSpacing(1);
+    setLayout(rootLayout);
+
     m_splitter = Widget::createWidget<Splitter>("PipelineSplitter", this);
     m_splitter->setOrientation(Widget::Horizontal);
     m_splitter->setHorizontalPolicy(Widget::Expanding);
     m_splitter->setVerticalPolicy(Widget::Expanding);
+    rootLayout->addWidget(m_splitter);
 
     m_preview = Widget::createWidget<Viewport>("PipelinePreview", m_splitter);
     m_preview->setController(m_controller);
@@ -59,6 +66,7 @@ PipelineEdit::PipelineEdit() :
     m_graphView->initialize();
     m_graphView->setHorizontalPolicy(Widget::Expanding);
     m_graphView->setVerticalPolicy(Widget::Expanding);
+    m_graphView->setGraph(m_graph);
     connect(m_graphView, _SIGNAL(selectionChanged()), this, _SIGNAL(selectionChanged()));
 
     m_splitter->addWidget(m_preview);

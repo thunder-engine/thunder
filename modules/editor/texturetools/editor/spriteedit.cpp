@@ -39,21 +39,43 @@ namespace {
 const char *gCheckerboardMaterial(".editor/checkerboard.shader");
 }
 
-class SpritePreview : public Widget {
+class CheckerboardImage : public Image {
+public:
+    CheckerboardImage() :
+            m_checkerboard(false) {
+    }
+
+    void setCheckerboardMaterial(Material *material) {
+        setMaterial(material);
+        m_checkerboard = material != nullptr;
+    }
+
+    void setTextureSize(uint32_t width, uint32_t height) {
+        if(m_checkerboard && m_material && width > 0 && height > 0) {
+            const Vector2 tileScale(width / 20.0f, height / 20.0f);
+            m_material->setVector2("scale", &tileScale);
+        }
+    }
+
+private:
+    bool m_checkerboard;
+};
+
+class SpritePreview : public Canvas {
 public:
     SpritePreview() :
             m_controller(nullptr),
             m_image(new Image),
-            m_checkerboard(nullptr),
+            m_background(new CheckerboardImage),
             m_textureWidth(0),
             m_textureHeight(0) {
+        m_background->setParent(this);
         m_image->setParent(this);
 
         Material *material = Engine::loadResource<Material>(gCheckerboardMaterial);
         if(material) {
-            m_checkerboard = material->createInstance();
-        }
-        if(!m_checkerboard) {
+            m_background->setCheckerboardMaterial(material);
+        } else {
             aError() << "Unable to load the sprite preview checkerboard material.";
         }
     }
@@ -62,7 +84,6 @@ public:
         if(m_controller) {
             m_controller->setView(nullptr);
         }
-        delete m_checkerboard;
     }
 
     void setController(SpriteController *controller) {
@@ -80,31 +101,15 @@ public:
         m_image->setTexture(texture);
         m_textureWidth = texture ? texture->width() : 0;
         m_textureHeight = texture ? texture->height() : 0;
+        m_background->setTextureSize(m_textureWidth, m_textureHeight);
         if(m_controller) {
             m_controller->setSize(m_textureWidth, m_textureHeight);
         }
         updateImageGeometry();
     }
 
-    void draw() override {
-        Canvas *uiCanvas = canvas();
-        if(uiCanvas) {
-            uiCanvas->setClipRegion(clipRegion());
-        }
-        if(uiCanvas && m_checkerboard && m_image &&
-           m_textureWidth > 0 && m_textureHeight > 0) {
-            Vector2 tileScale(m_textureWidth / 20.0f, m_textureHeight / 20.0f);
-            m_checkerboard->setVector2("scale", &tileScale);
-            uiCanvas->drawRect(m_checkerboard, m_image);
-        }
-        Widget::draw();
-        if(uiCanvas) {
-            uiCanvas->disableClip();
-        }
-    }
-
     void update(const Vector2 &position) override {
-        Widget::update(position);
+        Canvas::update(position);
         if(m_controller) {
             m_controller->update(position);
         }
@@ -112,6 +117,12 @@ public:
     }
 
 protected:
+    void drawOverlay(CommandBuffer *buffer) override {
+        if(m_controller) {
+            m_controller->drawGizmos(buffer, contentScale() * worldScale());
+        }
+    }
+
     void boundChanged(const Vector2 &) override {
         if(m_controller) {
             m_controller->updateViewGeometry();
@@ -127,10 +138,16 @@ private:
         const float scale = m_controller ? m_controller->viewScale() : 0.0f;
         const Vector2 offset = m_controller ? m_controller->viewOffset() : Vector2(0.0f);
         const Vector2 imageSize(m_textureWidth * scale, m_textureHeight * scale);
+        if(m_background->size() != imageSize) {
+            m_background->setSize(imageSize);
+        }
         if(m_image->size() != imageSize) {
             m_image->setSize(imageSize);
         }
         const Vector3 imagePosition(offset, 0.0f);
+        if(m_background->position() != imagePosition) {
+            m_background->setPosition(imagePosition);
+        }
         if(m_image->position() != imagePosition) {
             m_image->setPosition(imagePosition);
         }
@@ -139,7 +156,7 @@ private:
 private:
     SpriteController *m_controller;
     Image *m_image;
-    MaterialInstance *m_checkerboard;
+    CheckerboardImage *m_background;
     uint32_t m_textureWidth;
     uint32_t m_textureHeight;
 };

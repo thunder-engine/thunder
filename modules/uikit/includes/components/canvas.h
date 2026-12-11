@@ -105,6 +105,7 @@ public:
     void resolveStyleSheet(Widget *widget);
 
 protected:
+    virtual void drawOverlay(CommandBuffer *buffer);
     RenderTarget *renderTarget() const;
 
 private:

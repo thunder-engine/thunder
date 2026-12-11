@@ -18,6 +18,7 @@ IntegerPropertyEditor::IntegerPropertyEditor() :
     m_value = Widget::createWidget<LineEdit>("IntegerValue", this);
     if(m_value) {
         m_value->setSize(Vector2(0.0f, 24.0f));
+        m_value->setAlignment(Alignment::Center | Alignment::Middle);
         m_value->setSelectAllOnFocus(true);
         addEditor(m_value);
         connect(m_value, _SIGNAL(editingFinished()), this, _SLOT(onEditingFinished()));

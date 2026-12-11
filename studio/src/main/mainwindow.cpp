@@ -136,7 +136,13 @@ bool MainWindow::create() {
     WelcomeScreen::registerClassFactory(&Engine::instance());
     SplinePanel::registerClassFactory(&Engine::instance());
 
-    if(!Window::create(1280, 800, Engine::applicationName().data(), Window::Windowed | Window::VSync | Window::Resizable)) {
+    TString title(STUDIO_NAME);
+    title += " ";
+    title += SDK_VERSION;
+    title += " rev ";
+    title += TString(REVISION).left(7);
+
+    if(!Window::create(1280, 800, title.data(), Window::Windowed | Window::VSync | Window::Resizable)) {
         return false;
     }
 

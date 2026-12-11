@@ -269,9 +269,11 @@ void TextureConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/texture.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/texture.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Texture");
     }
-    AssetConverterSettings::setDefaultIconPath("Texture", ":/Style/styles/dark/images/texture.svg");
+    AssetConverterSettings::setDefaultImagePath("Texture", ":/Style/styles/dark/images/texture.svg");
+    AssetConverterSettings::setDocumentIconPath("Texture", ".editor/documents.png/Texture");
 }
 
 AssetConverter::ReturnCode TextureConverter::convertFile(AssetConverterSettings *settings) {

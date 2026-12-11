@@ -58,8 +58,7 @@ private:
 
     bool blockSelection() const override;
 
-    Widget *panel(Widget *parent);
-    QWidget *panel() override { return nullptr; }
+    Widget *panel(Widget *parent) override;
 
 private:
     Spline::Point m_point;

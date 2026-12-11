@@ -387,6 +387,7 @@ void SceneComposer::onSelectionChanged(bool force) {
                 }
             }
             (*button)->setVisible(visible);
+            (*button)->setEnabled(visible);
             if(visible && m_controller->activeTool() == tool) {
                 (*button)->setChecked(true);
             } else if(!visible && m_controller->activeTool() == tool) {
@@ -523,7 +524,14 @@ void SceneComposer::onShowToolPanel(Widget *widget) {
             if(m_activeToolPanel->parentWidget() != toolbar) {
                 m_activeToolPanel->setParent(toolbar);
             }
-            m_toolbarLayout->addWidget(m_activeToolPanel);
+            int panelIndex = m_toolbarLayout->count();
+            for(int i = 0; i < m_toolbarLayout->count(); ++i) {
+                if(dynamic_cast<Spacer *>(m_toolbarLayout->widgetAt(i))) {
+                    panelIndex = i;
+                    break;
+                }
+            }
+            m_toolbarLayout->insertWidget(panelIndex, m_activeToolPanel);
         }
         m_activeToolPanel->setEnabled(true);
         m_activeToolPanel->setVisible(true);

@@ -49,6 +49,7 @@ namespace {
     const char *gTemplateName("${templateName}");
 };
 
+std::map<TString, TString> AssetConverterSettings::m_defaultImages;
 std::map<TString, TString> AssetConverterSettings::m_defaultIcons;
 
 /*!
@@ -158,19 +159,42 @@ bool AssetConverterSettings::isDir() const {
 /*!
     Returns the UI icon associated with this asset.
 */
-Sprite *AssetConverterSettings::icon() const {
+Sprite *AssetConverterSettings::icon(const TString &uuid) const {
     if(isDir()) {
         static Sprite *folder = Engine::loadResource<Sprite>(".editor/documents.png/Folder");
         return folder;
     }
-    return documentIcon();
+    return documentIcon(m_suffix);
 }
 /*!
-    Returns the generic UI icon for a document.
+    Returns icon sprite associated with document \a type.
 */
-Sprite *AssetConverterSettings::documentIcon() {
-    static Sprite *document = Engine::loadResource<Sprite>(".editor/documents.png/Document");
+Sprite *AssetConverterSettings::documentIcon(const TString &type) {
+    static std::map<TString, Sprite *> documents;
+
+    auto it = documents.find(type);
+    if(it != documents.end()) {
+        return it->second;
+    }
+
+    TString path = ".editor/documents.png/Unknown";
+    {
+        auto it = m_defaultIcons.find(type);
+        if(it != m_defaultIcons.end()) {
+            path = it->second;
+        }
+    }
+
+    Sprite *document = Engine::loadResource<Sprite>(path);
+    documents[type] = document;
     return document;
+}
+/*!
+    Adds a new \a path default icon for the asset \a type.
+    \note Icon must be in SVG format.
+*/
+void AssetConverterSettings::setDocumentIconPath(const TString &type, const TString &path) {
+    m_defaultIcons[type] = path;
 }
 /*!
     Returns list of type names for this asset (default returns "Invalid" if type is invalid).
@@ -218,11 +242,11 @@ QImage AssetConverterSettings::image(const TString &uuid) {
     return m_image;
 }
 /*!
-    Returns path to default icon for asset \a type (default returns ":/Style/styles/dark/images/unknown.svg").
+    Returns path to default image for asset \a type (default returns ":/Style/styles/dark/images/unknown.svg").
 */
-TString AssetConverterSettings::defaultIconPath(const TString &type) {
-    auto it = m_defaultIcons.find(type);
-    if(it != m_defaultIcons.end()) {
+TString AssetConverterSettings::defaultImagePath(const TString &type) {
+    auto it = m_defaultImages.find(type);
+    if(it != m_defaultImages.end()) {
         return it->second;
     }
 
@@ -232,8 +256,8 @@ TString AssetConverterSettings::defaultIconPath(const TString &type) {
     Adds a new \a path default icon for the asset \a type.
     \note Icon must be in SVG format.
 */
-void AssetConverterSettings::setDefaultIconPath(const TString &type, const TString &path) {
-    m_defaultIcons[type] = path;
+void AssetConverterSettings::setDefaultImagePath(const TString &type, const TString &path) {
+    m_defaultImages[type] = path;
 }
 /*!
     Returns the md5 checksum of the source file (formatted as a GUID-like string).
@@ -437,15 +461,15 @@ void AssetConverterSettings::setSubItem(const TString &name, const ResourceSyste
     Returns additional data for a sub-item by it's \a key (default returns empty object).
 */
 Variant AssetConverterSettings::subItemData(const TString &key) const {
-    Q_UNUSED(key)
+    A_UNUSED(key);
     return Variant();
 }
 /*!
     Sets additional \a data for a sub-item with given \a name (default does nothing).
 */
 void AssetConverterSettings::setSubItemData(const TString &name, const Variant &data) {
-    Q_UNUSED(name)
-    Q_UNUSED(data)
+    A_UNUSED(name);
+    A_UNUSED(data);
 }
 
 AssetConverter::ReturnCode AssetConverterSettings::saveBinary(Resource *resource, const TString &path) {
@@ -665,7 +689,7 @@ QImage AssetConverterSettings::documentImage(const TString &type) {
         return it->second;
     }
 
-    QImage result = renderDocumentImage(defaultIconPath(type));
+    QImage result = renderDocumentImage(defaultImagePath(type));
     if(!result.isNull()) {
         documents[type] = result;
     }
@@ -742,26 +766,35 @@ AssetConverterSettings *AssetConverter::createSettings() {
     Handles asset renaming to react on asset change the \a oldName to \a newName (e.g. for code renaming) for the particaular asset \a settings.
 */
 void AssetConverter::renameAsset(AssetConverterSettings *settings, const TString &oldName, const TString &newName) {
-    Q_UNUSED(settings)
-    Q_UNUSED(oldName)
-    Q_UNUSED(newName)
+    A_UNUSED(settings);
+    A_UNUSED(oldName);
+    A_UNUSED(newName);
 }
 /*!
     Creates a new asset file from template and copies it by \a destination path.
 */
 void AssetConverter::createFromTemplate(const TString &destination) {
-    QFile file(templatePath().data());
-    if(file.open(QFile::ReadOnly)) {
-        QByteArray data(file.readAll());
+    const TString path = templatePath();
+    TString data;
+    File file(path);
+    if(file.open(File::Read)) {
+        data = TString(file.readAll());
         file.close();
-
-        data.replace(gTemplateName, Url(destination).baseName().data());
-
-        QFile gen(destination.data());
-        if(gen.open(QFile::WriteOnly)) {
-            gen.write(data);
-            gen.close();
+    } else {
+        QFile legacyFile(path.data());
+        if(!legacyFile.open(QFile::ReadOnly)) {
+            return;
         }
+        data = legacyFile.readAll().toStdString();
+        legacyFile.close();
+    }
+
+    data.replace(gTemplateName, Url(destination).baseName());
+
+    File gen(destination);
+    if(gen.open(File::Write)) {
+        gen.write(data);
+        gen.close();
     }
 }
 /*!
@@ -774,7 +807,7 @@ TString AssetConverter::templatePath() const {
     Creates an actor with appropriate component using this asset using \a settings and asset \a guid.
 */
 Actor *AssetConverter::createActor(const AssetConverterSettings *settings, const TString &guid) const {
-    Q_UNUSED(settings)
-    Q_UNUSED(guid)
+    A_UNUSED(settings);
+    A_UNUSED(guid);
     return nullptr;
 }

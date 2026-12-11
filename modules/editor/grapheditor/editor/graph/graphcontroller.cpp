@@ -554,6 +554,7 @@ void GraphController::zoomView(float delta) {
     if(m_zoom >= 1 && m_zoom <= 10) {
         float scale = 1.1f - ((float)m_zoom / 10.0f);
         m_view->view().setScale(scale);
+        m_view->setPortLabelsVisible(scale > 0.5f);
     } else {
         m_zoom = CLAMP(m_zoom, 1, 10);
     }

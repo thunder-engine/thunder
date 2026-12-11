@@ -458,6 +458,12 @@ void Menu::setItemText(int index, const TString &text) {
         repaint();
     }
 }
+
+void Menu::setMinimumWidth(float width) {
+    m_minWidth = width < 0.0f ? 0.0f : width;
+    updateSize();
+}
+
 /*!
     Returns the icon of the item at the specified \a index.
 */

@@ -3,6 +3,7 @@
 #include "pipelinetaskgraph.h"
 
 #include <resources/pipeline.h>
+#include <resources/sprite.h>
 
 #define FORMAT_VERSION 11
 
@@ -22,7 +23,8 @@ void PipelineConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/pipeline.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/pipeline.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/pipeline.png/Document");
     }
 }
 

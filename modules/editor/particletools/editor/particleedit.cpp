@@ -44,7 +44,7 @@ ParticleEdit::ParticleEdit() :
         m_splitter(nullptr) {
 
     setName("Effect Editor");
-    setIcon(Engine::loadResource<Sprite>(".editor/particle.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/effect.png/Icon"));
 
     m_previewController->blockMovement(true);
     m_previewController->setFree(false);

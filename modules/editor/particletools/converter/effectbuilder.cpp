@@ -65,7 +65,8 @@ void EffectBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/effect.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/effect.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/effect.png/Document");
     }
 }
 

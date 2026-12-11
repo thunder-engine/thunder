@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "editor/legacyuiedit.h"
+#include "editor/uiedit.h"
 #include "converters/stylesheetconverter.h"
 #include "converters/uiconverter.h"
 
@@ -18,7 +19,8 @@ static const char *meta = \
 "   \"objects\": {"
 "       \"StyleSheetConverter\": \"converter\","
 "       \"UiConverter\": \"converter\","
-"       \"LegacyUiEdit\": \"legacyeditor\""
+"       \"LegacyUiEdit\": \"legacyeditor\","
+"       \"UiEdit\": \"editor\""
 "   }"
 "}";
 
@@ -41,6 +43,8 @@ void *UiTools::getObject(const char *name) {
         return new UiConverter;
     } else if(strcmp(name, "LegacyUiEdit") == 0) {
         return new LegacyUiEdit;
+    } else if(strcmp(name, "UiEdit") == 0) {
+        return new UiEdit;
     }
     return nullptr;
 }

@@ -9,9 +9,11 @@
 */
 #include "arrayedit.h"
 
-#include <components/button.h>
-#include <components/frame.h>
-#include <components/layout.h>
+#include <button.h>
+#include <frame.h>
+#include <layout.h>
+#include <label.h>
+
 #include <log.h>
 #include <metatype.h>
 #include <system.h>
@@ -67,6 +69,10 @@ void ArrayPropertyEditor::setObjects(const Object::ObjectList &objects, const TS
 
 void ArrayPropertyEditor::setEditorHint(const TString &hint) {
     m_hint = hint;
+    const TString itemEditor = PropertyEdit::propertyHint(hint, "itemEditor=");
+    if(m_label) {
+        m_label->setSize(Vector2(itemEditor.isEmpty() ? 144.0f : 70.0f, 24.0f));
+    }
     TString typeName = PropertyEdit::propertyHint(hint, "type=");
     typeName = typeName.trimmed();
     if(!typeName.isEmpty() && typeName.back() == '*') {
@@ -243,7 +249,7 @@ void ArrayPropertyEditor::clearItems() {
 
 void ArrayPropertyEditor::onAddItem() {
     Variant value = defaultValue();
-    if(!value.isValid()) {
+    if(!value.isValid() && itemEditorName().isEmpty()) {
         aWarning() << "Array element type is not supported for property" << propertyName();
         return;
     }

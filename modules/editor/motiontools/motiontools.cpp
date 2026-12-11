@@ -2,6 +2,7 @@
 
 #include <engine.h>
 #include <widget.h>
+#include <editor/propertyedit.h>
 
 #include <cstring>
 
@@ -13,6 +14,7 @@
 
 #include "editor/gadget/animationedit.h"
 #include "editor/editor/animationcontrolleredit.h"
+#include "editor/property/conditionpropertyeditor.h"
 
 static const char *meta = \
 "{"
@@ -36,7 +38,11 @@ Module *moduleCreate(Engine *engine) {
 
 MotionTools::MotionTools(Engine *engine) :
         Module(engine) {
+    PropertyEdit::registerEditorFactory(ConditionPropertyEditor::createEditor);
+}
 
+MotionTools::~MotionTools() {
+    PropertyEdit::unregisterEditorFactory(ConditionPropertyEditor::createEditor);
 }
 
 const char *MotionTools::metaInfo() const {

@@ -33,7 +33,8 @@ void TranslatorConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/l10n.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/l10n.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Translation");
     }
 }
 

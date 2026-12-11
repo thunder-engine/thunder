@@ -33,6 +33,7 @@ public:
     void initialize();
     void setUndoStack(UndoStack *undoStack);
     void setGraph(AbstractNodeGraph *graph);
+    void setPortLabelsVisible(bool visible);
     AbstractNodeGraph *graph() const;
     void draw() override;
 
@@ -91,6 +92,7 @@ private:
     Vector2 m_creationPosition;
     std::map<Action *, TString> m_nodeActions;
     std::map<TString, Menu *> m_createSubmenus;
+    bool m_portLabelsVisible;
     bool m_initialized;
     bool m_updateLinks;
 };

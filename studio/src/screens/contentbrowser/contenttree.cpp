@@ -88,7 +88,8 @@ Variant ContentTree::data(const ModelIndex &modelIndex, int role) const {
         return Variant(node->path);
     }
     if(role == DecorationRole) {
-        Sprite *icon = node->settings ? node->settings->icon() : AssetConverterSettings::documentIcon();
+        Sprite *icon = node->directory ? Engine::loadResource<Sprite>(".editor/documents.png/Folder") :
+                           (node->settings ? node->settings->icon(node->settings->destination()) : AssetConverterSettings::documentIcon(TString()));
         return Variant::fromValue(icon);
     }
     return Variant();

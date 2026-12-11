@@ -30,6 +30,7 @@ class UIKIT_EXPORT LineEdit : public Frame {
 
     A_PROPERTIES(
         A_PROPERTY(TString, text, LineEdit::text, LineEdit::setText),
+        A_PROPERTYEX(int, alignment, LineEdit::alignment, LineEdit::setAlignment, "editor=Alignment, css=text-align"),
         A_PROPERTY(TString, placeholderText, LineEdit::placeholderText, LineEdit::setPlaceholderText),
         A_PROPERTY(bool, selectAllOnFocus, LineEdit::selectAllOnFocus, LineEdit::setSelectAllOnFocus),
         A_PROPERTYEX(Font *, font, LineEdit::font, LineEdit::setFont, "editor=Asset"),
@@ -49,6 +50,8 @@ public:
 
     TString text() const;
     void setText(const TString &text);
+    int alignment() const;
+    void setAlignment(int alignment);
     void selectAll();
 
     bool selectAllOnFocus() const;
@@ -92,6 +95,7 @@ private:
     void setCursorPosition(int32_t position, bool selecting);
     void replaceText(const std::u32string &text, int32_t cursorPosition);
     float textOffset() const;
+    float horizontalAlignmentOffset() const;
 
     void draw() override;
 
@@ -115,6 +119,7 @@ private:
     int32_t m_cursorPosition;
     int32_t m_selectionAnchor;
     int32_t m_fontSize;
+    int m_alignment;
 
     float m_textScroll;
     float m_cursorBlinkRate;

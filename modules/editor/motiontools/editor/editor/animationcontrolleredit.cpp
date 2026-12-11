@@ -4,7 +4,6 @@
 #include <button.h>
 #include <dialog.h>
 #include <lineedit.h>
-#include <layout.h>
 #include <menu.h>
 #include <combobox.h>
 #include <splitter.h>
@@ -79,16 +78,11 @@ AnimationControllerEdit::AnimationControllerEdit() :
     Object::connect(m_graph, _SIGNAL(graphUpdated()), this, _SLOT(onGraphUpdated()));
     Object::connect(m_graph, _SIGNAL(variableChanged()), this, _SLOT(onVariableChanged()));
 
-    Layout *rootLayout = new Layout;
-    rootLayout->setOrientation(Widget::Vertical);
-    rootLayout->setSpacing(1);
-    setLayout(rootLayout);
-
     m_splitter = Widget::createWidget<Splitter>("AnimationControllerSplitter", this);
+    m_splitter->setAnchors(Vector2(0.0f), Vector2(1.0f));
     m_splitter->setOrientation(Widget::Horizontal);
     m_splitter->setHorizontalPolicy(Widget::Expanding);
     m_splitter->setVerticalPolicy(Widget::Expanding);
-    rootLayout->addWidget(m_splitter);
 
     m_preview = Widget::createWidget<Viewport>("AnimationPreview", m_splitter);
     m_preview->setController(m_previewController);

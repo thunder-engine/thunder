@@ -20,14 +20,31 @@
 
 #include <editor/editortool.h>
 
-class LegacyWidgetController;
 class Widget;
+
+class WidgetToolController {
+public:
+    virtual ~WidgetToolController() = default;
+
+    virtual Widget *widgetToolSelected() const = 0;
+    virtual bool widgetToolIsDragging() const = 0;
+    virtual void widgetToolSetDragging(bool dragging) = 0;
+    virtual void widgetToolSelectAt(const Vector2 &position) = 0;
+    virtual void widgetToolCommit(Widget *widget, const VariantMap &before,
+                                  const VariantMap &after) = 0;
+    virtual void widgetToolNotifyChanged() = 0;
+};
 
 class WidgetTool : public EditorTool {
 public:
-    explicit WidgetTool(LegacyWidgetController *controller);
+    explicit WidgetTool(WidgetToolController *controller);
 
     void update(bool pivot, bool local, bool snap) override;
+    void setUIKitView(Widget *view);
+    void updateUIKit(const Vector2 &viewPosition, const Vector2 &contentPosition,
+                     float contentScale, bool snap);
+    void drawUIKitGizmos(Widget *widget, float contentScale);
+    void resetUIKitCursor();
 
     void beginControl() override;
     void endControl() override;
@@ -42,12 +59,15 @@ protected:
 
     TString component() const override;
 
+    void applyControl(Widget *widget, Widget *parent, const Vector3 &center,
+                      const Vector2 &minAnchor, bool snap);
     bool snapHelperX(Vector2 &min, Vector2 &max, const Vector2 &point, bool isMove) const;
     bool snapHelperY(Vector2 &min, Vector2 &max, const Vector2 &point, bool isMove) const;
 
     void snapSolver(Vector2 &min, Vector2 &max, const Vector2 &minAnchor, Widget *rect, Widget *parent, const Vector2 &translation) const;
 
-    void drawAnchors(const Vector3 &center, const Vector3 &size, const Vector2 &minAnchor, const Vector2 &maxAnchor);
+    void drawAnchors(const Vector3 &center, const Vector3 &size, const Vector2 &minAnchor,
+                     const Vector2 &maxAnchor, float scale = 1.0f);
 
 protected:
     AABBox m_savedBox;
@@ -60,7 +80,11 @@ protected:
     Vector2 m_min;
     Vector2 m_max;
 
-    LegacyWidgetController *m_controller;
+    WidgetToolController *m_controller;
+    VariantMap m_propertiesBefore;
+    Widget *m_uiView;
+    float m_uiScale;
+    bool m_uiCursorActive;
 
     float m_sensor;
 

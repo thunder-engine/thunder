@@ -5,7 +5,6 @@
 #include <cmath>
 
 #include <components/canvas.h>
-#include <components/frame.h>
 #include <components/widget.h>
 #include <editor/undostack.h>
 #include <gizmos.h>
@@ -41,10 +40,6 @@ SpriteTool::SpriteTool(SpriteControllerInterface *controller) :
         m_uiCursorOwner(nullptr),
         m_uiCursorActive(false),
         m_uiParent(nullptr),
-        m_uiDraftFrame(nullptr),
-        m_uiBorderFrames(),
-        m_uiCornerHandles(),
-        m_uiBorderHandles(),
         m_uiScale(0.0f),
         m_uiOffset(0.0f) {
 
@@ -52,7 +47,6 @@ SpriteTool::SpriteTool(SpriteControllerInterface *controller) :
 
 SpriteTool::~SpriteTool() {
     resetUIKitCursor();
-    clearUIKitOverlay();
 }
 
 void SpriteTool::setSettings(TextureImportSettings *settings) {
@@ -66,27 +60,7 @@ void SpriteTool::setUIKitView(Widget *view) {
     }
 
     resetUIKitCursor();
-    clearUIKitOverlay();
-    if(!view) {
-        return;
-    }
-
     m_uiParent = view;
-    m_uiDraftFrame = createUIKitFrame("SpriteDraft", Vector4(0.0f, 1.0f, 0.0f, 1.0f));
-    m_uiDraftFrame->setVisible(false);
-
-    for(Frame *&frame : m_uiBorderFrames) {
-        frame = createUIKitFrame("SpriteBorder", Vector4(0.0f, 1.0f, 0.0f, 1.0f));
-        frame->setBorder(Vector4(0.0f));
-        frame->setBackgroundColor(Vector4(0.0f, 1.0f, 0.0f, 1.0f));
-        frame->setVisible(false);
-    }
-    for(Frame *&frame : m_uiCornerHandles) {
-        frame = createUIKitHandle("SpriteCornerHandle", Vector4(0.0f, 0.0f, 1.0f, 1.0f));
-    }
-    for(Frame *&frame : m_uiBorderHandles) {
-        frame = createUIKitHandle("SpriteBorderHandle", Vector4(0.0f, 1.0f, 0.0f, 1.0f));
-    }
     refreshUIKitOverlay();
 }
 
@@ -97,96 +71,9 @@ void SpriteTool::setUIKitTransform(float scale, const Vector2 &offset) {
 }
 
 void SpriteTool::refreshUIKitOverlay() {
-    if(!m_uiParent) {
-        return;
+    if(m_uiParent) {
+        m_uiParent->repaint();
     }
-
-    for(auto it = m_uiElementFrames.begin(); it != m_uiElementFrames.end();) {
-        if(!m_settings || m_settings->elements().find(it->first) == m_settings->elements().end()) {
-            delete it->second;
-            it = m_uiElementFrames.erase(it);
-        } else {
-            ++it;
-        }
-    }
-
-    if(!m_settings || m_uiScale <= 0.0f) {
-        for(auto &entry : m_uiElementFrames) {
-            entry.second->setVisible(false);
-        }
-        m_uiDraftFrame->setVisible(false);
-        hideSliceControls();
-        for(Frame *frame : m_uiCornerHandles) {
-            frame->setVisible(false);
-        }
-        return;
-    }
-
-    for(const auto &entry : m_settings->elements()) {
-        auto it = m_uiElementFrames.find(entry.first);
-        if(it == m_uiElementFrames.end()) {
-            Frame *frame = createUIKitFrame(entry.first, Vector4(0.2f, 0.5f, 1.0f, 1.0f));
-            it = m_uiElementFrames.emplace(entry.first, frame).first;
-        }
-        Frame *frame = it->second;
-        const bool selected = m_controller->isSelected(entry.first);
-        frame->setBorderColor(selected ? Vector4(0.0f, 0.0f, 1.0f, 1.0f) :
-                                         Vector4(1.0f, 0.0f, 0.0f, 1.0f));
-        setFrameRect(frame, spriteMinimum(entry.second), spriteMaximum(entry.second));
-        frame->setVisible(true);
-    }
-
-    Sprite *sprite = m_settings->element(m_controller->selectedElement());
-    if(sprite) {
-        const Vector2 minimum = spriteMinimum(sprite);
-        const Vector2 maximum = spriteMaximum(sprite);
-        const std::array<Vector2, 4> corners = {
-            Vector2(minimum.x, minimum.y),
-            Vector2(minimum.x, maximum.y),
-            Vector2(maximum.x, minimum.y),
-            Vector2(maximum.x, maximum.y)
-        };
-        for(size_t i = 0; i < m_uiCornerHandles.size(); ++i) {
-            setHandlePosition(m_uiCornerHandles[i], corners[i]);
-            m_uiCornerHandles[i]->setVisible(true);
-        }
-
-        if(sprite->mode() == Sprite::Sliced) {
-            refreshSliceControls(sprite, minimum, maximum);
-        } else {
-            hideSliceControls();
-        }
-    } else {
-        hideSliceControls();
-        for(Frame *frame : m_uiCornerHandles) {
-            frame->setVisible(false);
-        }
-    }
-
-    if(m_uiCreating) {
-        setFrameRect(m_uiDraftFrame, m_uiDraftMinimum, m_uiDraftMaximum);
-        m_uiDraftFrame->setVisible(true);
-    } else {
-        m_uiDraftFrame->setVisible(false);
-    }
-}
-
-Frame *SpriteTool::createUIKitFrame(const TString &name, const Vector4 &color) {
-    Frame *frame = new Frame;
-    frame->setName(name);
-    frame->setParent(m_uiParent);
-    frame->setBackgroundColor(Vector4(0.0f));
-    frame->setBorderColor(color);
-    frame->setBorder(Vector4(1.0f));
-    return frame;
-}
-
-Frame *SpriteTool::createUIKitHandle(const TString &name, const Vector4 &color) {
-    Frame *frame = createUIKitFrame(name, color);
-    frame->setBorder(Vector4(0.0f));
-    frame->setBackgroundColor(color);
-    frame->setSize(Vector2(8.0f));
-    return frame;
 }
 
 Vector2 SpriteTool::spriteMinimum(const Sprite *sprite) const {
@@ -199,99 +86,87 @@ Vector2 SpriteTool::spriteMaximum(const Sprite *sprite) const {
     return Vector2(bounds.z, m_controller->height() - bounds.y);
 }
 
-void SpriteTool::setFrameRect(Frame *frame, const Vector2 &minimum, const Vector2 &maximum) {
-    const Vector2 frameSize(std::max(1.0f, (maximum.x - minimum.x) * m_uiScale),
-                            std::max(1.0f, (maximum.y - minimum.y) * m_uiScale));
-    frame->setSize(frameSize);
-    frame->setPosition(Vector3(m_uiOffset.x +
-                               ((minimum.x + maximum.x) * 0.5f - m_controller->width() * 0.5f) * m_uiScale,
-                               m_uiOffset.y +
-                               ((minimum.y + maximum.y) * 0.5f - m_controller->height() * 0.5f) * m_uiScale,
-                               0.0f));
-}
-
-void SpriteTool::setHandlePosition(Frame *frame, const Vector2 &point) {
-    const float contentScale = m_uiParent->canvas() ? m_uiParent->canvas()->contentScale() : 1.0f;
-    const float handleSize = 8.0f / std::max(contentScale, EPSILON);
-    frame->setSize(Vector2(handleSize));
-    frame->setPosition(Vector3(m_uiOffset.x +
-                               (point.x - m_controller->width() * 0.5f) * m_uiScale,
-                               m_uiOffset.y +
-                               (point.y - m_controller->height() * 0.5f) * m_uiScale,
-                               0.0f));
-    frame->raise();
-}
-
-void SpriteTool::hideSliceControls() {
-    for(Frame *frame : m_uiBorderFrames) {
-        frame->setVisible(false);
+void SpriteTool::drawUIKitGizmos(float displayScale) {
+    if(!m_settings || !m_uiParent || m_uiScale <= 0.0f ||
+       m_controller->width() == 0 || m_controller->height() == 0) {
+        return;
     }
-    for(Frame *frame : m_uiBorderHandles) {
-        frame->setVisible(false);
-    }
-}
 
-void SpriteTool::refreshSliceControls(Sprite *sprite, const Vector2 &minimum,
-                                      const Vector2 &maximum) {
-    const Vector4 border(sprite->border());
-    const float halfPixel = 0.5f / m_uiScale;
-    const std::array<Vector2, 4> lineMinimum = {
-        Vector2(minimum.x, minimum.y + border.y - halfPixel),
-        Vector2(minimum.x, maximum.y - border.w - halfPixel),
-        Vector2(minimum.x + border.x - halfPixel, minimum.y),
-        Vector2(maximum.x - border.z - halfPixel, minimum.y)
+    auto mapPoint = [this](const Vector2 &point) {
+        const Vector2 canvasCenter(m_uiParent->size() * 0.5f);
+        const Vector3 local(canvasCenter.x + m_uiOffset.x +
+                            (point.x - m_controller->width() * 0.5f) * m_uiScale,
+                            canvasCenter.y + m_uiOffset.y +
+                            (point.y - m_controller->height() * 0.5f) * m_uiScale, 0.0f);
+        return m_uiParent->worldTransform() * local;
     };
-    const std::array<Vector2, 4> lineMaximum = {
-        Vector2(maximum.x, minimum.y + border.y + halfPixel),
-        Vector2(maximum.x, maximum.y - border.w + halfPixel),
-        Vector2(minimum.x + border.x + halfPixel, maximum.y),
-        Vector2(maximum.x - border.z + halfPixel, maximum.y)
+    auto drawRectHandles = [this, &mapPoint, displayScale](const Vector2 &minimum,
+                                                            const Vector2 &maximum,
+                                                            const Vector4 &color,
+                                                            bool sideHandles) {
+        const Vector2 center((minimum.x + maximum.x) * 0.5f,
+                             (minimum.y + maximum.y) * 0.5f);
+        const Vector2 size((maximum.x - minimum.x) * m_uiScale * m_uiParent->worldScale(),
+                           (maximum.y - minimum.y) * m_uiScale * m_uiParent->worldScale());
+        Gizmos::drawWireRectangle(mapPoint(center), size, color);
+
+        const float handleSize = 8.0f / std::max(displayScale, EPSILON);
+        const std::array<Vector2, 8> points = {
+            Vector2(minimum.x, maximum.y),
+            Vector2(maximum.x, maximum.y),
+            Vector2(minimum.x, minimum.y),
+            Vector2(maximum.x, minimum.y),
+            Vector2(center.x, maximum.y),
+            Vector2(center.x, minimum.y),
+            Vector2(minimum.x, center.y),
+            Vector2(maximum.x, center.y)
+        };
+        const size_t count = sideHandles ? points.size() : 4;
+        for(size_t i = 0; i < count; ++i) {
+            Gizmos::drawSolidBox(mapPoint(points[i]), Vector3(handleSize), color);
+        }
     };
-    for(size_t i = 0; i < m_uiBorderFrames.size(); ++i) {
-        setFrameRect(m_uiBorderFrames[i], lineMinimum[i], lineMaximum[i]);
-        m_uiBorderFrames[i]->setVisible(true);
+
+    for(const auto &entry : m_settings->elements()) {
+        Sprite *sprite = entry.second;
+        const Vector2 minimum = spriteMinimum(sprite);
+        const Vector2 maximum = spriteMaximum(sprite);
+        if(!m_controller->isSelected(entry.first)) {
+            const Vector2 center((minimum.x + maximum.x) * 0.5f,
+                                 (minimum.y + maximum.y) * 0.5f);
+            const Vector2 size((maximum.x - minimum.x) * m_uiScale * m_uiParent->worldScale(),
+                               (maximum.y - minimum.y) * m_uiScale * m_uiParent->worldScale());
+            Gizmos::drawWireRectangle(mapPoint(center), size, Handles::s_xColor);
+            continue;
+        }
+
+        const Vector4 border(sprite->border());
+        const Vector2 innerMinimum(minimum.x + border.x, minimum.y + border.y);
+        const Vector2 innerMaximum(maximum.x - border.z, maximum.y - border.w);
+        const Vector3 tr0(mapPoint(Vector2(maximum.x, maximum.y - border.w)));
+        const Vector3 tl0(mapPoint(Vector2(minimum.x, maximum.y - border.w)));
+        const Vector3 br0(mapPoint(Vector2(maximum.x, minimum.y + border.y)));
+        const Vector3 bl0(mapPoint(Vector2(minimum.x, minimum.y + border.y)));
+        const Vector3 tr1(mapPoint(Vector2(maximum.x - border.z, maximum.y)));
+        const Vector3 br1(mapPoint(Vector2(maximum.x - border.z, minimum.y)));
+        const Vector3 tl1(mapPoint(Vector2(minimum.x + border.x, maximum.y)));
+        const Vector3 bl1(mapPoint(Vector2(minimum.x + border.x, minimum.y)));
+        Gizmos::drawLines({tr0, tl0, br0, bl0, tr1, br1, tl1, bl1},
+                          {0, 1, 2, 3, 4, 5, 6, 7}, Handles::s_yColor);
+
+        drawRectHandles(innerMinimum, innerMaximum, Handles::s_yColor, true);
+        drawRectHandles(minimum, maximum, Handles::s_zColor, false);
     }
 
-    const Vector2 innerMinimum(minimum.x + border.x, minimum.y + border.y);
-    const Vector2 innerMaximum(maximum.x - border.z, maximum.y - border.w);
-    const float centerX = (innerMinimum.x + innerMaximum.x) * 0.5f;
-    const float centerY = (innerMinimum.y + innerMaximum.y) * 0.5f;
-    const std::array<Vector2, 8> handles = {
-        Vector2(innerMinimum.x, innerMinimum.y),
-        Vector2(innerMinimum.x, innerMaximum.y),
-        Vector2(innerMaximum.x, innerMinimum.y),
-        Vector2(innerMaximum.x, innerMaximum.y),
-        Vector2(centerX, innerMinimum.y),
-        Vector2(centerX, innerMaximum.y),
-        Vector2(innerMinimum.x, centerY),
-        Vector2(innerMaximum.x, centerY)
-    };
-    for(size_t i = 0; i < m_uiBorderHandles.size(); ++i) {
-        setHandlePosition(m_uiBorderHandles[i], handles[i]);
-        m_uiBorderHandles[i]->setVisible(true);
+    if(m_uiCreating) {
+        const Vector2 center((m_uiDraftMinimum.x + m_uiDraftMaximum.x) * 0.5f,
+                             (m_uiDraftMinimum.y + m_uiDraftMaximum.y) * 0.5f);
+        const Vector2 size((m_uiDraftMaximum.x - m_uiDraftMinimum.x) * m_uiScale *
+                           m_uiParent->worldScale(),
+                           (m_uiDraftMaximum.y - m_uiDraftMinimum.y) * m_uiScale *
+                           m_uiParent->worldScale());
+        Gizmos::drawWireRectangle(mapPoint(center), size, Handles::s_yColor);
     }
-}
-
-void SpriteTool::clearUIKitOverlay() {
-    for(auto &entry : m_uiElementFrames) {
-        delete entry.second;
-    }
-    m_uiElementFrames.clear();
-    delete m_uiDraftFrame;
-    m_uiDraftFrame = nullptr;
-    for(Frame *&frame : m_uiBorderFrames) {
-        delete frame;
-        frame = nullptr;
-    }
-    for(Frame *&frame : m_uiCornerHandles) {
-        delete frame;
-        frame = nullptr;
-    }
-    for(Frame *&frame : m_uiBorderHandles) {
-        delete frame;
-        frame = nullptr;
-    }
-    m_uiParent = nullptr;
 }
 
 uint8_t SpriteTool::hitRect(const Vector2 &point, const Vector2 &minimum,

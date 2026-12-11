@@ -1,0 +1,9 @@
+<TRC>
+    <group prefix="/">
+		<file>templates/StyleSheet.css</file>
+        <file>templates/UIDocument.ui</file>
+    </group>
+	<group prefix=".editor" convert="true">
+        <file>../../../../worldeditor/bin/editor/textures/ui.png</file>
+	</group>
+</TRC>

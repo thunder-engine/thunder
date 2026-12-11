@@ -66,6 +66,7 @@ LineEdit::LineEdit() :
         m_cursorPosition(0),
         m_selectionAnchor(0),
         m_fontSize(12),
+        m_alignment(Alignment::Left | Alignment::Middle),
         m_textScroll(0.0f),
         m_cursorBlinkRate(0.85f),
         m_cursorBlinkCurrent(0.0f),
@@ -132,7 +133,9 @@ void LineEdit::draw() {
 
     if(m_textDirty && m_font && m_fontMaterial) {
         const Vector4 color = showingPlaceholder ? Vector4(0.6f, 0.6f, 0.6f, 1.0f) : m_textColor;
-        const Font::Settings settings = {m_fontSize, Alignment::Left | Alignment::Middle, 0, color, size()};
+        const Vector4 insets = border() + padding();
+        const Vector2 boundaries(MAX(0.0f, size().x - insets.y - insets.w), size().y);
+        const Font::Settings settings = {m_fontSize, m_alignment, 0, color, boundaries};
         m_font->composeMesh(m_textMesh, displayText, settings);
 
         m_fontMaterial->setTexture(gTexture, m_font->page());
@@ -148,11 +151,15 @@ void LineEdit::draw() {
     const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w);
     const float cursorPosition = cursorAt(m_cursorPosition);
     m_textScroll = 0.0f;
-    if(m_focused && cursorPosition > contentWidth) {
-        m_textScroll = contentWidth - cursorPosition;
+    const float leftInset = insets.w;
+    const float rightInset = leftInset + contentWidth;
+    float cursorX = leftInset + horizontalAlignmentOffset() + cursorPosition;
+    if(m_focused && cursorX > rightInset) {
+        m_textScroll = rightInset - cursorX;
+    } else if(m_focused && cursorX < leftInset) {
+        m_textScroll = leftInset - cursorX;
     }
-    const float cursorX = cursorPosition + textOffset();
-    m_cursorTransform[12] = cursorX;
+    m_cursorTransform[12] = cursorPosition + textOffset();
     const float verticalOffset = (insets.z - insets.x) * 0.5f;
 
     const Vector3Vector &vertices = m_textMesh->vertices();
@@ -191,7 +198,7 @@ void LineEdit::draw() {
     // Draw text
     if(m_fontMaterial && !displayText.isEmpty()) {
         Matrix4 m(worldTransform());
-        m[12] += textOffset();
+        m[12] += border().w + padding().w + m_textScroll;
         m[13] += verticalOffset;
 
         Matrix4 textTransform(canvas ? canvas->snapTextTransform(m) : m);
@@ -220,6 +227,19 @@ void LineEdit::draw() {
 */
 TString LineEdit::text() const {
     return m_text;
+}
+
+int LineEdit::alignment() const {
+    return m_alignment;
+}
+
+void LineEdit::setAlignment(int alignment) {
+    if(m_alignment != alignment) {
+        m_alignment = alignment;
+        m_textDirty = true;
+        recalcCursor();
+        repaint();
+    }
 }
 /*!
     Sets the \a text in the TextInput.
@@ -647,7 +667,7 @@ void LineEdit::recalcCursor(bool ensureCursorVisible) {
 
     if(ensureCursorVisible) {
         const float rightInset = leftInset + contentWidth;
-        const float cursorX = leftInset + pos;
+        const float cursorX = leftInset + horizontalAlignmentOffset() + pos;
         if(cursorX > rightInset) {
             m_textScroll = rightInset - cursorX;
         } else if(cursorX < leftInset) {
@@ -672,7 +692,19 @@ float LineEdit::cursorAt(int position) const {
     Returns the horizontal offset of the text from the widget's origin.
 */
 float LineEdit::textOffset() const {
-    return border().w + padding().w + m_textScroll;
+    return border().w + padding().w + horizontalAlignmentOffset() + m_textScroll;
+}
+
+float LineEdit::horizontalAlignmentOffset() const {
+    if(!m_font || (m_alignment & (Alignment::Center | Alignment::Right)) == 0) {
+        return 0.0f;
+    }
+
+    const Vector4 insets = border() + padding();
+    const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w);
+    const float textWidth = m_font->textWidth(m_text, m_fontSize, 0);
+    const float remainingWidth = MAX(0.0f, contentWidth - textWidth);
+    return (m_alignment & Alignment::Center) ? remainingWidth * 0.5f : remainingWidth;
 }
 /*!
     \internal

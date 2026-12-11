@@ -90,7 +90,7 @@ private:
         if(entry == nullptr) {
             setProperty(gDuration, 0.0f);
             setProperty(gCondition, VariantList());
-            setDynamicPropertyInfo(gCondition, "editor=Condition");
+            setDynamicPropertyInfo(gCondition, "editor=Condition,type=map,itemEditor=Condition");
         }
     }
 

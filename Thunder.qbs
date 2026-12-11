@@ -81,6 +81,7 @@ Project {
         var result  = [
             "COMPANY_NAME=\"" + COMPANY_NAME + "\"",
             "EDITOR_NAME=\"" + EDITOR_NAME + "\"",
+            "STUDIO_NAME=\"" + STUDIO_NAME + "\"",
             "BUILDER_NAME=\"" + BUILDER_NAME + "\"",
             "SDK_VERSION=\"" + probe.SDK_VERSION + "\"",
             "REVISION=\"" + probe.REVISION + "\"",

@@ -4,11 +4,12 @@ Project {
     id: uitools
     property stringList srcFiles: [
         "*.cpp",
+        "editor/generated/*.cpp",
         "editor/*.cpp",
+        "editor/*.qrc",
         "editor/actions/*.cpp",
         "editor/tools/*.cpp",
         "converters/*.cpp",
-        "*.qrc",
         "*.h",
         "editor/*.h",
         "editor/*.ui",

@@ -38,6 +38,6 @@
         <file>shaders/functions/gradientNoise.mtlf</file>
     </group>
 	<group prefix=".editor" convert="true">
-        <file>../../../worldeditor/bin/editor/textures/material.png</file>
+        <file>resources/material.png</file>
 	</group>
 </TRC>

@@ -21,6 +21,7 @@
 #include "itemviewdelegate.h"
 
 #include <abstractitemmodel.h>
+#include <lineedit.h>
 #include <algorithm>
 #include <input.h>
 
@@ -76,6 +77,11 @@ bool ListView::edit(const ModelIndex &index) {
     if(!m_model || !index.isValid() || index.model() != m_model || index.column() != 0 ||
        index.parent() != m_rootIndex) {
         return false;
+    }
+
+    if(m_editor) {
+        m_editor->setAlignment(m_viewMode == IconMode ? Alignment::Center | Alignment::Middle :
+                                                        Alignment::Left | Alignment::Middle);
     }
 
     scrollToItem(index.row());

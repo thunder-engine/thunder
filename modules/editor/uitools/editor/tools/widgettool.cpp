@@ -20,44 +20,55 @@
 #include <gizmos.h>
 #include <input.h>
 
-#include <actor.h>
-#include <transform.h>
-#include <renderable.h>
+#include <cmath>
 
 #include <viewport/handles.h>
 
 #include "components/widget.h"
 #include "components/canvas.h"
 
-#include "../legacywidgetcontroller.h"
-#include "../actions/changeproperty.h"
-
-WidgetTool::WidgetTool(LegacyWidgetController *controller) :
+WidgetTool::WidgetTool(WidgetToolController *controller) :
         m_controller(controller),
+        m_uiView(nullptr),
+        m_uiScale(1.0f),
+        m_uiCursorActive(false),
         m_sensor(5.0f) {
 
+}
+
+void WidgetTool::setUIKitView(Widget *view) {
+    resetUIKitCursor();
+    m_uiView = view;
+}
+
+void WidgetTool::resetUIKitCursor() {
+    if(m_uiView && m_uiCursorActive) {
+        if(Canvas *canvas = m_uiView->canvas()) {
+            canvas->restoreCursorOverride(m_uiView);
+        }
+    }
+    m_uiCursorActive = false;
 }
 
 void WidgetTool::beginControl() {
     EditorTool::beginControl();
 
-    m_propertiesCache.clear();
-
-    Widget *rect = dynamic_cast<Widget *>(Engine::findObject(m_controller->selectedUuid()));
+    m_propertiesBefore.clear();
+    Widget *rect = m_controller ? m_controller->widgetToolSelected() : nullptr;
     if(!rect) {
         return;
     }
 
-    VariantMap components;
     const MetaObject *meta = rect->metaObject();
     for(int i = 0; i < meta->propertyCount(); i++) {
         MetaProperty property = meta->property(i);
-        components[property.name()] = property.read(rect);
+        m_propertiesBefore[property.name()] = property.read(rect);
     }
-    m_propertiesCache.push_back(components);
 
     m_position = rect->position();
-    m_savedWorld = m_world;
+    if(!m_uiView) {
+        m_savedWorld = m_world;
+    }
 
     Vector2 pivot(rect->pivot());
     m_min = Vector2(m_position) - (rect->size() * pivot);
@@ -65,48 +76,38 @@ void WidgetTool::beginControl() {
 }
 
 void WidgetTool::endControl() {
-    UndoCommand *group = new UndoCommand(name());
-
-    auto cache = m_propertiesCache.begin();
-
-    Widget *widget = dynamic_cast<Widget *>(Engine::findObject(m_controller->selectedUuid()));
-    if(!widget) {
+    Widget *widget = m_controller ? m_controller->widgetToolSelected() : nullptr;
+    if(!widget || m_propertiesBefore.empty()) {
         return;
     }
 
-    VariantMap properties = (*cache).toMap();
+    VariantMap propertiesAfter;
     const MetaObject *meta = widget->metaObject();
     for(int i = 0; i < meta->propertyCount(); i++) {
         MetaProperty property = meta->property(i);
-        Variant value = property.read(widget);
-        Variant data = properties[property.name()];
-        if(value != data) {
-            property.write(widget, data);
-            new ChangeProperty({widget}, property.name(), value, m_controller, "", group);
-        }
+        propertiesAfter[property.name()] = property.read(widget);
     }
 
-    if(group->childCount() > 0) {
-        m_controller->undoRedo()->push(group);
-    }
+    m_controller->widgetToolCommit(widget, m_propertiesBefore, propertiesAfter);
+    m_propertiesBefore.clear();
+    m_controller->widgetToolNotifyChanged();
 }
 
 void WidgetTool::cancelControl() {
-    auto cache = m_propertiesCache.begin();
-
-    Widget *widget = dynamic_cast<Widget *>(Engine::findObject(m_controller->selectedUuid()));
-    if(!widget) {
+    Widget *widget = m_controller ? m_controller->widgetToolSelected() : nullptr;
+    if(!widget || m_propertiesBefore.empty()) {
         return;
     }
 
-    VariantMap properties = (*cache).toMap();
     const MetaObject *meta = widget->metaObject();
     for(int i = 0; i < meta->propertyCount(); i++) {
         MetaProperty property = meta->property(i);
         widget->blockSignals(true);
-        property.write(widget, properties[property.name()]);
+        property.write(widget, m_propertiesBefore[property.name()]);
         widget->blockSignals(false);
     }
+    m_propertiesBefore.clear();
+    m_controller->widgetToolNotifyChanged();
 }
 
 void WidgetTool::setTranslation(const Vector3 &position) {
@@ -116,7 +117,7 @@ void WidgetTool::setTranslation(const Vector3 &position) {
 void WidgetTool::update(bool pivot, bool local, bool snap) {
     EditorTool::update(pivot, local, snap);
 
-    Widget *rect = dynamic_cast<Widget *>(Engine::findObject(m_controller->selectedUuid()));
+    Widget *rect = m_controller ? m_controller->widgetToolSelected() : nullptr;
     if(!rect) {
         return;
     }
@@ -147,44 +148,11 @@ void WidgetTool::update(bool pivot, bool local, bool snap) {
         drawAnchors(center, size, minAnchor, maxAnchor);
 
         int axis;
-        bool isDrag = m_controller->isDrag();
+        bool isDrag = m_controller && m_controller->widgetToolIsDragging();
         m_world = Handles::rectTool(center, size, axis, false, isDrag);
 
         if(isDrag) {
-            Vector3 delta(m_world - m_savedWorld);
-            if(delta.length() >= 1.0f) {
-                Vector2 min(m_min);
-                Vector2 max(m_max);
-
-                if(Handles::s_Axes & Handles::TOP) {
-                    max.y += delta.y;
-                }
-                if(Handles::s_Axes & Handles::BOTTOM) {
-                    min.y += delta.y;
-                }
-                if(Handles::s_Axes & Handles::LEFT) {
-                    min.x += delta.x;
-                }
-                if(Handles::s_Axes & Handles::RIGHT) {
-                    max.x += delta.x;
-                }
-
-                snapSolver(min, max, minAnchor, parent, parent, center);
-                for(auto it : parent->children()) {
-                    if(it != rect) {
-                        snapSolver(min, max, minAnchor, dynamic_cast<Widget *>(it), parent, center);
-                    }
-                }
-
-                Vector2 size(max - min);
-                rect->setSize(size);
-
-                if(rect->parentWidget()) {
-                    rect->setPosition(Vector3(min + size * rect->pivot(), m_position.z));
-                }
-
-                m_controller->sceneUpdated();
-            }
+            applyControl(rect, parent, center, minAnchor, true);
         }
 
         Input::CursorShape shape = Input::CURSOR_ARROW;
@@ -208,7 +176,193 @@ void WidgetTool::update(bool pivot, bool local, bool snap) {
     }
 }
 
-void WidgetTool::drawAnchors(const Vector3 &center, const Vector3 &size, const Vector2 &minAnchor, const Vector2 &maxAnchor) {
+void WidgetTool::updateUIKit(const Vector2 &viewPosition, const Vector2 &contentPosition,
+                             float contentScale, bool snap) {
+    if(!m_uiView || !m_controller) {
+        return;
+    }
+
+    m_uiScale = MAX(contentScale * m_uiView->worldScale(), 0.0001f);
+    if(!m_controller->widgetToolIsDragging() && !m_uiView->isHovered(viewPosition)) {
+        resetUIKitCursor();
+        return;
+    }
+
+    Widget *widget = m_controller->widgetToolSelected();
+    if(!widget && Input::isMouseButtonDown(Input::MOUSE_LEFT)) {
+        m_controller->widgetToolSelectAt(contentPosition);
+        return;
+    }
+    if(!widget) {
+        resetUIKitCursor();
+        return;
+    }
+
+    uint8_t axes = 0;
+    const Vector4 area(widget->clipRegion());
+    const float tolerance = 7.0f / m_uiScale;
+    if(widget->parentWidget() && !widget->parentWidget()->layout() &&
+       area.z > 0.0f && area.w > 0.0f) {
+        const float left = area.x;
+        const float right = area.x + area.z;
+        const float bottom = area.y;
+        const float top = area.y + area.w;
+        const bool insideX = contentPosition.x >= left - tolerance &&
+                             contentPosition.x <= right + tolerance;
+        const bool insideY = contentPosition.y >= bottom - tolerance &&
+                             contentPosition.y <= top + tolerance;
+        if(insideX && insideY) {
+            if(std::abs(contentPosition.x - left) <= tolerance) axes |= Handles::LEFT;
+            if(std::abs(contentPosition.x - right) <= tolerance) axes |= Handles::RIGHT;
+            if(std::abs(contentPosition.y - bottom) <= tolerance) axes |= Handles::BOTTOM;
+            if(std::abs(contentPosition.y - top) <= tolerance) axes |= Handles::TOP;
+            if(axes == 0) {
+                axes = Handles::LEFT | Handles::RIGHT | Handles::BOTTOM | Handles::TOP;
+            }
+        }
+    }
+
+    if(!m_controller->widgetToolIsDragging()) {
+        if(axes == 0) {
+            resetUIKitCursor();
+        } else {
+            Input::CursorShape shape = Input::CURSOR_ALLSIZE;
+            if(axes == (Handles::TOP | Handles::RIGHT) ||
+               axes == (Handles::BOTTOM | Handles::LEFT)) {
+                shape = Input::CURSOR_BDIAGSIZE;
+            } else if(axes == (Handles::TOP | Handles::LEFT) ||
+                      axes == (Handles::BOTTOM | Handles::RIGHT)) {
+                shape = Input::CURSOR_FDIAGSIZE;
+            } else if(axes == Handles::TOP || axes == Handles::BOTTOM ||
+                      axes == (Handles::TOP | Handles::BOTTOM)) {
+                shape = Input::CURSOR_VERSIZE;
+            } else if(axes == Handles::LEFT || axes == Handles::RIGHT ||
+                      axes == (Handles::LEFT | Handles::RIGHT)) {
+                shape = Input::CURSOR_HORSIZE;
+            }
+            if(Canvas *canvas = m_uiView->canvas()) {
+                canvas->setCursorOverride(m_uiView, shape);
+                m_uiCursorActive = true;
+            }
+        }
+    }
+
+    if(Input::isMouseButtonDown(Input::MOUSE_RIGHT) &&
+       m_controller->widgetToolIsDragging()) {
+        cancelControl();
+        m_controller->widgetToolSetDragging(false);
+        return;
+    }
+
+    if(Input::isMouseButtonDown(Input::MOUSE_LEFT) &&
+       !m_controller->widgetToolIsDragging() && m_uiView->isHovered(viewPosition)) {
+        if(axes != 0 && widget->parentWidget() && !widget->parentWidget()->layout()) {
+            Handles::s_Axes = axes;
+            Widget *parent = widget->parentWidget();
+            m_world = Vector3(parent->worldTransform().inverse() *
+                              Vector3(contentPosition, 0.0f));
+            beginControl();
+            m_savedWorld = m_world;
+            m_controller->widgetToolSetDragging(true);
+        } else {
+            m_controller->widgetToolSelectAt(contentPosition);
+            return;
+        }
+    }
+
+    if(m_controller->widgetToolIsDragging()) {
+        if(Input::isMouseButton(Input::MOUSE_LEFT)) {
+            Widget *dragged = m_controller->widgetToolSelected();
+            Widget *parent = dragged ? dragged->parentWidget() : nullptr;
+            if(parent && !parent->layout()) {
+                m_world = Vector3(parent->worldTransform().inverse() *
+                                  Vector3(contentPosition, 0.0f));
+                const Vector4 dragArea(dragged->clipRegion());
+                const Vector3 center(dragArea.x + dragArea.z * 0.5f,
+                                     dragArea.y + dragArea.w * 0.5f, 0.0f);
+                applyControl(dragged, parent, center, dragged->minAnchors(), snap);
+            }
+        } else if(Input::isMouseButtonUp(Input::MOUSE_LEFT)) {
+            endControl();
+            m_controller->widgetToolSetDragging(false);
+        }
+    }
+}
+
+void WidgetTool::drawUIKitGizmos(Widget *widget, float contentScale) {
+    if(!widget) {
+        return;
+    }
+
+    const Vector4 area(widget->clipRegion());
+    if(area.z <= 0.0f || area.w <= 0.0f) {
+        return;
+    }
+
+    const Vector3 center(area.x + area.z * 0.5f, area.y + area.w * 0.5f, 0.0f);
+    const Vector2 size(area.z, area.w);
+    Handles::s_Color = Handles::s_Normal;
+    Gizmos::drawWireRectangle(center, size, Handles::s_Normal);
+
+    Widget *parent = widget->parentWidget();
+    if(!parent || parent->layout()) {
+        return;
+    }
+
+    drawAnchors(center, Vector3(size, 0.0f), widget->minAnchors(),
+                widget->maxAnchors(), contentScale);
+
+    const float handleSize = 8.0f / MAX(contentScale, 0.0001f);
+    const Vector3 halfSize(handleSize * 0.5f);
+    const Vector3 corners[] = {
+        Vector3(area.x, area.y, 0.0f),
+        Vector3(area.x, area.y + area.w, 0.0f),
+        Vector3(area.x + area.z, area.y, 0.0f),
+        Vector3(area.x + area.z, area.y + area.w, 0.0f)
+    };
+    for(const Vector3 &corner : corners) {
+        Gizmos::drawSolidBox(corner, halfSize * 2.0f, Handles::s_Normal);
+    }
+}
+
+void WidgetTool::applyControl(Widget *widget, Widget *parent, const Vector3 &center,
+                              const Vector2 &minAnchor, bool snap) {
+    if(!widget || !parent) {
+        return;
+    }
+
+    const Vector3 delta(m_world - m_savedWorld);
+    if(delta.length() < 1.0f) {
+        return;
+    }
+
+    Vector2 minimum(m_min);
+    Vector2 maximum(m_max);
+    if(Handles::s_Axes & Handles::TOP) maximum.y += delta.y;
+    if(Handles::s_Axes & Handles::BOTTOM) minimum.y += delta.y;
+    if(Handles::s_Axes & Handles::LEFT) minimum.x += delta.x;
+    if(Handles::s_Axes & Handles::RIGHT) maximum.x += delta.x;
+
+    if(snap) {
+        snapSolver(minimum, maximum, minAnchor, parent, parent, Vector2(center));
+        for(Widget *child : parent->childWidgets()) {
+            if(child != widget) {
+                snapSolver(minimum, maximum, minAnchor, child, parent, Vector2(center));
+            }
+        }
+    }
+
+    const Vector2 size(maximum - minimum);
+    widget->setSize(size);
+    widget->setPosition(Vector3(minimum + size * widget->pivot(), m_position.z));
+    if(m_controller) {
+        m_controller->widgetToolNotifyChanged();
+    }
+}
+
+void WidgetTool::drawAnchors(const Vector3 &center, const Vector3 &size,
+                             const Vector2 &minAnchor, const Vector2 &maxAnchor,
+                             float scale) {
     Vector3 lt(center.x - (0.5f - minAnchor.x) * size.x,
                center.y + (maxAnchor.y - 0.5f) * size.y, 0.0f);
 
@@ -221,10 +375,11 @@ void WidgetTool::drawAnchors(const Vector3 &center, const Vector3 &size, const V
     Vector3 rb(center.x + (maxAnchor.x - 0.5f) * size.x,
                center.y - (0.5f - minAnchor.y) * size.y, 0.0f);
 
-    static const Vector3 cornerA(10.0f, -5.0f, 0.0f);
-    static const Vector3 cornerB( 5.0f,-10.0f, 0.0f);
-    static const Vector3 cornerC(10.0f,  5.0f, 0.0f);
-    static const Vector3 cornerD( 5.0f, 10.0f, 0.0f);
+    const float markerScale = 1.0f / MAX(scale, 0.0001f);
+    const Vector3 cornerA(10.0f * markerScale, -5.0f * markerScale, 0.0f);
+    const Vector3 cornerB(5.0f * markerScale, -10.0f * markerScale, 0.0f);
+    const Vector3 cornerC(10.0f * markerScale, 5.0f * markerScale, 0.0f);
+    const Vector3 cornerD(5.0f * markerScale, 10.0f * markerScale, 0.0f);
 
     Vector3Vector points = {lt, lt - cornerA, lt - cornerB,
                             lb, lb - cornerC, lb - cornerD,

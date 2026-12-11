@@ -13,6 +13,6 @@
         <file>modules/spawnrate.vfm</file>
     </group>
 	<group prefix=".editor" convert="true">
-        <file>../../../worldeditor/bin/editor/textures/particle.png</file>
+		<file>resources/particle.png</file>
 	</group>
 </TRC>
