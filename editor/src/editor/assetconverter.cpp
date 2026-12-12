@@ -337,7 +337,6 @@ QImage AssetConverterSettings::renderDocumentImage(const TString &path, const TS
                     content = content.next_sibling();
                 }
 
-                std::string test = ss.str();
                 documentSvg.replace("{icon}", ss.str().c_str());
             }
         }
