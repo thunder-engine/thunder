@@ -96,6 +96,11 @@ void VariantAnimation::setCurrentTime(uint32_t position) {
         return;
     }
 
+    // Avoid division by zero or negative duration.
+    if(m_duration <= 0) {
+        return;
+    }
+
     float pos = (float)loopTime() / (float)m_duration;
     switch(m_currentValue.type()) {
         case MetaType::BOOLEAN: setCurrentValue(static_cast<bool>(m_keyFrames.valueFloat(pos))); break;

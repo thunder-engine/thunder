@@ -2,12 +2,13 @@ cmake_minimum_required(VERSION 3.10)
 
 project(next)
 
-file(GLOB ${PROJECT_NAME}_srcFiles
+file(GLOB ${PROJECT_NAME}_srcFiles CONFIGURE_DEPENDS
     "src/*.cpp"
     "src/core/*.cpp"
     "src/math/*.cpp"
     "src/anim/*.cpp"
     "src/analytics/*.cpp"
+    "src/network/*.cpp"
 )
 
 file(GLOB ${PROJECT_NAME}_osFiles CONFIGURE_DEPENDS
@@ -20,7 +21,9 @@ set(${PROJECT_NAME}_incPaths
     "inc/math"
     "inc/anim"
     "inc/analytics"
+    "inc/network"
     "inc/os"
+    "../ssl/include"
 )
 
 # This path is only needed on the BSDs
@@ -62,7 +65,7 @@ if(desktop)
         pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32 ssl crypto)
     endif()
 
     # Solve build error using Clang on BSDs
@@ -114,7 +117,7 @@ if(desktop)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
-        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid)
+        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32 ssl crypto)
     endif()
 endif()
 

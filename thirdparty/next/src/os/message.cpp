@@ -19,6 +19,7 @@
 #include "os/message.h"
 
 #include <vector>
+#include <mutex>
 
 class MessagePrivate {
 public:
@@ -218,10 +219,24 @@ bool MessagePrivate::execWindows() {
         defaultType = MB_DEFBUTTON3;
     }
 
-    // Show the message box
-    int result = MessageBoxA(GetActiveWindow(),
-                             message.data(),
-                             m_windowTitle.isEmpty() ? "Message" : m_windowTitle.data(),
+    // Show the message box using UTF-16 for proper Unicode support
+    // Convert UTF-8 to UTF-16
+    int wlen = MultiByteToWideChar(CP_UTF8, 0, message.data(), -1, nullptr, 0);
+    std::vector<wchar_t> wmessage(wlen);
+    MultiByteToWideChar(CP_UTF8, 0, message.data(), -1, wmessage.data(), wlen);
+
+    std::vector<wchar_t> wtitle;
+    const wchar_t *titlePtr = L"Message";
+    if(!m_windowTitle.isEmpty()) {
+        int tlen = MultiByteToWideChar(CP_UTF8, 0, m_windowTitle.data(), -1, nullptr, 0);
+        wtitle.resize(tlen);
+        MultiByteToWideChar(CP_UTF8, 0, m_windowTitle.data(), -1, wtitle.data(), tlen);
+        titlePtr = wtitle.data();
+    }
+
+    int result = MessageBoxW(GetActiveWindow(),
+                             wmessage.data(),
+                             titlePtr,
                              iconType | buttonType | defaultType);
 
     // Map result back to standard buttons
@@ -266,11 +281,10 @@ void Message::beep() {
 }
 
 bool MessagePrivate::execLinux() {
-    static bool gtkInitialized = false;
-    if(!gtkInitialized) {
+    static std::once_flag gtkInitFlag;
+    std::call_once(gtkInitFlag, []() {
         gtk_init(nullptr, nullptr);
-        gtkInitialized = true;
-    }
+    });
 
     // Determine message type
     GtkMessageType msgType = GTK_MESSAGE_INFO;
@@ -337,7 +351,6 @@ bool MessagePrivate::execLinux() {
     // For custom button combinations, we need to add buttons manually
     if(buttonsType == GTK_BUTTONS_NONE) {
         std::vector<TString> texts = standardButtonTexts();
-        std::vector<Message::StandardButton> ids = standardButtonIds();
 
         for(size_t i = 0; i < texts.size(); i++) {
             gtk_dialog_add_button(GTK_DIALOG(dialog), texts[i].data(),
@@ -367,13 +380,14 @@ bool MessagePrivate::execLinux() {
     int response = gtk_dialog_run(GTK_DIALOG(dialog));
 
     // Map response back
+    // Note: GTK responses can be negative (GTK_RESPONSE_NONE = -1, GTK_RESPONSE_DELETE_EVENT = -2)
     if(response >= 1000) {
         int customIndex = response - 1000;
         if(customIndex >= 0 && customIndex < static_cast<int>(m_customButtons.size())) {
             m_clickedCustomButton = customIndex;
             m_clickedButtonText = m_customButtons[customIndex].text;
         }
-    } else if(response > 0) {
+    } else if(response != GTK_RESPONSE_NONE && response != GTK_RESPONSE_DELETE_EVENT) {
         std::vector<Message::StandardButton> ids = standardButtonIds();
 
         int idx = response - 1;

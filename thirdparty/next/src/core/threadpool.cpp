@@ -20,6 +20,7 @@
 
 #include <thread>
 #include <condition_variable>
+#include <chrono>
 #include <set>
 
 class PoolWorker;
@@ -117,6 +118,14 @@ public:
         return (m_task == nullptr);
     }
 
+    bool hasTask() const {
+        return (m_task != nullptr);
+    }
+
+    Runable *task() const {
+        return m_task;
+    }
+
 protected:
     std::thread m_thread;
 
@@ -191,6 +200,10 @@ void ThreadPool::setMaxThreads(uint32_t number) {
             --it;
             PoolWorker *worker = (*it);
             p_ptr->m_workers.erase(it);
+            // Clean up any task that won't be auto-deleted
+            if(worker->hasTask() && !worker->task()->autoDelete()) {
+                delete worker->task();
+            }
             delete worker;
         }
     }
@@ -204,10 +217,11 @@ bool ThreadPool::waitForDone(int32_t msecs) {
     PROFILE_FUNCTION();
     std::unique_lock<std::mutex> locker(p_ptr->m_mutex);
     if(msecs < 0) {
-        while(true) {
-            p_ptr->m_variable.wait(locker, [&]() { return (p_ptr->m_tasks.empty() && p_ptr->m_activeThreads == 0); });
-            break;
-        }
+        // Wait indefinitely
+        p_ptr->m_variable.wait(locker, [&]() { return (p_ptr->m_tasks.empty() && p_ptr->m_activeThreads == 0); });
+    } else if(msecs > 0) {
+        // Wait with timeout
+        p_ptr->m_variable.wait_for(locker, std::chrono::milliseconds(msecs), [&]() { return (p_ptr->m_tasks.empty() && p_ptr->m_activeThreads == 0); });
     }
     return (p_ptr->m_tasks.empty() && p_ptr->m_activeThreads == 0);
 }

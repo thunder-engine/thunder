@@ -219,7 +219,7 @@ Vector4 Vector4::operator-() const {
     \sa operator-=()
 */
 Vector4 Vector4::operator-(const Vector4 &vector) const {
-    return Vector4(x - vector.x, y - vector.y, z - vector.z, z - vector.w);
+    return Vector4(x - vector.x, y - vector.y, z - vector.z, w - vector.w);
 }
 /*!
     Multiplies this vector's coordinates by the given \a factor, and

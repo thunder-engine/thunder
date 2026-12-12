@@ -1,3 +1,4 @@
+#include "tst_astring.h"
 #include "tst_variant.h"
 #include "tst_serialization.h"
 #include "tst_threadpool.h"

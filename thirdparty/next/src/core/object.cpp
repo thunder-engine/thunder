@@ -268,7 +268,7 @@ Object::Object() :
 Object::Object(const Object &origin) :
         m_parent(origin.m_parent),
         m_children(origin.m_children),
-        m_recievers(origin.m_recievers),
+        m_receivers(origin.m_receivers),
         m_senders(origin.m_senders),
         m_eventQueue(origin.m_eventQueue),
         m_dynamicPropertyNames(origin.m_dynamicPropertyNames),
@@ -299,34 +299,41 @@ Object::~Object() {
         }
     }
 
-    for(auto it : m_senders) {
-        std::lock_guard<std::mutex> locker(it.sender->m_mutex);
-        for(auto rcv = it.sender->m_recievers.begin(); rcv != it.sender->m_recievers.end(); ) {
-            if(*rcv == it) {
-                rcv = it.sender->m_recievers.erase(rcv);
-            } else {
-                rcv++;
-            }
-        }
-    }
+    LinkList senders;
+    LinkList receivers;
     {
         std::lock_guard<std::mutex> locker(m_mutex);
-        m_senders.clear();
+        senders.swap(m_senders);
+        receivers.swap(m_receivers);
     }
 
-    for(auto it : m_recievers) {
-        std::lock_guard<std::mutex> locker(it.receiver->m_mutex);
-        for(auto snd = it.receiver->m_senders.begin(); snd != it.receiver->m_senders.end(); ) {
-            if(*snd == it) {
-                snd = it.receiver->m_senders.erase(snd);
+    for(const Link &link : senders) {
+        if(!link.sender) {
+            continue;
+        }
+        std::lock_guard<std::mutex> locker(link.sender->m_mutex);
+        for(auto it = link.sender->m_receivers.begin(); it != link.sender->m_receivers.end(); ) {
+            if(*it == link) {
+                it = link.sender->m_receivers.erase(it);
             } else {
-                snd++;
+                ++it;
             }
         }
     }
-    {
-        std::lock_guard<std::mutex> locker(m_mutex);
-        m_recievers.clear();
+
+    for(const Link &link : receivers) {
+        if(!link.receiver) {
+            continue;
+        }
+        link.receiver->removeEventsForSender(m_uuid);
+        std::lock_guard<std::mutex> locker(link.receiver->m_mutex);
+        for(auto it = link.receiver->m_senders.begin(); it != link.receiver->m_senders.end(); ) {
+            if(*it == link) {
+                it = link.receiver->m_senders.erase(it);
+            } else {
+                ++it;
+            }
+        }
     }
 
     for(const auto &it : m_children) {
@@ -514,7 +521,7 @@ TString Object::typeName() const {
 */
 bool Object::connect(Object *sender, const char *signal, Object *receiver, const char *method) {
     PROFILE_FUNCTION();
-    if(sender && receiver) {
+    if(sender && receiver && signal && method && signal[0] && method[0]) {
         int32_t snd = sender->metaObject()->indexOfSignal(&signal[1]);
 
         int32_t rcv;
@@ -533,16 +540,20 @@ bool Object::connect(Object *sender, const char *signal, Object *receiver, const
             link.receiver = receiver;
             link.method = rcv;
 
-            if(!sender->isLinkExist(link)) {
-                {
-                    std::lock_guard<std::mutex> locker(sender->m_mutex);
-                    sender->m_recievers.push_back(link);
+            if(sender == receiver) {
+                std::lock_guard<std::mutex> lock(sender->m_mutex);
+                if(!sender->isLinkExist(link)) {
+                    sender->m_receivers.push_back(link);
+                    sender->m_senders.push_back(link);
+                    return true;
                 }
-                {
-                    std::lock_guard<std::mutex> locker(receiver->m_mutex);
+            } else {
+                std::scoped_lock lock(sender->m_mutex, receiver->m_mutex);
+                if(!sender->isLinkExist(link)) {
+                    sender->m_receivers.push_back(link);
                     receiver->m_senders.push_back(link);
+                    return true;
                 }
-                return true;
             }
         }
     }
@@ -572,38 +583,46 @@ bool Object::connect(Object *sender, const char *signal, Object *receiver, const
 */
 void Object::disconnect(Object *sender, const char *signal, Object *receiver, const char *method) {
     PROFILE_FUNCTION();
-    if(sender) {
-        std::unique_lock<std::mutex> slocker(sender->m_mutex, std::defer_lock);
+    if(!sender || (signal && !signal[0]) || (method && !method[0])) {
+        return;
+    }
 
-        if(slocker.try_lock()) {
-            for(auto snd = sender->m_recievers.begin(); snd != sender->m_recievers.end(); ) {
-                Link data = *snd;
-                if(data.sender == sender) {
-                    if(signal == nullptr || data.signal == sender->metaObject()->indexOfMethod(&signal[1])) {
-                        if(receiver == nullptr || data.receiver == receiver) {
-                            if(method == nullptr || (receiver && data.method == receiver->metaObject()->indexOfMethod(&method[1]))) {
-                                if(data.receiver != sender) {
-                                    data.receiver->m_mutex.lock();
-                                }
-                                for(auto rcv = data.receiver->m_senders.begin(); rcv != data.receiver->m_senders.end(); ) {
-                                    if(*rcv == data) {
-                                        rcv = data.receiver->m_senders.erase(rcv);
-                                    } else {
-                                        rcv++;
-                                    }
-                                }
-                                if(data.receiver != sender) {
-                                    data.receiver->m_mutex.unlock();
-                                }
+    LinkList links;
+    {
+        std::lock_guard<std::mutex> lock(sender->m_mutex);
+        links = sender->m_receivers;
+    }
 
-                                snd = sender->m_recievers.erase(snd);
-                                continue;
-                            }
-                        }
-                    }
-                }
-                snd++;
+    const int32_t signalIndex = signal ? sender->metaObject()->indexOfMethod(&signal[1]) : -1;
+    for(const Link &link : links) {
+        if(link.sender != sender || (signal && link.signal != signalIndex) ||
+           (receiver && link.receiver != receiver) || (method && !receiver)) {
+            continue;
+        }
+        if(method && link.method != receiver->metaObject()->indexOfMethod(&method[1])) {
+            continue;
+        }
+
+        if(!link.receiver) {
+            continue;
+        }
+        auto removeLink = [&]() {
+            auto senderIt = std::find(sender->m_receivers.begin(), sender->m_receivers.end(), link);
+            if(senderIt == sender->m_receivers.end()) {
+                return;
             }
+            sender->m_receivers.erase(senderIt);
+            auto receiverIt = std::find(link.receiver->m_senders.begin(), link.receiver->m_senders.end(), link);
+            if(receiverIt != link.receiver->m_senders.end()) {
+                link.receiver->m_senders.erase(receiverIt);
+            }
+        };
+        if(sender == link.receiver) {
+            std::lock_guard<std::mutex> lock(sender->m_mutex);
+            removeLink();
+        } else {
+            std::scoped_lock lock(sender->m_mutex, link.receiver->m_mutex);
+            removeLink();
         }
     }
 }
@@ -627,7 +646,7 @@ const Object::ObjectList &Object::getChildren() const {
 */
 const Object::LinkList &Object::getReceivers() const {
     PROFILE_FUNCTION();
-    return m_recievers;
+    return m_receivers;
 }
 /*!
     Returns an object located along the \a path.
@@ -766,7 +785,7 @@ void Object::emitSignal(const char *signal, const Variant &args) {
     LinkList recievers;
     {
         std::lock_guard<std::mutex> locker(m_mutex);
-        recievers = m_recievers;
+        recievers = m_receivers;
     }
     if(recievers.empty()) {
         return;
@@ -784,8 +803,8 @@ void Object::emitSignal(const char *signal, const Variant &args) {
                 } else {
                     if(m_system && link->receiver->m_system &&
                        !m_system->compareTreads(link->receiver->m_system)) { // Queued Connection
-
-                        link->receiver->postEvent(new MethodCallEvent(link->method, link->sender, args));
+                        // Use UUID instead of pointer for safety - sender may be destroyed before event is processed
+                        link->receiver->postEvent(new MethodCallEvent(link->method, link->sender->uuid(), args));
                     } else { // Direct call
                         MethodCallEvent e(link->method, link->sender, args);
                         link->receiver->methodCallEvent(&e);
@@ -826,10 +845,13 @@ void Object::postEvent(Event *event) {
 void Object::processEvents() {
     PROFILE_FUNCTION();
 
-    while(!m_eventQueue.empty()) {
+    for(;;) {
         Event *e = nullptr;
         {
             std::lock_guard<std::mutex> locker(m_mutex);
+            if(m_eventQueue.empty()) {
+                break;
+            }
             e = m_eventQueue.front();
             m_eventQueue.pop();
         }
@@ -1059,10 +1081,53 @@ ObjectSystem *Object::system() const {
 /*!
     Method call \a event handler. Can be reimplemented to support different logic.
 */
+/*!
+    Removes all queued events with the specified sender UUID.
+    This is called when a sender object is destroyed to prevent use-after-free
+    in queued connections where the event holds the sender's UUID.
+*/
+void Object::removeEventsForSender(uint32_t senderUuid) {
+    if(senderUuid == 0) {
+        return;
+    }
+    std::lock_guard<std::mutex> locker(m_mutex);
+    // Create a new queue with events that don't match the sender UUID
+    std::queue<Event *> newQueue;
+    while(!m_eventQueue.empty()) {
+        Event *e = m_eventQueue.front();
+        m_eventQueue.pop();
+        bool shouldRemove = false;
+        if(e->type() == Event::MethodCall) {
+            MethodCallEvent *mce = reinterpret_cast<MethodCallEvent *>(e);
+            if(mce->senderUuid() == senderUuid) {
+                shouldRemove = true;
+            }
+        }
+        if(shouldRemove) {
+            delete e;
+        } else {
+            newQueue.push(e);
+        }
+    }
+    m_eventQueue = newQueue;
+}
+/*!
+    Method call \a event handler. Can be reimplemented to support different logic.
+*/
 void Object::methodCallEvent(MethodCallEvent *event) {
-    m_currentSender = event->sender();
+    // For queued connections, sender may be nullptr if it was destroyed.
+    // Try to find the sender by UUID for safe access.
+    Object *sender = event->sender();
+    if(!sender && event->senderUuid() != 0) {
+        sender = ObjectSystem::findObject(event->senderUuid());
+    }
+    m_currentSender = sender;
     Variant result;
     MetaMethod method = metaObject()->method(event->method());
+    if(!method.isValid()) {
+        m_currentSender = nullptr;
+        return;
+    }
     if(!event->args()->isValid()) {
         method.invoke(this, result, 0, nullptr);
     } else if(method.parameterCount() <= 1 || event->args()->type() != MetaType::VARIANTLIST) {
@@ -1086,7 +1151,9 @@ void Object::clearCloneRef() {
 void Object::setSystem(ObjectSystem *system) {
     PROFILE_FUNCTION();
     m_system = system;
-    m_system->addObject(this);
+    if(m_system) {
+        m_system->addObject(this);
+    }
 }
 /*!
     \internal
@@ -1152,7 +1219,7 @@ VariantList Object::serializeLinks(const MetaObject *meta) const {
 */
 bool Object::isLinkExist(const Object::Link &link) const {
     PROFILE_FUNCTION();
-    for(const auto &it : m_recievers) {
+    for(const auto &it : m_receivers) {
         if(it == link) {
             return true;
         }

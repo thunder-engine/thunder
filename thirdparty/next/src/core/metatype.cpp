@@ -63,7 +63,7 @@ bool toBoolean(void *to, const void *from, const uint32_t fromType) {
         case MetaType::FLOAT:   { *r = *(static_cast<const float *>(from)) != 0; } break;
         case MetaType::STRING:  {
             TString s = *(static_cast<const TString *>(from));
-            *r = (s != "false" || s != "0" || !s.isEmpty());
+            *r = !(s == "false" || s == "0" || s.isEmpty());
         }  break;
         default: { result  = false; } break;
     }
@@ -180,6 +180,10 @@ bool toVector2(void *to, const void *from, const uint32_t fromType) {
         case MetaType::FLOAT:   { *r = Vector2(*(static_cast<const float *>(from))); } break;
         case MetaType::VARIANTLIST: {
             const VariantList *list = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 2) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 2; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -199,6 +203,10 @@ bool toVector3(void *to, const void *from, const uint32_t fromType) {
         case MetaType::FLOAT:   { *r = Vector3(*(static_cast<const float *>(from))); } break;
         case MetaType::VARIANTLIST: {
             const VariantList *list = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 3) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 3; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -219,6 +227,10 @@ bool toVector4(void *to, const void *from, const uint32_t fromType) {
         case MetaType::FLOAT:   { *r = Vector4(*(static_cast<const float *>(from))); } break;
         case MetaType::VARIANTLIST: {
             const VariantList *list = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 4) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 4; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -238,6 +250,10 @@ bool toMatrix3(void *to, const void *from, const uint32_t fromType) {
     switch(fromType) {
         case MetaType::VARIANTLIST: {
             const VariantList *list = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 9) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 9; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -255,6 +271,10 @@ bool toMatrix4(void *to, const void *from, const uint32_t fromType) {
     switch(fromType) {
         case MetaType::VARIANTLIST: {
             const VariantList *list = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 16) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 16; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -272,6 +292,10 @@ bool toQuaternion(void *to, const void *from, const uint32_t fromType) {
     switch(fromType) {
         case MetaType::VARIANTLIST: {
             const VariantList *list  = reinterpret_cast<const VariantList *>(from);
+            if(list->size() < 4) {
+                result = false;
+                break;
+            }
             auto it = list->begin();
             for(int i = 0; i < 4; i++, it++) {
                 (*r)[i] = (*it).toFloat();
@@ -450,6 +474,9 @@ MetaType::MetaType(const Table *table) :
 */
 const char *MetaType::name() const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return nullptr;
+    }
     if(m_table->name) {
         return m_table->name;
     }
@@ -460,7 +487,7 @@ const char *MetaType::name() const {
 */
 int MetaType::size() const {
     PROFILE_FUNCTION();
-    return m_table->get_size();
+    return m_table ? m_table->get_size() : 0;
 }
 /*!
     Constructs a value of the given type, which represented by current MetaType object in the existing memory addressed by \a where, that is a copy of \a copy, and returns where.
@@ -468,6 +495,9 @@ int MetaType::size() const {
 */
 void *MetaType::construct(void *where, const void *copy) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return where;
+    }
     if(copy) {
         m_table->clone(&copy, &where);
     } else {
@@ -481,6 +511,9 @@ void *MetaType::construct(void *where, const void *copy) const {
 */
 void *MetaType::create(const void *copy) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return nullptr;
+    }
     void *where = nullptr;
     if(copy) {
         m_table->clone(&copy, &where);
@@ -495,6 +528,9 @@ void *MetaType::create(const void *copy) const {
 */
 void MetaType::destroy(void *data) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return;
+    }
     m_table->static_delete(&data);
 }
 /*!
@@ -503,6 +539,9 @@ void MetaType::destroy(void *data) const {
 */
 void MetaType::destruct(void *data) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return;
+    }
     m_table->destruct(data);
 }
 /*!
@@ -510,7 +549,7 @@ void MetaType::destruct(void *data) const {
 */
 bool MetaType::compare(const void *left, const void *right) const {
     PROFILE_FUNCTION();
-    return m_table->compare(&left, &right);
+    return m_table ? m_table->compare(&left, &right) : false;
 }
 /*!
     Returns true in case of this MetaType object contain valid information; otherwise returns false.
@@ -523,7 +562,7 @@ bool MetaType::isValid() const {
     Returns flags for the type.
 */
 int MetaType::flags() const {
-    return m_table->flags;
+    return m_table ? m_table->flags : 0;
 }
 /*!
     Registers type by type MetaType::Table \a table. Use registerMetaType() instead this function.
@@ -560,6 +599,24 @@ void MetaType::unregisterType(Table &table) {
             s_Types.erase(name);
         }
         s_Names.erase(it);
+        // Clean up converters that reference this type ID
+        for(auto cit = s_Converters.begin(); cit != s_Converters.end(); ) {
+            if(cit->first == id) {
+                cit = s_Converters.erase(cit);
+            } else {
+                // Check if this converter's target map contains the ID
+                auto &innerMap = cit->second;
+                if(innerMap.find(id) != innerMap.end()) {
+                    innerMap.erase(id);
+                }
+                // Remove the outer entry if the inner map is now empty
+                if(innerMap.empty()) {
+                    cit = s_Converters.erase(cit);
+                } else {
+                    ++cit;
+                }
+            }
+        }
     }
 }
 /*!

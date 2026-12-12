@@ -133,6 +133,7 @@ public:
             for(const auto &entry : list) {
                 try {
                     auto currentTime = getLastWriteTime(entry);
+                    std::lock_guard<std::mutex> lock(mutex);
                     auto lastTime = lastWriteTime[entry];
 
                     if(currentTime > lastTime) {

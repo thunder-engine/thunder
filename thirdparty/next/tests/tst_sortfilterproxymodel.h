@@ -105,6 +105,18 @@ namespace NextSuite {
         EXPECT_EQ(proxy.rowCount(), 3);
     }
 
+    TEST(SortFilterProxyModelTest, ForwardsDynamicSourceChanges) {
+        ProxyTestModel source;
+        SortFilterProxyModel proxy;
+        proxy.setSourceModel(&source);
+
+        ASSERT_EQ(proxy.rowCount(), 3);
+        source.rows.push_back({"Dana", 4});
+
+        EXPECT_EQ(proxy.rowCount(), 4);
+        EXPECT_EQ(proxy.data(proxy.index(3, 0)).toString(), TString("Dana"));
+    }
+
     class ProxyTreeTestModel : public AbstractItemModel {
     public:
         int rowCount(const ModelIndex &parent = ModelIndex()) const override {

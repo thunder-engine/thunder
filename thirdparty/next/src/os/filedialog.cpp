@@ -23,6 +23,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <mutex>
 
 namespace fs = std::filesystem;
 
@@ -101,7 +102,7 @@ TString FileDialogPrivate::ensureExtension(const TString& filename, const Filter
         if(!ext.isEmpty()) {
             // Remove '*' if present at the beginning
             if(ext.front() == '*') {
-                ext = ext.right(1);
+                ext = ext.mid(1, ext.length() - 1);
             }
             // Add dot if not present
             if(!ext.isEmpty() && ext.front() != '.') {
@@ -153,15 +154,18 @@ bool FileDialogPrivate::execWindowsFile() {
     }
 
     OPENFILENAMEA ofn = {};
-    char fileName[MAX_PATH] = {};
+    // Use larger buffer to handle long paths (MAX_PATH + extra for multi-select)
+    char fileName[MAX_PATH * 4] = {};
 
     ofn.lStructSize = sizeof(ofn);
     ofn.hwndOwner = GetActiveWindow();
     ofn.lpstrFile = fileName;
-    ofn.nMaxFile = MAX_PATH;
+    ofn.nMaxFile = sizeof(fileName);
     ofn.lpstrFilter = filterStr.data();
     ofn.nFilterIndex = 1;
-    ofn.lpstrInitialDir = m_initialDir.isEmpty() ? nullptr : m_initialDir.replace('/', '\\').data();
+    TString initialDir = m_initialDir;
+    initialDir.replace('/', '\\');
+    ofn.lpstrInitialDir = initialDir.isEmpty() ? nullptr : initialDir.data();
     ofn.lpstrTitle = m_windowTitle.isEmpty() ? nullptr : m_windowTitle.data();
 
     DWORD flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
@@ -185,10 +189,6 @@ bool FileDialogPrivate::execWindowsFile() {
     }
 
     if(!result) {
-        DWORD err = CommDlgExtendedError();
-        if(err != 0) {
-
-        }
         return false;
     }
 
@@ -375,11 +375,10 @@ bool FileDialogPrivate::execMacOS() {
 #include <cstdlib>
 
 bool FileDialogPrivate::execLinux() {
-    static bool gtkInitialized = false;
-    if(!gtkInitialized) {
+    static std::once_flag gtkInitFlag;
+    std::call_once(gtkInitFlag, []() {
         gtk_init(nullptr, nullptr);
-        gtkInitialized = true;
-    }
+    });
 
     GtkWidget *dialog;
     GtkFileChooserAction action;
@@ -423,7 +422,6 @@ bool FileDialogPrivate::execLinux() {
     }
 
     GtkFileFilter *allFilter = nullptr;
-    int filterIndex = 0;
     for(const auto &filter : m_filters) {
         GtkFileFilter *gtkFilter = gtk_file_filter_new();
         gtk_file_filter_set_name(gtkFilter, filter.name.data());
@@ -441,7 +439,6 @@ bool FileDialogPrivate::execLinux() {
         if(filter.name == "All Files" || filter.extensions.empty()) {
             allFilter = gtkFilter;
         }
-        filterIndex++;
     }
 
     if(m_filters.empty()) {

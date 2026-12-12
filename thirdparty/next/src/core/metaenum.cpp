@@ -57,6 +57,7 @@ bool MetaEnum::isValid() const {
 */
 const char *MetaEnum::name() const {
     PROFILE_FUNCTION();
+    if(!m_table) return nullptr;
     return m_table->name;
 }
 /*!
@@ -71,7 +72,8 @@ int MetaEnum::keyCount() const {
 */
 const char *MetaEnum::key(int index) const {
     PROFILE_FUNCTION();
-    if(index <= m_enumCount) {
+    if(!m_table) return nullptr;
+    if(index >= 0 && index < m_enumCount) {
         return m_table->table[index].name;
     }
     return nullptr;
@@ -81,7 +83,8 @@ const char *MetaEnum::key(int index) const {
 */
 int MetaEnum::value(int index) const {
     PROFILE_FUNCTION();
-    if(index <= m_enumCount) {
+    if(!m_table) return -1;
+    if(index >= 0 && index < m_enumCount) {
         return m_table->table[index].value;
     }
     return -1;
@@ -90,6 +93,7 @@ int MetaEnum::value(int index) const {
     Returns the integer value of the given enumeration \a key, or -1 if key is not defined
 */
 int MetaEnum::keyToValue(const char *key) const {
+    if(!m_table || !key) return -1;
     for(int index = 0; index < m_enumCount; index++) {
         if(std::strcmp(m_table->table[index].name, key) == 0) {
             return m_table->table[index].value;
@@ -101,6 +105,7 @@ int MetaEnum::keyToValue(const char *key) const {
     Returns the string that is used as the name of the given enumeration \a value, or nullptr if value is not defined.
 */
 const char *MetaEnum::valueToKey(int value) const {
+    if(!m_table) return nullptr;
     for(int index = 0; index < m_enumCount; index++) {
         if(m_table->table[index].value == value) {
             return m_table->table[index].name;

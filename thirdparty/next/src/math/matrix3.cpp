@@ -211,7 +211,11 @@ areal Matrix3::determinant() const {
 */
 Matrix3 Matrix3::inverse() const {
     Matrix3 ret;
-    areal idet = 1.0f / determinant();
+    areal det = determinant();
+    if(det == 0.0f) {
+        return Matrix3(); // Return identity matrix for singular matrices
+    }
+    areal idet = 1.0f / det;
     ret[0] =  (mat[4] * mat[8] - mat[7] * mat[5]) * idet;
     ret[1] = -(mat[1] * mat[8] - mat[7] * mat[2]) * idet;
     ret[2] =  (mat[1] * mat[5] - mat[4] * mat[2]) * idet;
@@ -245,8 +249,8 @@ void Matrix3::identity() {
 */
 void Matrix3::rotate(const Vector3 &axis, areal angle) {
     areal rad = angle * DEG2RAD;
-    areal c = (rad == PI * 0.5) ? 0 : (areal)cos(rad);
-    areal s = (rad == PI) ? 0 : (areal)sin(rad);
+    areal c = (fabs(rad - PI * 0.5f) < EPSILON) ? 0 : (areal)cos(rad);
+    areal s = (fabs(rad - PI) < EPSILON) ? 0 : (areal)sin(rad);
     Vector3 v = axis;
     v.normalize();
 

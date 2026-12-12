@@ -99,7 +99,8 @@ int MetaObject::indexOfMethod(const char *signature) const {
 
     while(s) {
         for(int i = 0; i < s->m_methodCount; ++i) {
-            if(MetaMethod(s->m_methods + i).hash() == hash) {
+            MetaMethod m(s->m_methods + i);
+            if(m.hash() == hash && m.signature() == signature) {
                 return i + s->methodOffset();
             }
         }
@@ -120,7 +121,7 @@ int MetaObject::indexOfSignal(const char *signature) const {
     while(s) {
         for(int i = 0; i < s->m_methodCount; ++i) {
             MetaMethod m(s->m_methods + i);
-            if(m.type() == MetaMethod::Signal && m.hash() == hash) {
+            if(m.type() == MetaMethod::Signal && m.hash() == hash && m.signature() == signature) {
                 return i + s->methodOffset();
             }
         }
@@ -141,7 +142,7 @@ int MetaObject::indexOfSlot(const char *signature) const {
     while(s) {
         for(int i = 0; i < s->m_methodCount; ++i) {
             MetaMethod m(s->m_methods + i);
-            if(m.type() == MetaMethod::Slot && m.hash() == hash) {
+            if(m.type() == MetaMethod::Slot && m.hash() == hash && m.signature() == signature) {
                 return i + s->methodOffset();
             }
         }

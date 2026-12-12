@@ -198,13 +198,17 @@ protected:
 
     virtual void methodCallEvent(MethodCallEvent *event);
 
+    // Removes all queued events with the specified sender UUID.
+    // Called when a sender object is destroyed to prevent use-after-free.
+    void removeEventsForSender(uint32_t senderUuid);
+
 private:
     Object *m_parent;
 
     TString m_name;
 
     Object::ObjectList m_children;
-    Object::LinkList m_recievers;
+    Object::LinkList m_receivers;
     Object::LinkList m_senders;
 
     std::queue<Event *> m_eventQueue;

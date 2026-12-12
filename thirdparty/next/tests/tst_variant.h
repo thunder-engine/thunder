@@ -20,12 +20,9 @@
 
 #include "variant.h"
 
-#include <iostream>
-#include <fstream>
 #include <string>
 #include <locale>
 #include <iomanip>
-#include <codecvt>
 
 namespace NextSuite {
     class VariantTest : public ::testing::Test {

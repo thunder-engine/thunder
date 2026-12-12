@@ -37,6 +37,30 @@ class SecondObject : public TestObject {
 };
 
 namespace NextSuite {
+    TEST(MetaObjectInvalidTest, InvalidMetadataIsSafe) {
+        MetaType invalidType(nullptr);
+        EXPECT_FALSE(invalidType.isValid());
+        EXPECT_FALSE(invalidType.name());
+        EXPECT_EQ(invalidType.size(), 0);
+        EXPECT_EQ(invalidType.flags(), 0);
+
+        MetaProperty invalidProperty(nullptr);
+        EXPECT_FALSE(invalidProperty.isValid());
+        EXPECT_FALSE(invalidProperty.name());
+        EXPECT_FALSE(invalidProperty.type().isValid());
+        EXPECT_FALSE(invalidProperty.type().name());
+
+        MetaMethod invalidMethod(nullptr);
+        EXPECT_FALSE(invalidMethod.isValid());
+        EXPECT_FALSE(invalidMethod.name());
+        EXPECT_EQ(invalidMethod.parameterCount(), 0);
+        Variant result;
+        EXPECT_FALSE(invalidMethod.invoke(nullptr, result, 0, nullptr));
+
+        MetaEnum invalidEnum(nullptr);
+        EXPECT_FALSE(invalidEnum.isValid());
+        EXPECT_EQ(invalidEnum.keyToValue(nullptr), -1);
+    }
 
     class MetaObjectTest : public ::testing::Test {
     public:
@@ -76,10 +100,12 @@ namespace NextSuite {
         type = MetaType::type<TestObject>();
         size_t size = sizeof(TestObject);
         void* where = malloc(size);
+        ASSERT_TRUE(where != nullptr);
         MetaType::construct(type, where);
         TestObject* r = reinterpret_cast<TestObject*>(where);
         ASSERT_TRUE(r->getVector() == Vector2(1.0f, 0.0f));
         MetaType::destruct(type, where);
+        free(where);
 
         TestObject::unregisterClassFactory(&objectSystem);
     }

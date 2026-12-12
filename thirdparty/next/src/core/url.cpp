@@ -47,7 +47,10 @@ void Url::parse(const std::string &url) {
     std::replace(m_url.begin(), m_url.end(), '\\', '/');
 
     static const std::regex reg("^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\\?([^#]*))?(#(.*))?");
-    std::regex_match(m_url, m_result, reg);
+    if(!std::regex_match(m_url, m_result, reg)) {
+        // Regex failed to match: clear result to avoid accessing uninitialized members.
+        m_result = std::smatch();
+    }
 }
 
 /*!
@@ -257,9 +260,9 @@ TString Url::relativeDir(const TString &base) const {
 TString Url::name() const {
     PROFILE_FUNCTION();
     TString str = filePath();
-    size_t found = str.lastIndexOf('/');
+    int found = str.lastIndexOf('/');
     if(found != -1) {
-        return str.right(found + 1);
+        return str.right(str.length() - found - 1);
     }
     return str;
 }
@@ -269,7 +272,7 @@ TString Url::name() const {
 TString Url::baseName() const {
     PROFILE_FUNCTION();
     TString str = name();
-    size_t found = str.indexOf('.');
+    int found = str.indexOf('.');
     if(found != -1) {
         return str.left(found);
     }
@@ -281,9 +284,9 @@ TString Url::baseName() const {
 TString Url::suffix() const {
     PROFILE_FUNCTION();
     TString str = name();
-    size_t found = str.lastIndexOf('.');
+    int found = str.lastIndexOf('.');
     if(found != -1) {
-        return str.right(found + 1);
+        return str.right(str.length() - found - 1);
     }
     return TString();
 }
@@ -293,9 +296,9 @@ TString Url::suffix() const {
 TString Url::completeSuffix() const {
     PROFILE_FUNCTION();
     TString str = name();
-    size_t found = str.indexOf('.');
+    int found = str.indexOf('.');
     if(found != -1) {
-        return str.right(found + 1);
+        return str.right(str.length() - found - 1);
     }
     return TString();
 }
@@ -303,7 +306,11 @@ TString Url::completeSuffix() const {
     Returns true if provided path is absolute.
 */
 bool Url::isAbsolute() const {
-    char c = filePath().front();
+    TString path = filePath();
+    if(path.isEmpty()) {
+        return false;
+    }
+    char c = path.front();
     return c == '/' || c == '\\';
 }
 /*!

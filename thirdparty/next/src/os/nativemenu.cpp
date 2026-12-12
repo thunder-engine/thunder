@@ -26,7 +26,13 @@ NativeMenu::NativeMenu(const TString &title) :
         m_menuBar(nullptr) {
 }
 
-NativeMenu::~NativeMenu() = default;
+NativeMenu::~NativeMenu() {
+    // Delete all submenus to prevent memory leaks.
+    for(NativeMenu *menu : m_menus) {
+        delete menu;
+    }
+    m_menus.clear();
+}
 
 TString NativeMenu::title() const {
     return m_title;
@@ -114,8 +120,12 @@ const std::deque<NativeMenu::Item> &NativeMenu::items() const {
 }
 
 void NativeMenu::clear() {
-    m_items.clear();
+    // Delete all submenus to prevent memory leaks.
+    for(NativeMenu *menu : m_menus) {
+        delete menu;
+    }
     m_menus.clear();
+    m_items.clear();
     notifyChanged();
 }
 

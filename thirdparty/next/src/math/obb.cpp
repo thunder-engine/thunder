@@ -66,6 +66,7 @@ OBBox &OBBox::operator=(const OBBox &value) {
     center = value.center;
     extent = value.extent;
     rotation = value.rotation;
+    radius = value.radius;
 
     return *this;
 }
