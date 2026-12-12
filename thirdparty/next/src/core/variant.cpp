@@ -250,6 +250,9 @@ Variant::Variant(const Variant &value) {
 */
 Variant &Variant::operator=(const Variant &value) {
     PROFILE_FUNCTION();
+    if(this == &value) {
+        return *this;
+    }
     clear();
     m_data.type  = value.m_data.type;
     if(m_data.type < MetaType::STRING) {
@@ -260,9 +263,6 @@ Variant &Variant::operator=(const Variant &value) {
             ++m_data.shared->ref;
         } else { // Make shared
             m_data.is_shared = true;
-            if(value.m_data.ptr == nullptr) {
-                m_data.is_shared = true;
-            }
             if(value.m_data.ptr == nullptr) {
                 value.m_data.ptr = MetaType::create(m_data.type, value.m_data.ptr);
             }
@@ -380,6 +380,7 @@ bool Variant::convert(uint32_t type) {
     if(MetaType::hasConverter(m_data.type, type)) {
         MetaType::convert(data(), m_data.type, data(), type);
         m_data.type = type;
+        return true;
     }
     return false;
 }

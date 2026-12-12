@@ -56,6 +56,7 @@ MetaProperty::MetaProperty(const Table *table) :
 */
 const char *MetaProperty::name() const {
     PROFILE_FUNCTION();
+    if(!m_table) return nullptr;
     return m_table->name;
 }
 /*!
@@ -70,6 +71,7 @@ bool MetaProperty::isValid() const {
 */
 const MetaType MetaProperty::type() const {
     PROFILE_FUNCTION();
+    if(!m_table) return MetaType(nullptr);
     return MetaType(m_table->type);
 }
 /*!
@@ -77,6 +79,7 @@ const MetaType MetaProperty::type() const {
 */
 Variant MetaProperty::read(const void *object) const {
     PROFILE_FUNCTION();
+    if(!m_table) return Variant();
     if(m_table->reader) {
         return m_table->reader(object);
     } else if(m_table->readproperty) {
@@ -89,6 +92,7 @@ Variant MetaProperty::read(const void *object) const {
 */
 void MetaProperty::write(void *object, const Variant &value) const {
     PROFILE_FUNCTION();
+    if(!m_table) return;
     if(m_table->writer) {
         m_table->writer(object, value);
     } else if(m_table->writeproperty) {
