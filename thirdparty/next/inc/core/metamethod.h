@@ -78,8 +78,10 @@ private:
 class NEXT_LIBRARY_EXPORT MethodCallEvent : public Event {
 public:
     MethodCallEvent(int32_t method, Object *sender, const Variant &args);
+    MethodCallEvent(int32_t method, uint32_t senderUuid, const Variant &args);
 
     Object *sender() const;
+    uint32_t senderUuid() const;
 
     int32_t method() const;
 
@@ -87,6 +89,7 @@ public:
 
 protected:
     Object *m_sender;
+    uint32_t m_senderUuid;
 
     int32_t m_method;
 

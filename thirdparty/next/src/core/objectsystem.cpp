@@ -24,11 +24,13 @@
 #include "math/amath.h"
 
 #include <algorithm>
+#include <mutex>
 
 static ObjectSystem::FactoryMap s_Factories;
 static ObjectSystem::GroupMap   s_Groups;
 static ObjectSystem::ObjectMap  s_Objects;
 static Object::ObjectList       s_Invalids;
+static std::mutex s_objectSystemMutex;
 
 bool ObjectSystem::s_blockCache = false;
 
@@ -89,15 +91,18 @@ ObjectSystem::ObjectSystem() {
 ObjectSystem::~ObjectSystem() {
     PROFILE_FUNCTION();
 
-    auto it = s_Factories.begin();
-    while(it != s_Factories.end()) {
-        FactoryPair &pair = it->second;
-        if(pair.second == this) {
-            s_Groups.erase(pair.first->name());
-            it = s_Factories.erase(it);
-            continue;
+    {
+        std::lock_guard<std::mutex> lock(s_objectSystemMutex);
+        auto it = s_Factories.begin();
+        while(it != s_Factories.end()) {
+            FactoryPair &pair = it->second;
+            if(pair.second == this) {
+                s_Groups.erase(pair.first->name());
+                it = s_Factories.erase(it);
+                continue;
+            }
+            ++it;
         }
-        it++;
     }
 
     processEvents();
@@ -135,6 +140,9 @@ void ObjectSystem::processEvents() {
     Returns true in case of other \a system execues in the same thread with current system; otherwise returns false.
 */
 bool ObjectSystem::compareTreads(ObjectSystem *system) const {
+    if(!system) {
+        return false;
+    }
     return m_threadId == system->m_threadId;
 }
 /*!
@@ -151,11 +159,13 @@ Object *ObjectSystem::objectCreate(const TString &url, const TString &name, Obje
     if(pair) {
         const MetaObject *meta = pair->first;
         object = pair->second->instantiateObject(meta, name, parent);
-        object->setType(url);
-        if(id == 0) {
-            id = generateUUID();
+        if(object) {
+            object->setType(url);
+            if(id == 0) {
+                id = generateUUID();
+            }
+            replaceUUID(object, id);
         }
-        replaceUUID(object, id);
     }
     return object;
 }
@@ -165,9 +175,11 @@ Object *ObjectSystem::objectCreate(const TString &url, const TString &name, Obje
 */
 Object *ObjectSystem::instantiateObject(const MetaObject *meta, const TString &name, Object *parent) {
     Object *object = meta->createInstance();
-    object->setSystem(this);
-    object->setParent(parent);
-    object->setName(name);
+    if(object) {
+        object->setSystem(this);
+        object->setParent(parent);
+        object->setName(name);
+    }
     return object;
 }
 /*!
@@ -175,6 +187,7 @@ Object *ObjectSystem::instantiateObject(const MetaObject *meta, const TString &n
 */
 void ObjectSystem::factoryAdd(const TString &name, const TString &url, const MetaObject *meta) {
     PROFILE_FUNCTION();
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     s_Groups[name] = url;
     s_Factories[url] = FactoryPair(meta, this);
 }
@@ -183,6 +196,7 @@ void ObjectSystem::factoryAdd(const TString &name, const TString &url, const Met
 */
 void ObjectSystem::factoryRemove(const TString &name, const TString &url) {
     PROFILE_FUNCTION();
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     s_Groups.erase(name);
     s_Factories.erase(url);
 }
@@ -204,6 +218,7 @@ void ObjectSystem::deleteAllObjects() {
 */
 ObjectSystem::GroupMap ObjectSystem::factories() {
     PROFILE_FUNCTION();
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     return s_Groups;
 }
 /*!
@@ -211,12 +226,16 @@ ObjectSystem::GroupMap ObjectSystem::factories() {
 */
 ObjectSystem::FactoryPair *ObjectSystem::metaFactory(const TString &url) {
     PROFILE_FUNCTION();
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     FactoryMap::iterator it = s_Factories.find(url);
     if(it == s_Factories.end()) {
-        it  = s_Factories.find(s_Groups[url]);
+        auto group = s_Groups.find(url);
+        if(group != s_Groups.end()) {
+            it = s_Factories.find(group->second);
+        }
     }
     if(it != s_Factories.end()) {
-        return &((*it).second);
+        return &it->second;
     }
     return nullptr;
 }
@@ -224,6 +243,7 @@ ObjectSystem::FactoryPair *ObjectSystem::metaFactory(const TString &url) {
     This function sets a \a flag that prevents objects from being cached for fast lookup.
 */
 void ObjectSystem::blockObjectCache(bool flag) {
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     s_blockCache = flag;
 }
 
@@ -274,6 +294,11 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
     bool first = true;
 
     std::unordered_map<uint32_t, Object *> localCache;
+    bool blockCache = false;
+    {
+        std::lock_guard<std::mutex> lock(s_objectSystemMutex);
+        blockCache = s_blockCache;
+    }
 
     // Create all declared objects
     VariantList objects = variant.value<VariantList>();
@@ -311,7 +336,7 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
             localIt = localCache.find(uuid);
             if(localIt != localCache.end()) {
                 object = localIt->second;
-            } else if(!s_blockCache) {
+            } else if(!blockCache) {
                 object = findObject(uuid);
             }
 
@@ -328,7 +353,10 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
                 // Create a dummy object to keep all fields
                 Invalid *invalid = new Invalid();
                 invalid->loadData(o);
-                s_Invalids.push_back(invalid);
+                {
+                    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
+                    s_Invalids.push_back(invalid);
+                }
 
                 object = invalid;
                 if(parentObject) {
@@ -344,9 +372,11 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
 
             i++;
             i++;
-            // Load object data
-            VariantMap &user = *(reinterpret_cast<VariantMap *>((*i).data()));
-            object->loadObjectData(user);
+            // Load object data - check type before casting
+            if(i != o.end() && (*i).type() == MetaType::VARIANTMAP) {
+                VariantMap &user = *(reinterpret_cast<VariantMap *>((*i).data()));
+                object->loadObjectData(user);
+            }
 
             if(result == nullptr) {
                 result = object;
@@ -375,13 +405,19 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
                 return nullptr;
             }
 
-            // Load properties
-            object->deserializeProperties(*(reinterpret_cast<VariantMap *>((*i).data())));
+            // Load properties - check type before casting
+            if(i != o.end() && (*i).type() == MetaType::VARIANTMAP) {
+                object->deserializeProperties(*(reinterpret_cast<VariantMap *>((*i).data())));
+            }
             i++;
-            // Restore connections
-            VariantList &links = *(reinterpret_cast<VariantList *>((*i).data()));
-            for(const auto &link : links) {
-                VariantList &list = *(reinterpret_cast<VariantList *>(link.data()));
+            // Restore connections - check type before casting
+            if(i != o.end() && (*i).type() == MetaType::VARIANTLIST) {
+                VariantList &links = *(reinterpret_cast<VariantList *>((*i).data()));
+                for(const auto &link : links) {
+                    if(link.type() != MetaType::VARIANTLIST) {
+                        continue;
+                    }
+                    VariantList &list = *(reinterpret_cast<VariantList *>(link.data()));
                 Object *sender = nullptr;
                 Object *receiver = nullptr;
                 if(list.size() == 4) {
@@ -413,11 +449,14 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
 
                     connect(sender, signal.data(), receiver, method.data());
                 }
+                }
             }
 
             i++;
-            // Load user data
-            object->loadUserData(*(reinterpret_cast<VariantMap *>((*i).data())));
+            // Load user data - check type before casting
+            if(i != o.end() && (*i).type() == MetaType::VARIANTMAP) {
+                object->loadUserData(*(reinterpret_cast<VariantMap *>((*i).data())));
+            }
         }
     }
 
@@ -428,6 +467,7 @@ Object *ObjectSystem::toObject(const Variant &variant, Object *parent, const TSt
 */
 uint32_t ObjectSystem::generateUUID() {
     PROFILE_FUNCTION();
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     uint32_t result = dist(mt);
     while(s_Objects.find(result) != s_Objects.end()) {
         result = dist(mt);
@@ -440,6 +480,7 @@ uint32_t ObjectSystem::generateUUID() {
 void ObjectSystem::replaceUUID(Object *object, uint32_t uuid) {
     PROFILE_FUNCTION();
     if(object) {
+        std::lock_guard<std::mutex> lock(s_objectSystemMutex);
         if(!s_blockCache) {
             auto it = s_Objects.find(object->uuid());
             if(it != s_Objects.end()) {
@@ -483,6 +524,7 @@ Object *ObjectSystem::findRoot(Object *object) {
     If the object doesn't exist in the hierarchy this method returns nullptr.
 */
 Object *ObjectSystem::findObject(uint32_t uuid) {
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     auto it = s_Objects.find(uuid);
     if(it != s_Objects.end()) {
         return it->second;
@@ -519,6 +561,10 @@ void ObjectSystem::removeObject(Object *object) {
     Removes an \a object from global search dictionary.
 */
 void ObjectSystem::unregisterObject(Object *object) {
+    if(!object) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     auto it = s_Objects.find(object->uuid());
     if(it != s_Objects.end()) {
         s_Objects.erase(it);
@@ -528,7 +574,8 @@ void ObjectSystem::unregisterObject(Object *object) {
     \internal
     Returns a list of objects that can't been resolved.
 */
-Object::ObjectList &ObjectSystem::invalidObjects() {
+Object::ObjectList ObjectSystem::invalidObjects() {
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     return s_Invalids;
 }
 /*!
@@ -536,6 +583,7 @@ Object::ObjectList &ObjectSystem::invalidObjects() {
     Removes an \a invalid placeholder from registry.
 */
 void ObjectSystem::removeInvalid(Invalid *invalid) {
+    std::lock_guard<std::mutex> lock(s_objectSystemMutex);
     s_Invalids.remove(invalid);
 }
 /*!

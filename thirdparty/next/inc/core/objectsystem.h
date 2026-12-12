@@ -85,7 +85,7 @@ public:
 
     static void unregisterObject(Object *object);
 
-    static Object::ObjectList &invalidObjects();
+    static Object::ObjectList invalidObjects();
 
     static void removeInvalid(Invalid *invalid);
 

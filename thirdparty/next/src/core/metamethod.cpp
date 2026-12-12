@@ -18,6 +18,7 @@
 
 #include "core/metamethod.h"
 
+#include "core/object.h"
 #include "core/variant.h"
 /*!
     \class MetaMethod
@@ -170,16 +171,39 @@ const MetaMethod::Table *MetaMethod::table() const {
 MethodCallEvent::MethodCallEvent(int32_t method, Object *sender, const Variant &args) :
         Event(MethodCall),
         m_sender(sender),
+        m_senderUuid(sender ? sender->uuid() : 0),
+        m_method(method),
+        m_args(args) {
+    PROFILE_FUNCTION();
+}
+/*!
+    Creates a MethodCallEvent with sender UUID instead of pointer.
+    This is safer for queued connections as the sender may be destroyed before the event is processed.
+*/
+MethodCallEvent::MethodCallEvent(int32_t method, uint32_t senderUuid, const Variant &args) :
+        Event(MethodCall),
+        m_sender(nullptr),
+        m_senderUuid(senderUuid),
         m_method(method),
         m_args(args) {
     PROFILE_FUNCTION();
 }
 /*!
     Returns the object that sent this event.
+    Note: For queued connections, this may return nullptr if the sender was destroyed.
+    Use senderUuid() and ObjectSystem::findObject() for safe access.
 */
 Object *MethodCallEvent::sender() const {
     PROFILE_FUNCTION();
     return m_sender;
+}
+/*!
+    Returns the UUID of the object that sent this event.
+    Use this with ObjectSystem::findObject() for safe access to the sender.
+*/
+uint32_t MethodCallEvent::senderUuid() const {
+    PROFILE_FUNCTION();
+    return m_senderUuid;
 }
 /*!
     Returns an index of method.
