@@ -54,7 +54,7 @@ public:
 };
 
 namespace NextSuite {
-    class TreadPoolTest : public ::testing::Test {
+    class ThreadPoolTest : public ::testing::Test {
 
     };
 
@@ -72,7 +72,7 @@ namespace NextSuite {
         ThreadObject *m_object;
     };
 
-    TEST_F(TreadPoolTest, Multi_Task) {
+    TEST_F(ThreadPoolTest, Multi_Task) {
         ThreadPool pool;
 
         ThreadObject obj;

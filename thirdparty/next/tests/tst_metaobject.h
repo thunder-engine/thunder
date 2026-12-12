@@ -76,10 +76,12 @@ namespace NextSuite {
         type = MetaType::type<TestObject>();
         size_t size = sizeof(TestObject);
         void* where = malloc(size);
+        ASSERT_TRUE(where != nullptr);
         MetaType::construct(type, where);
         TestObject* r = reinterpret_cast<TestObject*>(where);
         ASSERT_TRUE(r->getVector() == Vector2(1.0f, 0.0f));
         MetaType::destruct(type, where);
+        free(where);
 
         TestObject::unregisterClassFactory(&objectSystem);
     }
