@@ -331,17 +331,13 @@ TString &TString::remove(const char ch) {
     Replaces every occurrence of the string \a before with the string \a after and returns a reference to this string.
 */
 TString &TString::replace(const TString &before, const TString &after) {
-    // Avoid infinite loop when before is empty.
     if(before.isEmpty()) {
         return *this;
     }
-    std::size_t replaceStrLen = after.length();
-    for(std::size_t pos = 0; pos != std::string::npos; pos += replaceStrLen) {
-        if((pos = m_data.find(before.m_data, pos)) != std::string::npos) {
-            m_data.replace(pos, before.length(), after.m_data);
-        } else {
-            break;
-        }
+    std::size_t pos = 0;
+    while((pos = m_data.find(before.m_data, pos)) != std::string::npos) {
+        m_data.replace(pos, before.length(), after.m_data);
+        pos += after.length();
     }
     return *this;
 }
@@ -408,6 +404,11 @@ StringList TString::split(const char sep) const {
 */
 StringList TString::split(const TString &sep) const {
     StringList result;
+
+    if(sep.isEmpty()) {
+        result.push_back(*this);
+        return result;
+    }
 
     size_t posEnd;
     size_t posStart = 0;

@@ -64,13 +64,16 @@ bool MetaMethod::isValid() const {
 */
 const char *MetaMethod::name() const {
     PROFILE_FUNCTION();
-    return m_table->name;
+    return m_table ? m_table->name : nullptr;
 }
 /*!
     Returns method signature in text format.
 */
 std::string MetaMethod::signature() const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return std::string();
+    }
     std::string sig(m_table->name);
     int pos = sig.rfind(':');
     if(pos != -1) {
@@ -79,8 +82,9 @@ std::string MetaMethod::signature() const {
     sig += '(';
 
     for(int i = 0; i < m_table->argc; ++i) {
-        MetaType arg(m_table->types[i + 1]);
-        sig += arg.name();
+        MetaType arg(m_table->types ? m_table->types[i + 1] : nullptr);
+        const char *name = arg.name();
+        sig += name ? name : "Invalid";
         sig += ',';
     }
     if(m_table->argc > 0) {
@@ -95,21 +99,21 @@ std::string MetaMethod::signature() const {
     Returns method signature hash.
 */
 int MetaMethod::hash() const {
-    return m_table->sign;
+    return m_table ? m_table->sign : 0;
 }
 /*!
     Returns a type of method.
 */
 MetaMethod::MethodType MetaMethod::type() const {
     PROFILE_FUNCTION();
-    return m_table->type;
+    return m_table ? m_table->type : Method;
 }
 /*!
     Returns a return type of method.
 */
 MetaType MetaMethod::returnType() const {
     PROFILE_FUNCTION();
-    if(m_table->types) {
+    if(m_table && m_table->types) {
         return MetaType(m_table->types[0]);
     }
     return MetaType(nullptr);
@@ -119,13 +123,16 @@ MetaType MetaMethod::returnType() const {
 */
 int MetaMethod::parameterCount() const {
     PROFILE_FUNCTION();
-    return m_table->argc;
+    return m_table ? m_table->argc : 0;
 }
 /*!
     Returns the type of parameter at \a index position.
 */
 MetaType MetaMethod::parameterType(int index) const {
     PROFILE_FUNCTION();
+    if(!m_table || index < 0 || index >= m_table->argc || !m_table->types) {
+        return MetaType(nullptr);
+    }
     return MetaType(m_table->types[index + 1]);
 }
 /*!
@@ -140,7 +147,7 @@ MetaType MetaMethod::parameterType(int index) const {
 */
 bool MetaMethod::invoke(void *object, Variant &returnValue, int argc, const Variant *args) const {
     PROFILE_FUNCTION();
-    if(m_table->type != Signal) {
+    if(m_table && m_table->invoker && m_table->type != Signal) {
          m_table->invoker(object, argc, args, returnValue);
         return true;
     }

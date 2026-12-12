@@ -74,7 +74,6 @@ protected:
 
 private:
     std::vector<int> mappedRows(const ModelIndex &sourceParent) const;
-    void invalidateCache();
 
     AbstractItemModel *m_sourceModel;
     int m_sortColumn;
@@ -84,11 +83,6 @@ private:
     int m_filterRole;
     CaseSensitivity m_filterCaseSensitivity;
     TString m_filter;
-
-    // Cache for mappedRows to avoid recalculation
-    mutable std::vector<int> m_mappedRowsCache;
-    mutable ModelIndex m_cachedParent;
-    mutable bool m_cacheValid;
 };
 
 #endif // SORTFILTERPROXYMODEL_H

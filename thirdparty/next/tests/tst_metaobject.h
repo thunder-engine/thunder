@@ -37,6 +37,25 @@ class SecondObject : public TestObject {
 };
 
 namespace NextSuite {
+    TEST(MetaObjectInvalidTest, InvalidMetadataIsSafe) {
+        MetaType invalidType(nullptr);
+        EXPECT_FALSE(invalidType.isValid());
+        EXPECT_EQ(invalidType.name(), nullptr);
+        EXPECT_EQ(invalidType.size(), 0);
+        EXPECT_EQ(invalidType.flags(), 0);
+
+        MetaProperty invalidProperty(nullptr);
+        EXPECT_FALSE(invalidProperty.isValid());
+        EXPECT_EQ(invalidProperty.name(), nullptr);
+        EXPECT_FALSE(invalidProperty.type().isValid());
+
+        MetaMethod invalidMethod(nullptr);
+        EXPECT_FALSE(invalidMethod.isValid());
+        EXPECT_EQ(invalidMethod.name(), nullptr);
+        EXPECT_EQ(invalidMethod.parameterCount(), 0);
+        Variant result;
+        EXPECT_FALSE(invalidMethod.invoke(nullptr, result, 0, nullptr));
+    }
 
     class MetaObjectTest : public ::testing::Test {
     public:

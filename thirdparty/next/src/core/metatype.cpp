@@ -450,6 +450,9 @@ MetaType::MetaType(const Table *table) :
 */
 const char *MetaType::name() const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return nullptr;
+    }
     if(m_table->name) {
         return m_table->name;
     }
@@ -460,7 +463,7 @@ const char *MetaType::name() const {
 */
 int MetaType::size() const {
     PROFILE_FUNCTION();
-    return m_table->get_size();
+    return m_table ? m_table->get_size() : 0;
 }
 /*!
     Constructs a value of the given type, which represented by current MetaType object in the existing memory addressed by \a where, that is a copy of \a copy, and returns where.
@@ -468,6 +471,9 @@ int MetaType::size() const {
 */
 void *MetaType::construct(void *where, const void *copy) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return where;
+    }
     if(copy) {
         m_table->clone(&copy, &where);
     } else {
@@ -481,6 +487,9 @@ void *MetaType::construct(void *where, const void *copy) const {
 */
 void *MetaType::create(const void *copy) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return nullptr;
+    }
     void *where = nullptr;
     if(copy) {
         m_table->clone(&copy, &where);
@@ -495,6 +504,9 @@ void *MetaType::create(const void *copy) const {
 */
 void MetaType::destroy(void *data) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return;
+    }
     m_table->static_delete(&data);
 }
 /*!
@@ -503,6 +515,9 @@ void MetaType::destroy(void *data) const {
 */
 void MetaType::destruct(void *data) const {
     PROFILE_FUNCTION();
+    if(!m_table) {
+        return;
+    }
     m_table->destruct(data);
 }
 /*!
@@ -510,7 +525,7 @@ void MetaType::destruct(void *data) const {
 */
 bool MetaType::compare(const void *left, const void *right) const {
     PROFILE_FUNCTION();
-    return m_table->compare(&left, &right);
+    return m_table ? m_table->compare(&left, &right) : false;
 }
 /*!
     Returns true in case of this MetaType object contain valid information; otherwise returns false.
@@ -523,7 +538,7 @@ bool MetaType::isValid() const {
     Returns flags for the type.
 */
 int MetaType::flags() const {
-    return m_table->flags;
+    return m_table ? m_table->flags : 0;
 }
 /*!
     Registers type by type MetaType::Table \a table. Use registerMetaType() instead this function.
