@@ -36,5 +36,8 @@ VariantList Invalid::saveData() const {
 }
 
 TString Invalid::typeName() const {
+    if(m_data.empty()) {
+        return TString();
+    }
     return m_data.front().toString();
 }

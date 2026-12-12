@@ -29,7 +29,7 @@ float AnimationCurve::valueFloat(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
 
-    if(a != -1) {
+    if(a != -1 && b != -1) {
         float factor = (pos - m_keys[a].m_position) / (m_keys[b].m_position - m_keys[a].m_position);
 
         return value(a, b, 0, factor);
@@ -42,7 +42,7 @@ Vector2 AnimationCurve::valueVector2(float pos) const {
     frames(a, b, pos);
 
     Vector2 result;
-    if(a != -1) {
+    if(a != -1 && b != -1) {
         float factor = (pos - m_keys[a].m_position) / (m_keys[b].m_position - m_keys[a].m_position);
         for(int i = 0; i < 2; i++) {
             result[i] = value(a, b, i, factor);
@@ -56,7 +56,7 @@ Vector3 AnimationCurve::valueVector3(float pos) const {
     frames(a, b, pos);
 
     Vector3 result;
-    if(a != -1) {
+    if(a != -1 && b != -1) {
         float factor = (pos - m_keys[a].m_position) / (m_keys[b].m_position - m_keys[a].m_position);
         for(int i = 0; i < 3; i++) {
             result[i] = value(a, b, i, factor);

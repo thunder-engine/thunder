@@ -62,7 +62,13 @@ Plane::Plane(const Vector3 &v1, const Vector3 &v2, const Vector3 &v3)  {
     aux1 = v2 - v1;
     aux2 = v3 - v1;
     normal = aux1.cross(aux2);
-    normal.normalize();
+    // Handle collinear points: cross product is zero, normal is undefined
+    if(normal.length() < 1e-6f) {
+        // Use a default normal (0, 1, 0) for degenerate case
+        normal = Vector3(0.0f, 1.0f, 0.0f);
+    } else {
+        normal.normalize();
+    }
     point = v1;
     d = normal.dot(point);
 }

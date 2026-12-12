@@ -35,6 +35,8 @@
 #include <cxxabi.h>
 #include <unistd.h>
 #include <signal.h>
+#include <stdio.h>
+#include <string.h>
 #endif
 
 #define MAX_DEPTH 64
@@ -66,6 +68,7 @@ LONG WINAPI exceptionHandler(EXCEPTION_POINTERS *exceptionInfo) {
 }
 #else
 void signalHandler(int sig) {
+    // Use write() directly for signal-safe output
     const char *signalName;
     switch(sig) {
         case SIGSEGV: signalName = "SIGSEGV (Segmentation Fault)"; break;
@@ -75,15 +78,29 @@ void signalHandler(int sig) {
         default:      signalName = "Unknown Signal"; break;
     }
 
-    aCritical() << "====================================";
-    aCritical() << "Program crashed with" << signalName << " (signal " << sig << ")";
-    aCritical() << "BackTrace:";
-    int index = 0;
-    for(auto &it : Backtrace::getBacktrace(3)) {
-        aCritical() << index << ":" << it;
-        ++index;
-    }
-    aCritical() << "====================================";
+    // Signal-safe output using write()
+    const char *msg1 = "====================================\n";
+    const char *msg2 = "Program crashed with ";
+    const char *msg3 = " (signal ";
+    const char *msg4 = ")\nBackTrace:\n";
+    const char *msg5 = "====================================\n";
+
+    write(STDERR_FILENO, msg1, strlen(msg1));
+    write(STDERR_FILENO, msg2, strlen(msg2));
+    write(STDERR_FILENO, signalName, strlen(signalName));
+    write(STDERR_FILENO, msg3, strlen(msg3));
+
+    // Write signal number
+    char sigBuf[16];
+    int len = snprintf(sigBuf, sizeof(sigBuf), "%d", sig);
+    write(STDERR_FILENO, sigBuf, len);
+
+    write(STDERR_FILENO, msg4, strlen(msg4));
+
+    // Note: Backtrace::getBacktrace() is not signal-safe, so we skip it here
+    // In a production environment, consider using a signal-safe backtrace library
+
+    write(STDERR_FILENO, msg5, strlen(msg5));
 
     signal(sig, SIG_DFL);
     raise(sig);

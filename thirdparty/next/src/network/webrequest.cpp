@@ -147,11 +147,22 @@ void WebRequest::send() {
         // Prepare HTTP request
         m_state = State::SendingHeader;
         ByteArray data(headerData.toStdString().begin(), headerData.toStdString().end());
-        if(m_socket->write(data) == headerData.size()) {
+        // Retry writing until all data is sent or error occurs
+        size_t sent = 0;
+        while(sent < data.size()) {
+            size_t written = m_socket->write(ByteArray(data.begin() + sent, data.end()));
+            if(written == 0) {
+                break; // Error or connection closed
+            }
+            sent += written;
+        }
+        if(sent == data.size()) {
             m_content.clear();
 
             m_state = State::ReadingCode;
             readAnswer();
+        } else {
+            m_state = State::Error;
         }
     } else {
         m_state = State::Error;
@@ -179,6 +190,9 @@ void WebRequest::setHeader(const TString &key, const TString &value) {
     This function processes the response in chunks and updates the internal state accordingly.
 */
 void WebRequest::readAnswer() {
+    if(!m_socket) {
+        return;
+    }
     if(m_socket->isDataAvailable()) {
         uint64_t size = m_socket->read(m_sub);
         if(size > 0) {
@@ -188,15 +202,16 @@ void WebRequest::readAnswer() {
                     if(m_sub[i] == ' ') {
                         i++;
                         TString code;
-                        while(i < size) {
-                            if(m_sub[i] == ' ') {
-                                break;
-                            }
-
+                        while(i < size && m_sub[i] != ' ') {
                             code.append(m_sub[i], 1);
                             i++;
                         }
-                        while(m_sub[i] != '\n') {
+                        if(i >= size) {
+                            // Status line split across reads: wait for more data.
+                            i--;
+                            break;
+                        }
+                        while(i < size && m_sub[i] != '\n') {
                             i++;
                         }
                         char *end;
@@ -208,6 +223,7 @@ void WebRequest::readAnswer() {
                     TString key;
                     TString value;
                     bool readKey = true;
+                    bool headerDone = false;
                     while(i < size) {
                         if(m_sub[i] != '\r') {
                             if(readKey) {
@@ -222,9 +238,15 @@ void WebRequest::readAnswer() {
                             }
                         } else {
                             i++;
+                            headerDone = true;
                             break;
                         }
                         i++;
+                    }
+                    if(!headerDone) {
+                        // Header line split across reads: wait for more data.
+                        i--;
+                        break;
                     }
 
                     if(!key.isEmpty() && !value.isEmpty()) {
@@ -233,6 +255,14 @@ void WebRequest::readAnswer() {
                         auto it = m_fields.find("Content-Length");
                         if(it != m_fields.end()) {
                             m_downloadTotal = it->second.toLong();
+                            if(m_downloadTotal < 0) {
+                                m_downloadTotal = 0;
+                            }
+                            // Guard against absurd Content-Length values (OOM protection).
+                            if(m_downloadTotal > 64 * 1024 * 1024) {
+                                m_state = State::Error;
+                                return;
+                            }
                             m_content.resize(m_downloadTotal);
                         }
                         m_state = State::ReadingContent;
@@ -240,6 +270,10 @@ void WebRequest::readAnswer() {
                 } break;
                 case State::ReadingContent: {
                     size_t count = size - i;
+                    // Never write past the end of m_content.
+                    if(m_downloadCurrent + count > m_content.size()) {
+                        count = m_content.size() - m_downloadCurrent;
+                    }
                     memcpy(&m_content[m_downloadCurrent], &m_sub[i], count);
                     m_downloadCurrent += count;
                     if(m_content.size() == m_downloadCurrent) {

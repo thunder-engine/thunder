@@ -117,6 +117,11 @@ bool Ray::intersect(const Plane &plane, Ray::Hit *hit, bool back) {
         }
     }
 
+    // Check for division by zero (ray parallel to plane)
+    if(d == 0.0f) {
+        return false;
+    }
+
     areal t = -n.dot(pos - plane.point) / d;
     if(t <= 0.0f) {
         return false;
@@ -219,7 +224,12 @@ bool Ray::intersect(const Vector3 &v1, const Vector3 &v2, const Vector3 &v3, Hit
     areal dot02 = ve0.dot(ve2);
     areal dot11 = ve1.dot(ve1);
     areal dot12 = ve1.dot(ve2);
-    areal invDenom  = 1.0f / (dot00 * dot11 - dot01 * dot01);
+    areal denom = dot00 * dot11 - dot01 * dot01;
+    // Check for division by zero (degenerate triangle)
+    if(denom == 0.0f) {
+        return false;
+    }
+    areal invDenom  = 1.0f / denom;
     Vector2 b = Vector2((dot11 * dot02 - dot01 * dot12) * invDenom, (dot00 * dot12 - dot01 * dot02) * invDenom);
 
     if((b.x >= 0) && (b.y >= 0) && (b.x + b.y <= 1.0f)) {
@@ -256,6 +266,11 @@ Ray Ray::refract(const Vector3 &normal, const Vector3 &point, areal ior) {
     areal k = 1.0f - ior * ior * (1.0f - theta * theta);
 
     ret.pos = point;
+    // Check for total internal reflection (k < 0)
+    if(k < 0.0f) {
+        // Return reflected ray instead
+        return reflect(normal, point);
+    }
     ret.dir = dir * ior - normal * (ior * theta + sqrt(k));
     ret.dir.normalize();
 

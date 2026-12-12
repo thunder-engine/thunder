@@ -96,6 +96,20 @@ areal Mathf::perlinNoise(areal x, areal y) {
 Vector3Vector Mathf::pointsArc(const Vector3 &center, const Quaternion &rotation, float size, float start, float angle, int steps, bool startCenter) {
     Vector3Vector result;
     int sides = abs(steps / 360.0f * angle);
+    
+    // Avoid division by zero when sides <= 1.
+    if(sides <= 1) {
+        if(startCenter) {
+            result.push_back(center);
+        }
+        if(sides == 1) {
+            float x = size * cosf(start * DEG2RAD);
+            float y = size * sinf(start * DEG2RAD);
+            result.push_back(rotation * Vector3(center.x + x, center.y, center.z + y));
+        }
+        return result;
+    }
+    
     float theta = angle / float(sides - 1) * DEG2RAD;
     float tfactor = tanf(theta);
     float rfactor = cosf(theta);
@@ -127,6 +141,16 @@ Vector3Vector Mathf::pointsArc(const Vector3 &center, const Quaternion &rotation
 
 Vector3Vector Mathf::pointsCurve(const Vector3 &startPosition, const Vector3 &endPosition, const Vector3 &startTangent, const Vector3 &endTangent, int steps) {
     Vector3Vector points;
+    
+    // Avoid division by zero when steps <= 1.
+    if(steps <= 0) {
+        return points;
+    }
+    if(steps == 1) {
+        points.push_back(startPosition);
+        return points;
+    }
+    
     points.resize(steps);
 
     for(int i = 0; i < steps; i++) {

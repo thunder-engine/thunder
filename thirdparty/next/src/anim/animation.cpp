@@ -17,6 +17,7 @@
 */
 
 #include "anim/animation.h"
+#include <cstdint>
 
 /*!
     \module Animation
@@ -58,7 +59,8 @@ Animation::~Animation() {
 
 }
 /*!
-    Returns the current time (in milliseconds) in scope of current loop.
+    Returns the total current time (in milliseconds) across all loops.
+    \sa loopTime()
 */
 uint32_t Animation::currentTime() const {
     return m_totalCurrentTime;
@@ -136,6 +138,10 @@ int32_t Animation::totalDuration() const {
     int32_t count = loopCount();
     if(count < 0) {
         return -1;
+    }
+    // Check for overflow: if count > INT32_MAX / length, result would overflow
+    if(count > INT32_MAX / length) {
+        return INT32_MAX;
     }
     return length * count;
 }

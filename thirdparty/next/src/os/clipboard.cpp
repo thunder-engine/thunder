@@ -21,6 +21,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <string>
+#include <mutex>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -33,10 +34,11 @@
 namespace {
 
 bool ensureGtkInitialized() {
+    static std::once_flag initFlag;
     static bool initialized = false;
-    if(!initialized) {
+    std::call_once(initFlag, []() {
         initialized = gtk_init_check(nullptr, nullptr) != FALSE;
-    }
+    });
     return initialized;
 }
 

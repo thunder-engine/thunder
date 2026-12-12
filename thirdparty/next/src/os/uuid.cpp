@@ -62,7 +62,12 @@ Uuid::Uuid(const TString &uuid) {
         }
 
         TString byteStr = uuid.mid(i, 2);
-        data[pos++] = static_cast<uint8_t>(std::stoi(byteStr.toStdString(), nullptr, 16));
+        try {
+            data[pos++] = static_cast<uint8_t>(std::stoi(byteStr.toStdString(), nullptr, 16));
+        } catch (...) {
+            // Invalid hex character: skip this byte and continue.
+            continue;
+        }
         i++;
     }
 }
@@ -147,10 +152,16 @@ ByteArray Uuid::toByteArray() const {
     Load UUID bytes from a 16-byte ByteArray.
 
     The provided \a array is expected to contain at least 16 bytes.
+    If the array is shorter, remaining bytes stay zero.
 */
 void Uuid::fromByteArray(const ByteArray &array) {
-    for(uint8_t i = 0; i < 16; i++) {
+    size_t copySize = (array.size() < 16) ? array.size() : 16;
+    for(size_t i = 0; i < copySize; i++) {
         data[i] = array[i];
+    }
+    // Zero out remaining bytes if array was shorter than 16.
+    for(size_t i = copySize; i < 16; i++) {
+        data[i] = 0;
     }
 }
 

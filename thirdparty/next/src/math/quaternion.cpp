@@ -77,12 +77,12 @@ Quaternion::Quaternion(const Vector3 &euler) {
                  euler.y * DEG2RAD * 0.5f,
                  euler.z * DEG2RAD * 0.5f);
 
-    Vector3 c((rad2.x == PI * 0.5f) ? 0.0f : cos(rad2.x),
-              (rad2.y == PI * 0.5f) ? 0.0f : cos(rad2.y),
-              (rad2.z == PI * 0.5f) ? 0.0f : cos(rad2.z));
-    Vector3 s((rad2.x == PI) ? 0.0f : sin(rad2.x),
-              (rad2.y == PI) ? 0.0f : sin(rad2.y),
-              (rad2.z == PI) ? 0.0f : sin(rad2.z));
+    Vector3 c((fabs(rad2.x - PI * 0.5f) < EPSILON) ? 0.0f : cos(rad2.x),
+              (fabs(rad2.y - PI * 0.5f) < EPSILON) ? 0.0f : cos(rad2.y),
+              (fabs(rad2.z - PI * 0.5f) < EPSILON) ? 0.0f : cos(rad2.z));
+    Vector3 s((fabs(rad2.x - PI) < EPSILON) ? 0.0f : sin(rad2.x),
+              (fabs(rad2.y - PI) < EPSILON) ? 0.0f : sin(rad2.y),
+              (fabs(rad2.z - PI) < EPSILON) ? 0.0f : sin(rad2.z));
 
     w = c.x * c.y * c.z + s.x * s.y * s.z;
     x = s.x * c.y * c.z - c.x * s.y * s.z;
@@ -111,6 +111,16 @@ Quaternion::Quaternion(const Matrix3 &matrix) {
     if(Z > four) {
         four = Z;
         index = 3;
+    }
+
+    // Handle degenerate case where four + 1 <= 0
+    if(four + 1.0f <= 0.0f) {
+        // Identity quaternion as fallback
+        w = 1.0f;
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+        return;
     }
 
     areal biggest = sqrt(four + 1) * 0.5f;
@@ -380,10 +390,17 @@ Vector3 Quaternion::euler() const {
 */
 void Quaternion::axisAngle(Vector3 &axis, areal &angle) {
     angle = 2.0f * acos(w);
-    areal r = (1.0f) / sqrt(1.0f - w * w);
-    axis.x = x * r;
-    axis.y = y * r;
-    axis.z = z * r;
+    // Handle the case when w is close to ±1 (no rotation or 180° rotation)
+    areal sinHalfAngle = sqrt(1.0f - w * w);
+    if(sinHalfAngle < 1e-6f) {
+        // w is ±1, axis is undefined; use a default axis
+        axis = Vector3(1.0f, 0.0f, 0.0f);
+    } else {
+        areal r = (1.0f) / sinHalfAngle;
+        axis.x = x * r;
+        axis.y = y * r;
+        axis.z = z * r;
+    }
 }
 /*!
     Creates a rotation with the specified \a forward and \a up directions.

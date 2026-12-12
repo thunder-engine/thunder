@@ -29,11 +29,18 @@ SortFilterProxyModel::SortFilterProxyModel() :
         m_sortRole(DisplayRole),
         m_filterKeyColumn(0),
         m_filterRole(DisplayRole),
-        m_filterCaseSensitivity(CaseSensitive) {
+        m_filterCaseSensitivity(CaseSensitive),
+        m_cacheValid(false) {
+}
+
+void SortFilterProxyModel::invalidateCache() {
+    m_cacheValid = false;
+    m_mappedRowsCache.clear();
 }
 
 void SortFilterProxyModel::setSourceModel(AbstractItemModel *sourceModel) {
     m_sourceModel = sourceModel;
+    invalidateCache();
 }
 
 AbstractItemModel *SortFilterProxyModel::sourceModel() const {
@@ -43,6 +50,7 @@ AbstractItemModel *SortFilterProxyModel::sourceModel() const {
 void SortFilterProxyModel::sort(int column, SortOrder order) {
     m_sortColumn = column;
     m_sortOrder = order;
+    invalidateCache();
 }
 
 int SortFilterProxyModel::sortRole() const {
@@ -51,6 +59,7 @@ int SortFilterProxyModel::sortRole() const {
 
 void SortFilterProxyModel::setSortRole(int role) {
     m_sortRole = role;
+    invalidateCache();
 }
 
 int SortFilterProxyModel::filterKeyColumn() const {
@@ -59,6 +68,7 @@ int SortFilterProxyModel::filterKeyColumn() const {
 
 void SortFilterProxyModel::setFilterKeyColumn(int column) {
     m_filterKeyColumn = column;
+    invalidateCache();
 }
 
 int SortFilterProxyModel::filterRole() const {
@@ -67,6 +77,7 @@ int SortFilterProxyModel::filterRole() const {
 
 void SortFilterProxyModel::setFilterRole(int role) {
     m_filterRole = role;
+    invalidateCache();
 }
 
 SortFilterProxyModel::CaseSensitivity SortFilterProxyModel::filterCaseSensitivity() const {
@@ -75,6 +86,7 @@ SortFilterProxyModel::CaseSensitivity SortFilterProxyModel::filterCaseSensitivit
 
 void SortFilterProxyModel::setFilterCaseSensitivity(CaseSensitivity sensitivity) {
     m_filterCaseSensitivity = sensitivity;
+    invalidateCache();
 }
 
 TString SortFilterProxyModel::filterFixedString() const {
@@ -83,6 +95,7 @@ TString SortFilterProxyModel::filterFixedString() const {
 
 void SortFilterProxyModel::setFilterFixedString(const TString &filter) {
     m_filter = filter;
+    invalidateCache();
 }
 
 ModelIndex SortFilterProxyModel::mapToSource(const ModelIndex &proxyIndex) const {
@@ -277,6 +290,11 @@ bool SortFilterProxyModel::lessThan(const ModelIndex &left, const ModelIndex &ri
 }
 
 std::vector<int> SortFilterProxyModel::mappedRows(const ModelIndex &sourceParent) const {
+    // Return cached result if valid and parent matches
+    if(m_cacheValid && m_cachedParent == sourceParent) {
+        return m_mappedRowsCache;
+    }
+
     std::vector<int> rows;
     if(!m_sourceModel) {
         return rows;
@@ -300,6 +318,11 @@ std::vector<int> SortFilterProxyModel::mappedRows(const ModelIndex &sourceParent
             return lessThan(left, right);
         });
     }
+
+    // Cache the result
+    m_mappedRowsCache = rows;
+    m_cachedParent = sourceParent;
+    m_cacheValid = true;
 
     return rows;
 }

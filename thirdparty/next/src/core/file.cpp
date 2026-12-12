@@ -43,22 +43,25 @@ bool File::open(int openMode) {
 }
 
 bool File::exists() const {
+    if(!s_handler) return false;
     return s_handler->exists(m_fileName.data());
 }
 
 void File::close() {
-    if(m_handle) {
+    if(m_handle && s_handler) {
         s_handler->close(m_handle);
         m_handle = nullptr;
     }
 }
 
 size_t File::read(void *ptr, size_t size, size_t count) const {
+    if(!s_handler) return 0;
     return s_handler->read(ptr, size, count, m_handle);
 }
 
 ByteArray File::readAll() const {
     ByteArray result;
+    if(!s_handler) return result;
 
     result.resize(size());
     s_handler->read(result.data(), result.size(), 1, m_handle);
@@ -67,26 +70,32 @@ ByteArray File::readAll() const {
 }
 
 size_t File::write(const TString &data) {
+    if(!s_handler) return 0;
     return s_handler->write(data.data(), data.size(), 1, m_handle);
 }
 
 size_t File::write(const ByteArray &data) {
+    if(!s_handler) return 0;
     return s_handler->write(data.data(), data.size(), 1, m_handle);
 }
 
 size_t File::write(const char *ptr, size_t size) {
+    if(!s_handler) return 0;
     return s_handler->write(ptr, size, 1, m_handle);
 }
 
 bool File::seek(size_t offset) {
+    if(!s_handler) return false;
     return s_handler->seek(m_handle, offset) == 0;
 }
 
 size_t File::size() const {
+    if(!s_handler) return 0;
     return s_handler->size(m_handle);
 }
 
 size_t File::pos() const {
+    if(!s_handler) return 0;
     return s_handler->tell(m_handle);
 }
 
@@ -103,41 +112,50 @@ bool File::mount(const TString &path, bool writable) {
 }
 
 void File::unmount(const TString &path) {
-    s_handler->unmount(path.data());
+    if(s_handler) s_handler->unmount(path.data());
 }
 
 bool File::exists(const TString &file) {
+    if(!s_handler) return false;
     return s_handler->exists(file.data());
 }
 
 bool File::remove(const TString &file) {
+    if(!s_handler) return false;
     return s_handler->remove(file.data());
 }
 
 bool File::rename(const TString &origin, const TString &target) {
+    if(!s_handler) return false;
     return s_handler->rename(origin.data(), target.data());
 }
 
 bool File::copy(const TString &origin, const TString &target) {
+    if(!s_handler) return false;
     return s_handler->copy(origin.data(), target.data());
 }
 
 bool File::mkDir(const TString &path) {
+    if(!s_handler) return false;
     return s_handler->mkDir(path.data());
 }
 
 bool File::mkPath(const TString &path) {
+    if(!s_handler) return false;
     return s_handler->mkPath(path.data());
 }
 
 StringList File::list(const TString &path, bool recursive) {
+    if(!s_handler) return StringList();
     return s_handler->list(path.data(), recursive);
 }
 
 bool File::isFile(const TString &path) {
+    if(!s_handler) return false;
     return s_handler->isFile(path.data());
 }
 
 bool File::isDir(const TString &path) {
+    if(!s_handler) return false;
     return s_handler->isDir(path.data());
 }

@@ -22,6 +22,7 @@
 #include <astring.h>
 
 #include <cstdint>
+#include <mutex>
 
 enum NativeDragResult {
     NativeDragNotStarted,
@@ -79,6 +80,8 @@ private:
     bool m_sessionFailed;
     bool m_oleInitialized;
     bool m_dropAccepted;
+
+    mutable std::mutex m_mutex;
 };
 
 #endif // NATIVEDRAGDROP_H
