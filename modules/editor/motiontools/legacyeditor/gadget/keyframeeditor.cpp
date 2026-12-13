@@ -6,9 +6,10 @@
 #include <QHBoxLayout>
 #include <QSplitter>
 #include <QScrollBar>
-#include <QSettings>
 
 #include <components/actor.h>
+
+#include <editor/settings.h>
 
 #include "timelinecontroller.h"
 #include "timelinescene.h"
@@ -147,16 +148,14 @@ KeyFrameEditor::~KeyFrameEditor() {
 }
 
 void KeyFrameEditor::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("timeline.splitter");
+    QVariant value = Settings::qtValue("timeline.splitter");
     if(value.isValid()) {
         m_splitter->restoreState(value.toByteArray());
     }
 }
 
 void KeyFrameEditor::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("timeline.splitter", m_splitter->saveState());
+    Settings::setQtValue("timeline.splitter", m_splitter->saveState());
 }
 
 void KeyFrameEditor::setController(LegacyTimelineController *model) {

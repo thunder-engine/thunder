@@ -1,8 +1,6 @@
 #include "legacypipelineedit.h"
 #include "ui_legacypipelineedit.h"
 
-#include <QSettings>
-
 #include <QMenu>
 
 #include <engine.h>
@@ -19,6 +17,7 @@
 #include <mesh.h>
 
 #include <viewport/legacycameracontroller.h>
+#include <editor/settings.h>
 #include <editor/undostack.h>
 #include <editor/legacyeditorgadget.h>
 
@@ -90,16 +89,14 @@ LegacyPipelineEdit::~LegacyPipelineEdit() {
 }
 
 void LegacyPipelineEdit::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("pipeline.geometry");
+    QVariant value = Settings::qtValue("pipeline.geometry");
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }
 }
 
 void LegacyPipelineEdit::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("pipeline.geometry", ui->splitter->saveState());
+    Settings::setQtValue("pipeline.geometry", ui->splitter->saveState());
 }
 
 StringList LegacyPipelineEdit::suffixes() const {

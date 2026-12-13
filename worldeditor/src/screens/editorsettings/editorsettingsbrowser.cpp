@@ -19,7 +19,6 @@
 #include "ui_editorsettingsbrowser.h"
 
 #include <QEvent>
-#include <QSettings>
 #include <QStringListModel>
 
 #include <editor/editorsettings.h>
