@@ -68,13 +68,17 @@ NetworkAddress::NetworkAddress(const TString &address, uint16_t port) :
     if(he) {
         memcpy(&m_address, he->h_addr, he->h_length);
     } else {
-        m_address = ::inet_addr(address.data());
+        uint32_t addr = ::inet_addr(address.data());
+        // inet_addr returns INADDR_NONE (-1) on error; keep m_address as 0 in that case.
+        if(addr != INADDR_NONE) {
+            m_address = addr;
+        }
     }
 }
 /*!
     Returns the IP address stored in the NetworkAddress object as a uint32_t value.
 */
-uint32_t NetworkAddress::toIPv4Adress() const {
+uint32_t NetworkAddress::toIPv4Address() const {
     return m_address;
 }
 /*!

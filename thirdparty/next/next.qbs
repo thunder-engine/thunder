@@ -23,6 +23,8 @@ Project {
                 "../ssl/include"
             ];
             if(qbs.targetOS.contains("linux")) {
+                // GTK include paths - these are standard locations on most Linux distributions
+                // For non-standard installations, users may need to adjust these paths
                 sources.push("/usr/include/gtk-3.0")
                 sources.push("/usr/include/glib-2.0")
                 sources.push("/usr/include/pango-1.0")

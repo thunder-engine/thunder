@@ -119,7 +119,7 @@ public:
         emitSignal(_SIGNAL(signalTriple(int,int,int)), first, second, third);
     }
 
-    int         m_bSlot;
+    bool        m_bSlot;
     int         m_Integer;
     Vector2     m_Vector2;
     TestObject *m_pResource;

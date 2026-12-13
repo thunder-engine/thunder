@@ -393,6 +393,7 @@ void NativeDragDrop::beginNativeSession(void *) {
 }
 
 bool NativeDragDrop::setNativeWindow(std::uintptr_t window, void *) {
+    std::lock_guard<std::mutex> lock(m_mutex);
     if(window == 0) {
         if(m_window != 0 && m_dropTarget) {
             RevokeDragDrop(reinterpret_cast<HWND>(m_window));

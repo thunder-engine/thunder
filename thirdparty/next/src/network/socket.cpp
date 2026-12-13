@@ -17,6 +17,7 @@
 */
 
 #include "socket.h"
+#include <mutex>
 
 #include "networkaddress.h"
 
@@ -37,11 +38,11 @@ Socket::Socket() :
         m_socket(0) {
 
 #ifdef PLATFORM_WINDOWS
-    static bool init = false;
-    if(!init) {
+    static std::once_flag initFlag;
+    std::call_once(initFlag, []() {
         WSADATA wsaData;
-        init = (WSAStartup(WINSOCK_VERSION, &wsaData) == 0);
-    }
+        WSAStartup(WINSOCK_VERSION, &wsaData);
+    });
 #endif
 }
 
@@ -60,7 +61,7 @@ bool Socket::bind(const NetworkAddress &address) {
     // bind to port
     sockaddr_in addr;
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(m_localAddress.toIPv4Adress());
+    addr.sin_addr.s_addr = htonl(m_localAddress.toIPv4Address());
     addr.sin_port = htons(m_localAddress.port());
 
     if(::bind(m_socket, reinterpret_cast<const sockaddr *>(&addr), sizeof(sockaddr_in)) < 0) {

@@ -243,13 +243,15 @@ bool TString::startsWith(const TString &str) const {
     Returns the index position of the first occurrence of the string \a str at specific \a offset in this string. Returns -1 if \a str is not found.
 */
 int TString::indexOf(const TString &str, uint32_t offset) const {
-     return m_data.find(str.m_data, offset);
+    const size_t pos = m_data.find(str.m_data, offset);
+    return pos == std::string::npos ? -1 : static_cast<int>(pos);
 }
 /*!
     Returns the index position of the first occurrence of the character \a ch in this string. Returns -1 if \a ch is not found.
 */
 int TString::indexOf(const char ch, uint32_t offset) const {
-    return m_data.find(ch, offset);
+    const size_t pos = m_data.find(ch, offset);
+    return pos == std::string::npos ? -1 : static_cast<int>(pos);
 }
 /*!
     Returns a string that contains \a n characters of this string, starting at the specified \a position index up to, but not including.
@@ -261,13 +263,15 @@ TString TString::mid(int position, int n) const {
     Returns the index position of the last occurrence of the string \a str in this string, searching backward from index position from.
 */
 int TString::lastIndexOf(const TString &str) const {
-    return m_data.rfind(str.m_data);
+    const size_t pos = m_data.rfind(str.m_data);
+    return pos == std::string::npos ? -1 : static_cast<int>(pos);
 }
 /*!
     Returns the index position of the last occurrence of the character \a ch in this string, searching backward from index position from.
 */
 int TString::lastIndexOf(const char ch) const {
-    return m_data.rfind(ch);
+    const size_t pos = m_data.rfind(ch);
+    return pos == std::string::npos ? -1 : static_cast<int>(pos);
 }
 /*!
     Returns the number of characters in this string.
@@ -307,12 +311,13 @@ TString TString::number(float in) {
     Removes every occurrence of the given \a str string in this string, and returns a reference to this string.
 */
 TString &TString::remove(const TString &str) {
-    std::string::size_type i = m_data.find(str.toStdString());
-
-    if(i != std::string::npos) {
+    if(str.isEmpty()) {
+        return *this;
+    }
+    std::string::size_type i = 0;
+    while((i = m_data.find(str.toStdString(), i)) != std::string::npos) {
         m_data.erase(i, str.length());
     }
-
     return *this;
 }
 /*!
@@ -326,13 +331,13 @@ TString &TString::remove(const char ch) {
     Replaces every occurrence of the string \a before with the string \a after and returns a reference to this string.
 */
 TString &TString::replace(const TString &before, const TString &after) {
-    std::size_t replaceStrLen = after.length();
-    for(std::size_t pos = 0; pos != std::string::npos; pos += replaceStrLen) {
-        if((pos = m_data.find(before.m_data, pos)) != std::string::npos) {
-            m_data.replace(pos, before.length(), after.m_data);
-        } else {
-            break;
-        }
+    if(before.isEmpty()) {
+        return *this;
+    }
+    std::size_t pos = 0;
+    while((pos = m_data.find(before.m_data, pos)) != std::string::npos) {
+        m_data.replace(pos, before.length(), after.m_data);
+        pos += after.length();
     }
     return *this;
 }
@@ -347,21 +352,31 @@ TString &TString::replace(const char before, const char after) {
     Removes the first character in this string. If the string is empty, this function does nothing.
 */
 TString &TString::removeFirst() {
-    m_data.erase(m_data.begin());
+    if(!m_data.empty()) {
+        m_data.erase(m_data.begin());
+    }
     return *this;
 }
 /*!
     Removes the last character in this string. If the string is empty, this function does nothing.
 */
 TString &TString::removeLast() {
-    m_data.pop_back();
+    if(!m_data.empty()) {
+        m_data.pop_back();
+    }
     return *this;
 }
 /*!
     Returns a substring that contains the \a n rightmost characters of the string.
 */
 TString TString::right(int n) const {
-    return m_data.substr(n, m_data.size() - n);
+    if(n <= 0) {
+        return TString();
+    }
+    if(n >= static_cast<int>(m_data.size())) {
+        return *this;
+    }
+    return m_data.substr(m_data.size() - n);
 }
 /*!
     Returns the number of characters in this string.
@@ -389,6 +404,11 @@ StringList TString::split(const char sep) const {
 */
 StringList TString::split(const TString &sep) const {
     StringList result;
+
+    if(sep.isEmpty()) {
+        result.push_back(*this);
+        return result;
+    }
 
     size_t posEnd;
     size_t posStart = 0;
@@ -436,22 +456,34 @@ TString TString::toUpper() const {
     return TString(ret);
 }
 /*!
-    Returns the string converted to a float value.
+    Returns the string converted to a float value. Returns 0 if the conversion fails.
 */
 float TString::toFloat() const {
-    return std::stof(m_data);
+    try {
+        return std::stof(m_data);
+    } catch (...) {
+        return 0.0f;
+    }
 }
 /*!
     Returns the string converted to an int. Returns 0 if the conversion fails.
 */
 int TString::toInt() const {
-    return std::stoi(m_data);
+    try {
+        return std::stoi(m_data);
+    } catch (...) {
+        return 0;
+    }
 }
 /*!
     Returns the string converted to a long. Returns 0 if the conversion fails.
 */
 size_t TString::toLong() const {
-    return std::stoull(m_data);
+    try {
+        return std::stoull(m_data);
+    } catch (...) {
+        return 0;
+    }
 }
 
 // trim from end of string (right)
@@ -514,8 +546,6 @@ TString TString::simplified() const {
     }
 
     return TString(result);
-
-    return result;
 }
 /*!
     Returns a reference to the first character in the string.

@@ -17,9 +17,11 @@
 */
 
 #include "core/log.h"
+#include <mutex>
 
 static std::vector<LogHandler *> s_handlers;
 static Log::LogTypes s_logLevel = Log::ERR;
+static std::mutex s_handlersMutex;
 
 /*!
     \class Log
@@ -54,6 +56,7 @@ Log::Log(LogTypes type) :
     Flushes any pending data to be written and destroys the log stream.
 */
 Log::~Log() {
+    std::lock_guard<std::mutex> lock(s_handlersMutex);
     if(m_type <= s_logLevel) {
         for(auto it : s_handlers) {
             it->setRecord(m_type, m_stream.str().c_str());
@@ -67,6 +70,7 @@ Log::~Log() {
 */
 void Log::addHandler(LogHandler *handler) {
     if(handler) {
+        std::lock_guard<std::mutex> lock(s_handlersMutex);
         s_handlers.push_back(handler);
     }
 }
@@ -75,6 +79,7 @@ void Log::addHandler(LogHandler *handler) {
     Messages wich are below this \a level will be descarded.
 */
 void Log::setLogLevel(LogTypes level) {
+    std::lock_guard<std::mutex> lock(s_handlersMutex);
     s_logLevel  = level;
 }
 /*!

@@ -11,7 +11,7 @@ public:
 
     NetworkAddress(const TString &address, uint16_t port);
 
-    uint32_t toIPv4Adress() const;
+    uint32_t toIPv4Address() const;
 
     uint16_t port() const;
 

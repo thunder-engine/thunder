@@ -56,85 +56,128 @@ enum DataTypes {
     QUATERNION
 };
 
-Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool first) {
+Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool first, uint32_t limit) {
     PROFILE_FUNCTION();
     Variant result(type);
-    if(data.empty()) {
-        return result;
-    }
+    auto available = [limit](uint32_t pos, uint32_t n) {
+        return pos <= limit && n <= limit - pos;
+    };
 
-    uint32_t global = offset;
-
-    uint32_t size;
-    memcpy(&size, &data[offset], sizeof(uint32_t));
-    if(offset + size > data.size()) {
+    if(!available(offset, sizeof(uint32_t))) {
         return Variant();
     }
+    uint32_t size;
+    memcpy(&size, &data[offset], sizeof(uint32_t));
+    if(size < sizeof(uint32_t) + 1 || !available(offset, size)) {
+        return Variant();
+    }
+    const uint32_t documentEnd = offset + size;
+    const uint32_t elementEnd = documentEnd - 1;
+    auto payloadAvailable = [elementEnd](uint32_t pos, uint32_t n) {
+        return pos <= elementEnd && n <= elementEnd - pos;
+    };
     offset  += sizeof(uint32_t);
 
-    while(offset < global + size) {
+    while(offset < elementEnd) {
         uint8_t t = data[offset];
         offset++;
 
         std::string name;
-        for(; offset < global + size; offset++) {
+        bool terminated = false;
+        for(; offset < elementEnd; offset++) {
             if(data[offset] == 0) {
                 offset++;
+                terminated = true;
                 break;
             }
             name.push_back(data[offset]);
         }
-
-        if(global == 225) {
-            global = 225;
+        if(!terminated) {
+            return Variant();
         }
 
         switch(t) {
             case BOOL: {
+                if(!payloadAvailable(offset, 1)) {
+                    return Variant();
+                }
                 uint8_t value = data[offset];
                 offset++;
 
                 appendProperty(result, (value) ? true : false, name);
             } break;
             case STRING: {
+                if(!payloadAvailable(offset, sizeof(uint32_t))) {
+                    return Variant();
+                }
                 uint32_t length;
                 memcpy(&length, &data[offset], sizeof(uint32_t));
                 offset += sizeof(uint32_t);
 
-                char *value = new char[length];
-                memcpy(value, &data[offset], length);
+                if(length == 0 || !payloadAvailable(offset, length) || data[offset + length - 1] != 0) {
+                    return Variant();
+                }
+                TString value(std::string(data.begin() + offset, data.begin() + offset + length - 1));
                 offset += length;
 
                 appendProperty(result, value, name);
-                delete []value;
             } break;
             case OBJECT: {
-                int32_t length;
+                if(!payloadAvailable(offset, sizeof(uint32_t))) {
+                    return Variant();
+                }
+                uint32_t length;
                 memcpy(&length, &data[offset], sizeof(uint32_t));
+                if(length < sizeof(uint32_t) + 1 || !payloadAvailable(offset, length)) {
+                    return Variant();
+                }
+                const uint32_t nestedEnd = offset + length;
 
-                Variant container  = parse(data, offset, MetaType::VARIANTMAP, false);
+                Variant container = parse(data, offset, MetaType::VARIANTMAP, false, nestedEnd);
+                if(!container.isValid() || offset != nestedEnd) {
+                    return Variant();
+                }
                 appendProperty(result, container, name);
             } break;
             case ARRAY: {
-                int32_t length;
+                if(!payloadAvailable(offset, sizeof(uint32_t))) {
+                    return Variant();
+                }
+                uint32_t length;
                 memcpy(&length, &data[offset], sizeof(uint32_t));
+                if(length < sizeof(uint32_t) + 1 || !payloadAvailable(offset, length)) {
+                    return Variant();
+                }
+                const uint32_t nestedEnd = offset + length;
 
-                Variant container  = parse(data, offset, MetaType::VARIANTLIST, false);
+                Variant container = parse(data, offset, MetaType::VARIANTLIST, false, nestedEnd);
+                if(!container.isValid() || offset != nestedEnd) {
+                    return Variant();
+                }
                 appendProperty(result, container, name);
             } break;
             case BINARY: {
+                if(!payloadAvailable(offset, sizeof(uint32_t) + sizeof(uint8_t))) {
+                    return Variant();
+                }
                 uint32_t length;
                 memcpy(&length, &data[offset],  sizeof(uint32_t));
                 offset += sizeof(uint32_t);
                 uint8_t sub;
                 memcpy(&sub, &data[offset],     sizeof(uint8_t));
                 offset++;
+                if(!payloadAvailable(offset, length)) {
+                    return Variant();
+                }
                 ByteArray value(data.begin() + offset, data.begin() + offset + length);
 
                 appendProperty(result, value, name);
                 offset += length;
             } break;
             case FLOAT: {
+                if(!payloadAvailable(offset, sizeof(float))) {
+                    return Variant();
+                }
                 float value;
                 memcpy(&value, &data[offset], sizeof(float));
                 offset += sizeof(float);
@@ -142,6 +185,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case INT32: {
+                if(!payloadAvailable(offset, sizeof(uint32_t))) {
+                    return Variant();
+                }
                 int32_t value;
                 memcpy(&value, &data[offset], sizeof(uint32_t));
                 offset += sizeof(uint32_t);
@@ -149,6 +195,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case VECTOR2: {
+                if(!payloadAvailable(offset, sizeof(Vector2))) {
+                    return Variant();
+                }
                 Vector2 value;
                 memcpy((void*)&value, &data[offset], sizeof(Vector2));
                 offset += sizeof(Vector2);
@@ -156,6 +205,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case VECTOR3: {
+                if(!payloadAvailable(offset, sizeof(Vector3))) {
+                    return Variant();
+                }
                 Vector3 value;
                 memcpy((void*)&value, &data[offset], sizeof(Vector3));
                 offset += sizeof(Vector3);
@@ -163,6 +215,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case VECTOR4: {
+                if(!payloadAvailable(offset, sizeof(Vector4))) {
+                    return Variant();
+                }
                 Vector4 value;
                 memcpy((void*)&value, &data[offset], sizeof(Vector4));
                 offset += sizeof(Vector4);
@@ -170,6 +225,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case MATRIX3: {
+                if(!payloadAvailable(offset, sizeof(Matrix3))) {
+                    return Variant();
+                }
                 Matrix3 value;
                 memcpy((void*)&value, &data[offset], sizeof(Matrix3));
                 offset += sizeof(Matrix3);
@@ -177,6 +235,9 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case MATRIX4: {
+                if(!payloadAvailable(offset, sizeof(Matrix4))) {
+                    return Variant();
+                }
                 Matrix4 value;
                 memcpy((void*)&value, &data[offset], sizeof(Matrix4));
                 offset += sizeof(Matrix4);
@@ -184,16 +245,24 @@ Variant parse(const ByteArray &data, uint32_t &offset, MetaType::Type type, bool
                 appendProperty(result, value, name);
             } break;
             case QUATERNION: {
+                if(!payloadAvailable(offset, sizeof(Quaternion))) {
+                    return Variant();
+                }
                 Quaternion value;
                 memcpy((void*)&value, &data[offset], sizeof(Quaternion));
                 offset += sizeof(Quaternion);
 
                 appendProperty(result, value, name);
             } break;
-            default: break;
+            default: return Variant();
         }
 
     }
+
+    if(offset != elementEnd || data[offset] != 0) {
+        return Variant();
+    }
+    ++offset;
 
     if(first && result.type() == MetaType::VARIANTLIST) {
         return result.value<VariantList>();
@@ -254,7 +323,7 @@ uint8_t type(const Variant &data) {
 */
 Variant Bson::load(const ByteArray &data, MetaType::Type type) {
     uint32_t offset = 0;
-    return parse(data, offset, type, true);
+    return parse(data, offset, type, true, static_cast<uint32_t>(data.size()));
 }
 /*!
     Returns serialized \a data as binary buffer.

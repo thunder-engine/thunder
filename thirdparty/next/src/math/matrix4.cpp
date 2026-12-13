@@ -17,6 +17,7 @@
 */
 
 #include "math/amath.h"
+#include <cmath>
 
 /*!
     \class Matrix4
@@ -283,7 +284,8 @@ areal Matrix4::determinant() const {
 */
 Matrix4 Matrix4::inverse() const {
     areal det = determinant();
-    if(det == 0.0f) {
+    // Use epsilon threshold to catch nearly-degenerate matrices
+    if(std::abs(det) < 1e-6f) {
         return Matrix4();
     }
 
@@ -398,6 +400,11 @@ void Matrix4::direction(const Vector3 &direction, const Vector3 &up) {
     \a aspect is the aspect ratio (width divided by height). \a znear and \a zfar set up the depth clipping planes.
 */
 Matrix4 Matrix4::perspective(areal fov, areal aspect, areal znear, areal zfar) {
+    // Validate parameters to avoid division by zero
+    if(fov <= 0.0f || fov >= 180.0f || aspect <= 0.0f || znear <= 0.0f || zfar <= znear) {
+        return Matrix4(); // Return identity matrix for invalid parameters
+    }
+
     float sine, cotangent;
     float radians = fov / 2 * DEG2RAD;
 
@@ -420,6 +427,11 @@ Matrix4 Matrix4::perspective(areal fov, areal aspect, areal znear, areal zfar) {
     Creates a view showing the area between \a left, \a right, \a top and \a bottom, with \a znear and \a zfar set up the depth clipping planes.
 */
 Matrix4 Matrix4::ortho(areal left, areal right, areal bottom, areal top, areal znear, areal zfar) {
+    // Validate parameters to avoid division by zero
+    if(left == right || bottom == top || znear == zfar) {
+        return Matrix4(); // Return identity matrix for invalid parameters
+    }
+
     Matrix4 result;
 
     result[0]  =  2.0f / (right - left);

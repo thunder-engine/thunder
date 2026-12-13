@@ -17,6 +17,7 @@
 */
 
 #include "standardpaths.h"
+#include <set>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -364,7 +365,11 @@ StringList StandardPaths::standardLocations(StandardLocation type) {
     }
 #endif
 
-    result.unique();
+    // Remove all duplicates (not just consecutive ones)
+    std::set<TString> seen;
+    result.remove_if([&seen](const TString &path) {
+        return !seen.insert(path).second;
+    });
     return result;
 }
 

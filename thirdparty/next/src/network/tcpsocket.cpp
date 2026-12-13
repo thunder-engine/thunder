@@ -44,6 +44,12 @@ TcpSocket::TcpSocket(bool ssl) :
 
     m_socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
+    // Check if socket creation failed.
+    if(m_socket == -1) {
+        m_socket = 0; // Mark as invalid.
+        return;
+    }
+
     if(ssl) {
         static SSL_CTX *ctx = nullptr;
         if(ctx == nullptr) {
@@ -62,10 +68,23 @@ TcpSocket::TcpSocket(bool ssl) :
     }
 }
 
+TcpSocket::~TcpSocket() {
+    if(m_ssl) {
+        SSL_shutdown(m_ssl);
+        SSL_free(m_ssl);
+        m_ssl = nullptr;
+    }
+}
+
 bool TcpSocket::connect(const NetworkAddress &address) {
+    // Check if socket is valid.
+    if(m_socket == 0) {
+        return false;
+    }
+
     sockaddr_in addr;
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = address.toIPv4Adress();
+    addr.sin_addr.s_addr = address.toIPv4Address();
     addr.sin_port = htons(address.port());
 
     bool result = ::connect(m_socket, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) == 0;
@@ -73,6 +92,8 @@ bool TcpSocket::connect(const NetworkAddress &address) {
         int err = SSL_connect(m_ssl);
         if(err <= 0) {
             aDebug() << "Error creating SSL connection:" << ERR_error_string(err, 0);
+            // SSL handshake failed: return false to indicate connection failure.
+            return false;
         }
     }
 
@@ -84,15 +105,35 @@ void TcpSocket::disconnect() {
 }
 
 uint64_t TcpSocket::read(ByteArray &data) {
-    if(m_ssl) {
-        return SSL_read(m_ssl, reinterpret_cast<char *>(data.data()), data.size());
+    // Check if socket is valid.
+    if(m_socket == 0) {
+        return 0;
     }
-    return ::recv(m_socket, reinterpret_cast<char *>(data.data()), data.size(), 0);
+
+    int result;
+    if(m_ssl) {
+        result = SSL_read(m_ssl, reinterpret_cast<char *>(data.data()), data.size());
+    } else {
+        result = ::recv(m_socket, reinterpret_cast<char *>(data.data()), data.size(), 0);
+    }
+
+    // Return 0 on error instead of -1 cast to uint64_t.
+    return (result < 0) ? 0 : static_cast<uint64_t>(result);
 }
 
 uint64_t TcpSocket::write(const ByteArray &data) {
-    if(m_ssl) {
-        return SSL_write(m_ssl, reinterpret_cast<const char *>(data.data()), data.size());
+    // Check if socket is valid.
+    if(m_socket == 0) {
+        return 0;
     }
-    return ::send(m_socket, reinterpret_cast<const char *>(data.data()), data.size(), 0);
+
+    int result;
+    if(m_ssl) {
+        result = SSL_write(m_ssl, reinterpret_cast<const char *>(data.data()), data.size());
+    } else {
+        result = ::send(m_socket, reinterpret_cast<const char *>(data.data()), data.size(), 0);
+    }
+
+    // Return 0 on error instead of -1 cast to uint64_t.
+    return (result < 0) ? 0 : static_cast<uint64_t>(result);
 }

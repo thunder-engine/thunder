@@ -8,6 +8,7 @@ typedef struct ssl_st SSL;
 class NEXT_LIBRARY_EXPORT TcpSocket : public Socket {
 public:
     TcpSocket(bool ssl);
+    ~TcpSocket();
 
     bool connect(const NetworkAddress &address);
 

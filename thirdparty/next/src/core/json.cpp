@@ -66,6 +66,9 @@ void appendProperty(VariantStack &s, const Variant &data, const TString &name) {
 inline TString readString(const TString &data, uint32_t &it) {
     PROFILE_FUNCTION();
     uint32_t s  = ++it;
+    if(s >= data.length()) {
+        return TString();
+    }
     char c = data.at(s);
     while(it < data.length() && c != '"') {
         c = data.at(++it);
@@ -83,7 +86,7 @@ inline bool isSpace(uint8_t c) {
 
 inline void skipSpaces(const char *data, uint32_t &it) {
     PROFILE_FUNCTION();
-    while(isSpace(data[it])) {
+    while(data[it] != 0 && isSpace(data[it])) {
         it++;
     }
 }

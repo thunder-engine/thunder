@@ -22,6 +22,8 @@
 #include "bson.h"
 #include "json.h"
 
+#include <cstring>
+
 namespace NextSuite {
 
     class SerializationTest : public ::testing::Test {
@@ -71,5 +73,26 @@ namespace NextSuite {
         var1["bin"] = bin;
 
         ASSERT_TRUE(Variant(var1) == Bson::load(Bson::save(var1), MetaType::VARIANTMAP));
+    }
+
+    TEST_F(SerializationTest, Bson_RejectsInvalidDocumentBounds) {
+        EXPECT_FALSE(Bson::load({0x04, 0x00, 0x00, 0x00}, MetaType::VARIANTMAP).isValid());
+
+        VariantMap child;
+        VariantMap root;
+        root["child"] = child;
+        ByteArray bytes = Bson::save(root);
+        const uint32_t rootSize = static_cast<uint32_t>(bytes.size());
+        uint32_t nestedOffset = sizeof(uint32_t) + 1;
+        while(nestedOffset < rootSize && bytes[nestedOffset] != 0) {
+            ++nestedOffset;
+        }
+        ++nestedOffset;
+        ASSERT_LE(nestedOffset + sizeof(uint32_t), rootSize);
+
+        const uint32_t invalidNestedSize = rootSize;
+        std::memcpy(&bytes[nestedOffset], &invalidNestedSize, sizeof(invalidNestedSize));
+        bytes.insert(bytes.end(), 8, 0);
+        EXPECT_FALSE(Bson::load(bytes, MetaType::VARIANTMAP).isValid());
     }
 }

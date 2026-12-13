@@ -146,7 +146,7 @@ bool AABBox::intersect(const Vector3 &position, areal radius) const {
 bool AABBox::intersect(const Plane &plane) const {
     float d = plane.normal.dot(center) - plane.d;
 
-    return (d < -radius);
+    return (abs(d) <= radius);
 }
 /*!
     Returns true if this bounding box is equal to given bounding \a box; otherwise returns false.
@@ -225,18 +225,30 @@ const AABBox AABBox::operator*(const Matrix4 &matrix) const {
 const AABBox AABBox::operator*(const Quaternion &quaternion) const {
     AABBox result;
 
-    Vector3 rotPoints[4]  = {
-        (quaternion * Vector3(-extent.x, extent.y, -extent.z)).abs(),
-        (quaternion * Vector3(-extent.x, extent.y,  extent.z)).abs(),
-        (quaternion * Vector3( extent.x, extent.y,  extent.z)).abs(),
-        (quaternion * Vector3( extent.x, extent.y, -extent.z)).abs()
+    // Transform all 8 vertices of the AABB and find the new extents
+    Vector3 corners[8] = {
+        Vector3(-extent.x, -extent.y, -extent.z),
+        Vector3(-extent.x, -extent.y,  extent.z),
+        Vector3(-extent.x,  extent.y, -extent.z),
+        Vector3(-extent.x,  extent.y,  extent.z),
+        Vector3( extent.x, -extent.y, -extent.z),
+        Vector3( extent.x, -extent.y,  extent.z),
+        Vector3( extent.x,  extent.y, -extent.z),
+        Vector3( extent.x,  extent.y,  extent.z)
     };
 
-    result.center = center;
-    result.extent = Vector3(MAX(rotPoints[0].x, MAX(rotPoints[1].x, MAX(rotPoints[2].x, rotPoints[3].x))),
-                            MAX(rotPoints[0].y, MAX(rotPoints[1].y, MAX(rotPoints[2].y, rotPoints[3].y))),
-                            MAX(rotPoints[0].z, MAX(rotPoints[1].z, MAX(rotPoints[2].z, rotPoints[3].z))));
+    areal minX =  FLT_MAX, minY =  FLT_MAX, minZ =  FLT_MAX;
+    areal maxX = -FLT_MAX, maxY = -FLT_MAX, maxZ = -FLT_MAX;
 
+    for(int i = 0; i < 8; ++i) {
+        Vector3 p = quaternion * corners[i];
+        minX = MIN(minX, p.x); maxX = MAX(maxX, p.x);
+        minY = MIN(minY, p.y); maxY = MAX(maxY, p.y);
+        minZ = MIN(minZ, p.z); maxZ = MAX(maxZ, p.z);
+    }
+
+    result.center = center;
+    result.extent = Vector3((maxX - minX) * 0.5f, (maxY - minY) * 0.5f, (maxZ - minZ) * 0.5f);
     result.radius = result.extent.length();
 
     return result;

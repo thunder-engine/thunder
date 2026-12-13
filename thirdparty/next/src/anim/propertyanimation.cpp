@@ -46,7 +46,9 @@ PropertyAnimation::PropertyAnimation() :
 }
 
 PropertyAnimation::~PropertyAnimation() {
-    if(m_property.isValid()) {
+    // Only write to property if both object and property are valid
+    // This prevents writing to a destroyed object
+    if(m_object && m_property.isValid()) {
         m_property.write(m_object, m_default);
     }
 }

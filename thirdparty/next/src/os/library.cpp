@@ -146,7 +146,7 @@ bool LibraryPrivate::loadWindows() {
 
 bool LibraryPrivate::unloadWindows() {
     if(m_hints & Library::PreventUnloadHint) {
-        m_handle = nullptr;
+        // Keep the handle but mark as not loaded to prevent actual unloading
         m_loaded = false;
         return true;
     }
@@ -235,7 +235,7 @@ bool LibraryPrivate::loadApple() {
 
 bool LibraryPrivate::unloadApple() {
     if(m_hints & Library::PreventUnloadHint) {
-        m_handle = nullptr;
+        // Keep the handle but mark as not loaded to prevent actual unloading
         m_loaded = false;
         return true;
     }
@@ -303,7 +303,7 @@ bool LibraryPrivate::loadLinux() {
 
 bool LibraryPrivate::unloadLinux() {
     if(m_hints & Library::PreventUnloadHint) {
-        m_handle = nullptr;
+        // Keep the handle but mark as not loaded to prevent actual unloading
         m_loaded = false;
         return true;
     }

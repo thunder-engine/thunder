@@ -167,24 +167,24 @@ namespace NextSuite {
         Object::connect(&obj2, _SIGNAL(signal(int)), &obj3, _SLOT(setSlot(int)));
 
         {
-            ASSERT_TRUE(obj3.m_bSlot == 0);
+            ASSERT_TRUE(obj3.m_bSlot == false);
             obj2.signal(1);
 
             processEvents(obj1);
             processEvents(obj2);
             processEvents(obj3);
 
-            ASSERT_TRUE(obj3.m_bSlot == 1);
+            ASSERT_TRUE(obj3.m_bSlot == true);
         }
         {
-            ASSERT_TRUE(obj3.m_bSlot == 1);
+            ASSERT_TRUE(obj3.m_bSlot == true);
             obj1.signal(0);
 
             processEvents(obj1);
             processEvents(obj2);
             processEvents(obj3);
 
-            ASSERT_TRUE(obj3.m_bSlot == 0);
+            ASSERT_TRUE(obj3.m_bSlot == false);
         }
     }
 
