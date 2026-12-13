@@ -76,10 +76,13 @@ public:
     bool setMenuBar(NativeMenuBar *menuBar);
     void toggleFullscreen();
     void setSize(int32_t width, int32_t height) const;
+    void setPosition(int32_t x, int32_t y) const;
+    void getPosition(int32_t &x, int32_t &y) const;
     void setFlags(uint32_t flags) const;
 
     int32_t width() const;
     int32_t height() const;
+    bool isMaximized() const;
     bool isWindowed() const;
     bool isVSync() const;
     bool usesNoOpenGL() const;
