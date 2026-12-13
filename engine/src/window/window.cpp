@@ -563,6 +563,22 @@ void Window::setSize(int32_t width, int32_t height) const {
     }
 }
 
+/*! Sets the native window position in screen coordinates. */
+void Window::setPosition(int32_t x, int32_t y) const {
+    if(m_handle) {
+        glfwSetWindowPos(m_handle, x, y);
+    }
+}
+
+/*! Returns the native window position in screen coordinates. */
+void Window::getPosition(int32_t &x, int32_t &y) const {
+    x = 0;
+    y = 0;
+    if(m_handle) {
+        glfwGetWindowPos(m_handle, &x, &y);
+    }
+}
+
 /*! 
     Applies window mode and presentation \a flags independently of the window size.
 */
@@ -607,6 +623,11 @@ int32_t Window::width() const {
 /*! Returns the configured window height in pixels. */
 int32_t Window::height() const {
     return m_height;
+}
+
+/*! Returns whether the native window is maximized. */
+bool Window::isMaximized() const {
+    return m_handle && glfwGetWindowAttrib(m_handle, GLFW_MAXIMIZED) == GLFW_TRUE;
 }
 
 /*! Returns whether the window is in windowed mode. */

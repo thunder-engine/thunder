@@ -23,7 +23,7 @@
 #include <QCloseEvent>
 #include <QDirIterator>
 
-#include <json.h>
+
 #include <timer.h>
 #include <log.h>
 #include <url.h>
@@ -185,7 +185,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
             }
         }
 
-        Settings::setQtValue(str.data(), Json::save(editors).data());
+        Settings::setProjectValue(str.data(), Variant(editors));
 
         // Save workspace
         Settings::setQtValue(gGeometry, saveGeometry());
@@ -371,9 +371,9 @@ void MainWindow::onImportFinished() {
         }
     }
     // Open the same editors with documents from the last session
-    QVariant map = Settings::qtValue(Editor::project()->projectId().data());
-    if(map.isValid()) {
-        VariantList editors = Json::load(map.toString().toStdString()).toList();
+    const Variant savedEditors = Settings::projectValue(Editor::project()->projectId().data());
+    if(savedEditors.type() == MetaType::VARIANTLIST) {
+        VariantList editors = savedEditors.toList();
         if(!editors.empty()) {
             for(auto &it : editors) {
                 VariantList params = it.toList();
