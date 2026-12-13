@@ -1,13 +1,13 @@
 #include "legacyparticleedit.h"
 #include "ui_legacyparticleedit.h"
 
-#include <QSettings>
 #include <QToolButton>
 #include <QMenu>
 
 #include <global.h>
 
 #include <viewport/legacycameracontroller.h>
+#include <editor/settings.h>
 #include <editor/legacyeditorgadget.h>
 
 #include <components/world.h>
@@ -132,16 +132,14 @@ void LegacyParticleEdit::timerEvent(QTimerEvent *) {
 }
 
 void LegacyParticleEdit::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("effects.geometry");
+    QVariant value = Settings::qtValue("effects.geometry");
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }
 }
 
 void LegacyParticleEdit::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("effects.geometry", ui->splitter->saveState());
+    Settings::setQtValue("effects.geometry", ui->splitter->saveState());
 }
 
 StringList LegacyParticleEdit::suffixes() const {

@@ -19,7 +19,6 @@
 #include "ui_mainwindow.h"
 
 #include <QFile>
-#include <QSettings>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDirIterator>
@@ -33,6 +32,7 @@
 #include <message.h>
 
 #include <editor/legacyasseteditor.h>
+#include <editor/settings.h>
 
 // Misc
 #include "managers/assetimporter/importqueue.h"
@@ -163,8 +163,6 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 
     TString str = Editor::project()->projectId();
     if(!str.isEmpty()) {
-        QSettings settings(COMPANY_NAME, EDITOR_NAME);
-
         // Save status for open editors
         VariantList editors;
 
@@ -187,12 +185,12 @@ void MainWindow::closeEvent(QCloseEvent *event) {
             }
         }
 
-        settings.setValue(str.data(), Json::save(editors).data());
+        Settings::setQtValue(str.data(), Json::save(editors).data());
 
         // Save workspace
-        settings.setValue(gGeometry, saveGeometry());
-        settings.setValue(gWindows, ui->toolWidget->saveState());
-        settings.setValue(gWorkspace, m_currentWorkspace);
+        Settings::setQtValue(gGeometry, saveGeometry());
+        Settings::setQtValue(gWindows, ui->toolWidget->saveState());
+        Settings::setQtValue(gWorkspace, m_currentWorkspace);
     }
 
     QApplication::quit();
@@ -357,12 +355,11 @@ void MainWindow::onImportFinished() {
         connect(action, SIGNAL(triggered(bool)), this, SLOT(onToolWindowActionToggled(bool)));
     }
 
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
     // Load last session state
-    m_currentWorkspace = settings.value(gWorkspace, m_currentWorkspace).toString();
+    m_currentWorkspace = Settings::qtValue(gWorkspace, m_currentWorkspace).toString();
     ui->toolPanel->setVisible(true);
     ui->toolWidget->setVisible(true);
-    QVariant windows = settings.value(gWindows);
+    QVariant windows = Settings::qtValue(gWindows);
     if(!windows.isValid() || !ui->toolWidget->restoreState(windows)) {
         on_actionReset_Workspace_triggered();
     } else {
@@ -374,7 +371,7 @@ void MainWindow::onImportFinished() {
         }
     }
     // Open the same editors with documents from the last session
-    QVariant map = settings.value(Editor::project()->projectId().data());
+    QVariant map = Settings::qtValue(Editor::project()->projectId().data());
     if(map.isValid()) {
         VariantList editors = Json::load(map.toString().toStdString()).toList();
         if(!editors.empty()) {
@@ -518,8 +515,7 @@ void MainWindow::findWorkspaces(const QString &dir) {
 }
 
 void MainWindow::resetGeometry() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    restoreGeometry(settings.value(gGeometry).toByteArray());
+    restoreGeometry(Settings::qtValue(gGeometry).toByteArray());
 }
 
 void MainWindow::onBuildProject() {

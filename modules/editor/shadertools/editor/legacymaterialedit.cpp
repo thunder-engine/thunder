@@ -1,8 +1,6 @@
 #include "legacymaterialedit.h"
 #include "ui_legacymaterialedit.h"
 
-#include <QSettings>
-
 #include <engine.h>
 #include <pipelinetask.h>
 #include <pipelinecontext.h>
@@ -18,6 +16,7 @@
 #include <resources/mesh.h>
 
 #include <viewport/legacycameracontroller.h>
+#include <editor/settings.h>
 #include <editor/undostack.h>
 #include <editor/legacyeditorgadget.h>
 
@@ -146,16 +145,14 @@ LegacyMaterialEdit::~LegacyMaterialEdit() {
 }
 
 void LegacyMaterialEdit::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("material.geometry");
+    QVariant value = Settings::qtValue("material.geometry");
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }
 }
 
 void LegacyMaterialEdit::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("material.geometry", ui->splitter->saveState());
+    Settings::setQtValue("material.geometry", ui->splitter->saveState());
 }
 
 StringList LegacyMaterialEdit::suffixes() const {

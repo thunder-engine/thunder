@@ -113,18 +113,24 @@ void ProjectSettings::loadPlatforms() {
 void ProjectSettings::loadSettings() {
     blockSignals(true);
 
+    bool shouldSaveProjectId = false;
     File file(m_projectPath);
     if(file.open(File::Read)) {
-        VariantMap object = Json::load(file.readAll()).toMap();
+        const Variant loadedSettings = Json::load(file.readAll());
+        VariantMap object = loadedSettings.toMap();
         file.close();
 
         m_projectId = Uuid::createUuid().toString();
+        bool hasProjectId = false;
 
         for(const auto &it : object) {
             TString name = it.first;
             name.remove('_');
             name[0] = std::tolower(name[0]);
 
+            if(name == "projectId" && !it.second.toString().isEmpty()) {
+                hasProjectId = true;
+            }
             setProperty(name.data(), it.second);
         }
         {
@@ -154,9 +160,13 @@ void ProjectSettings::loadSettings() {
                 }
             }
         }
+        shouldSaveProjectId = loadedSettings.type() == MetaType::VARIANTMAP && !hasProjectId;
     }
 
     blockSignals(false);
+    if(shouldSaveProjectId) {
+        saveSettings();
+    }
 }
 
 /*!

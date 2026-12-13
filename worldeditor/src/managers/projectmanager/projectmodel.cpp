@@ -17,7 +17,6 @@
 */
 #include "projectmodel.h"
 
-#include <QSettings>
 #include <QApplication>
 #include <QFont>
 #include <QDir>
@@ -29,6 +28,7 @@
 #include <json.h>
 #include <log.h>
 #include <standardpaths.h>
+#include <editor/settings.h>
 
 #include <algorithm>
 
@@ -37,12 +37,7 @@ namespace {
     const char *gRecentProjectsFile("recent_projects.json");
 
     void syncRecentProjectsFile(const TString &preferredProject) {
-        QSettings settings(COMPANY_NAME, EDITOR_NAME);
-        settings.sync();
-        if(settings.status() != QSettings::NoError) {
-            aWarning() << "Unable to read the World Editor project history from settings.";
-        }
-        const QStringList legacyProjects = settings.value(gProjects).toStringList();
+        const QStringList legacyProjects = Settings::qtValue(gProjects).toStringList();
 
         const TString configDirectory = StandardPaths::appendOrganizationAndApp(
                     StandardPaths::writableLocation(StandardPaths::ConfigLocation),
@@ -118,8 +113,7 @@ StringList ProjectModel::s_list;
 ProjectModel::ProjectModel() :
         QAbstractListModel() {
 
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value(gProjects);
+    QVariant value = Settings::qtValue(gProjects);
     if(value.isValid()) {
         for(auto &it : value.toStringList()) {
             TString path(it.toStdString());
@@ -194,12 +188,7 @@ void ProjectModel::addProject(const TString &path) {
     for(auto &it : removeDuplicatesManual(s_list)) {
         list << it.data();
     }
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue(gProjects, list);
-    settings.sync();
-    if(settings.status() != QSettings::NoError) {
-        aWarning() << "Unable to save the World Editor project history to settings.";
-    }
+    Settings::setQtValue(gProjects, list);
     syncRecentProjectsFile(path);
 }
 

@@ -21,7 +21,6 @@
 #include <QMenu>
 #include <QSortFilterProxyModel>
 #include <QStyledItemDelegate>
-#include <QSettings>
 #include <QWidgetAction>
 #include <QLabel>
 #include <QMimeData>
@@ -30,6 +29,7 @@
 
 #include <global.h>
 #include <url.h>
+#include <editor/settings.h>
 #include <file.h>
 #include <aprocess.h>
 #include <filedialog.h>
@@ -295,16 +295,14 @@ ContentBrowser::~ContentBrowser() {
 }
 
 void ContentBrowser::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("content.geometry");
+    QVariant value = Settings::qtValue("content.geometry");
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }
 }
 
 void ContentBrowser::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("content.geometry", ui->splitter->saveState());
+    Settings::setQtValue("content.geometry", ui->splitter->saveState());
 }
 
 QWidget *ContentBrowser::commitRevert() {

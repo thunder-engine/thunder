@@ -11,9 +11,9 @@
 
 #include <viewport/legacycameracontroller.h>
 #include <editor/legacyeditorgadget.h>
+#include <editor/settings.h>
 
 #include <QToolButton>
-#include <QSettings>
 
 #include "renamedialog.h"
 #include "../actions/addvariable.h"
@@ -133,16 +133,14 @@ LegacyAnimationControllerEdit::~LegacyAnimationControllerEdit() {
 }
 
 void LegacyAnimationControllerEdit::readSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    QVariant value = settings.value("animation.geometry");
+    QVariant value = Settings::qtValue("animation.geometry");
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }
 }
 
 void LegacyAnimationControllerEdit::writeSettings() {
-    QSettings settings(COMPANY_NAME, EDITOR_NAME);
-    settings.setValue("animation.geometry", ui->splitter->saveState());
+    Settings::setQtValue("animation.geometry", ui->splitter->saveState());
 }
 
 void LegacyAnimationControllerEdit::timerEvent(QTimerEvent *) {
