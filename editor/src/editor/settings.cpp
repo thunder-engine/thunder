@@ -116,7 +116,7 @@ namespace {
                     if(!encodeValue(it.value(), item)) {
                         return false;
                     }
-                    map[encodeText(toTString(it.key()))] = item;
+                    map[toTString(it.key())] = item;
                 }
                 payload = map;
             } break;
@@ -205,7 +205,7 @@ namespace {
                 if(!decodeValue(entry.second, item)) {
                     return false;
                 }
-                map[toQString(decodeText(entry.first))] = item;
+                map[toQString(entry.first)] = item;
             }
             value = map;
         } else {
@@ -239,11 +239,6 @@ namespace {
             return SettingsFileState::Error;
         }
         settings = data.toMap();
-        VariantMap decodedSettings;
-        for(const auto &entry : settings) {
-            decodedSettings[decodeText(entry.first)] = entry.second;
-        }
-        settings = decodedSettings;
         return SettingsFileState::Loaded;
     }
 
@@ -260,11 +255,7 @@ namespace {
             aWarning() << "Unable to write settings file:" << path.toStdString();
             return false;
         }
-        VariantMap encodedSettings;
-        for(const auto &entry : settings) {
-            encodedSettings[encodeText(entry.first)] = entry.second;
-        }
-        const TString serialized = Json::save(Variant(encodedSettings), 0);
+        const TString serialized = Json::save(Variant(settings), 0);
         const QByteArray data(serialized.data(), serialized.length());
         if(file.write(data) != data.size() || !file.commit()) {
             aWarning() << "Unable to save settings file:" << path.toStdString();
