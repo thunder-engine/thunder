@@ -76,7 +76,7 @@ void ComboBox::showMenu() {
     if(menu) {
         setCorners(Vector4(0, 0, gCorner, gCorner));
 
-        menu->setSize(Vector2(this->size().x, menu->size().y));
+        menu->setMinimumWidth(this->size().x);
         menu->show(Vector2());
         Vector4 corners = menu->corners();
         corners.z = corners.w = 0.0f;

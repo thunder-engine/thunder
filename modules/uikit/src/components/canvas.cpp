@@ -627,6 +627,7 @@ void Canvas::draw(CommandBuffer *buffer) {
             }
             m_drawingTopMost = false;
         }
+        drawOverlay(m_buffer);
         m_dirty = false;
     }
 
@@ -820,6 +821,10 @@ RenderTarget *Canvas::renderTarget() const {
     return m_target;
 }
 
+void Canvas::drawOverlay(CommandBuffer *buffer) {
+    A_UNUSED(buffer);
+}
+
 Canvas *Canvas::canvas() {
     return this;
 }
@@ -935,9 +940,7 @@ void Canvas::resolveStyleSheet(Widget *widget) {
     if(m_styleSheet) {
         m_styleSheet->resolve(widget);
         for(auto it : widget->childWidgets()) {
-            if(!it->isSubWidget()) {
-                resolveStyleSheet(it);
-            }
+            resolveStyleSheet(it);
         }
     }
 }

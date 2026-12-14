@@ -187,7 +187,9 @@ void Widget::setStyle(const TString &style) {
 
     if(m_canvas) {
         StyleSheet *sheet = m_canvas->styleSheet();
-        sheet->resolve(this);
+        if(sheet) {
+            sheet->resolve(this);
+        }
     }
 }
 /*!

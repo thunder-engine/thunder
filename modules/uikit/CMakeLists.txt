@@ -17,16 +17,14 @@ set(${PROJECT_NAME}_incPaths
     "includes"
     "includes/resources"
     "includes/components"
-    "includes/editor"
-    "includes/editor/tools"
     "../../common"
     "../../engine/includes"
     "../../engine/includes/resources"
     "../../engine/includes/components"
-    "../../editor/includes"
     "../../thirdparty/next/inc"
     "../../thirdparty/next/inc/math"
     "../../thirdparty/next/inc/core"
+    "../../thirdparty/next/inc/os"
     "../../thirdparty/pugixml/src"
     "../../thirdparty/cssparser/include"
 )
@@ -40,14 +38,6 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../.. FILES ${${PROJECT_NAME}_srcF
 
 # Dynamic Library
 if(desktop)
-    set(CMAKE_AUTOUIC ON)
-
-    file(GLOB MOC_HEADERS
-        "includes/converters/*.h"
-        "includes/editor/*.h"
-        "includes/editor/tools/*.h"
-    )
-
     # This path is only needed on the BSDs
     if(UNIX AND NOT APPLE AND NOT LINUX)
         set(${PROJECT_NAME}_incPaths
@@ -58,17 +48,13 @@ if(desktop)
         )
     endif()
 
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
-        ${MOC_SRCS}
         ${${PROJECT_NAME}_srcFiles}
     )
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         next-editor
         engine-editor
-        editor
         Qt::Core
         Qt::Gui
         Qt::Widgets
@@ -145,6 +131,8 @@ if(desktop)
         "includes/resources/uidocument.h"
         DESTINATION "${INC_PATH}/engine"
     )
+
+    add_subdirectory(formeditor)
 
 endif()
 

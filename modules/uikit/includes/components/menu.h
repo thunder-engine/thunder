@@ -78,6 +78,8 @@ public:
     TString itemText(int index);
     void setItemText(int index, const TString &text);
 
+    void setMinimumWidth(float width);
+
     Sprite *itemIcon(int index);
     void setItemIcon(int index, Sprite *icon);
 
