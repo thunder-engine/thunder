@@ -4,19 +4,13 @@
 	"md5": "",
 	"meta": {
 		"Icon": {
-			"borderMax": {
-				"Vector2": [0.000000,0.000000]
-			},
-			"borderMin": {
-				"Vector2": [0.000000,0.000000]
-			},
 			"max": {
 				"Vector2": [16.000000,16.000000]
 			},
 			"min": {
 				"Vector2": [0.000000,0.000000]
 			},
-			"mode": 1,
+			"mode": 0,
 			"pivot": {
 				"Vector2": [0.500000,0.500000]
 			}
@@ -34,9 +28,9 @@
 		"Icon": [
 			"{060214f4-d9a3-437e-aee2-d1a4a2db2ff8}",
 			"Sprite",
-			363445533
+			854775278
 		]
 	},
 	"type": "Texture",
-	"version": 11
+	"version": 12
 }

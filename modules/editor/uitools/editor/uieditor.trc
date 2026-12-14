@@ -4,6 +4,6 @@
         <file>templates/UIDocument.ui</file>
     </group>
 	<group prefix=".editor" convert="true">
-        <file>../../../../worldeditor/bin/editor/textures/ui.png</file>
+        <file>resources/ui.png</file>
 	</group>
 </TRC>
