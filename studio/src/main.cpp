@@ -29,8 +29,6 @@
 
 #include "main/mainwindow.h"
 
-#include <crtdbg.h>
-
 int main(int argc, char *argv[]) {
     Engine::setOrganizationName(COMPANY_NAME);
     Engine::setApplicationName(EDITOR_NAME);
