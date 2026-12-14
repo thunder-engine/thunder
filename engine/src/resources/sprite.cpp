@@ -180,7 +180,10 @@ int Sprite::mode() const {
 }
 
 void Sprite::setMode(int mode) {
-    m_mode = mode;
+    if(m_mode != mode) {
+        m_mode = mode;
+        m_dirtyMesh = true;
+    }
 }
 
 void composeSliced(Mesh *mesh, Vector2 &size) {

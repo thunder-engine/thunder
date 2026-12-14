@@ -113,6 +113,17 @@ void Gizmos::drawWireBatch(CommandBuffer *buffer) {
         buffer->drawMesh(s_wire, 0, Material::Translucent, *s_gizmoMaterial);
     }
 }
+
+void Gizmos::render(CommandBuffer *buffer) {
+    if(!buffer) {
+        return;
+    }
+
+    init();
+    drawSpriteBatch(buffer);
+    drawWireBatch(buffer);
+    drawSolidBatch(buffer);
+}
 /*!
     Draws a solid box with specified \a center, \a size and \a color in the 3D space.
     Parameter \a transform can be used to move, rotate and scale this box.
