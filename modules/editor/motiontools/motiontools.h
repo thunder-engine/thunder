@@ -6,6 +6,7 @@
 class MotionTools : public Module {
 public:
     MotionTools(Engine *engine);
+    ~MotionTools() override;
 
     const char *metaInfo() const override;
 

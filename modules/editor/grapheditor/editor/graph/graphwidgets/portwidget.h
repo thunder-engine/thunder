@@ -22,6 +22,7 @@ public:
 
     NodePort *port() const;
     void setNodePort(NodePort *port);
+    void setLabelVisible(bool visible);
 
     Frame *knob() const;
 

@@ -36,7 +36,10 @@ public:
     static void syncRecentProjects();
 
 protected:
+    static void loadProjects();
+
     static StringList s_list;
+    static bool s_loaded;
 
     mutable std::map<TString, QImage> m_iconCache;
 };

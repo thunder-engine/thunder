@@ -4,6 +4,7 @@
 
 #include <QFile>
 
+#include <file.h>
 #include <url.h>
 
 #include <pugixml.hpp>
@@ -37,10 +38,21 @@ void CustomModule::getOperations(std::vector<OperationData> &operations) const {
 void CustomModule::load(const TString &path) {
     m_path = path;
 
-    QFile file(path.data());
-    if(file.open(QFile::ReadOnly | QFile::Text)) {
-        pugi::xml_document doc;
-        if(doc.load_string(file.readAll().data()).status == pugi::status_ok) {
+    pugi::xml_document doc;
+    File file(path);
+    bool loaded = false;
+    if(file.open(File::Read | File::Text)) {
+        ByteArray data = file.readAll();
+        loaded = doc.load_buffer(data.data(), data.size()).status == pugi::status_ok;
+    } else {
+        QFile qtFile(path.data());
+        if(qtFile.open(QFile::ReadOnly | QFile::Text)) {
+            QByteArray data = qtFile.readAll();
+            loaded = doc.load_buffer(data.constData(), static_cast<size_t>(data.size())).status == pugi::status_ok;
+        }
+    }
+    if(loaded) {
+        if(doc.document_element()) {
             pugi::xml_node function = doc.document_element();
 
             TString moduleName = Url(function.attribute(gName).as_string()).baseName();

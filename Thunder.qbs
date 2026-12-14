@@ -8,6 +8,7 @@ Project {
     property string COMPANY_NAME: "ThunderEngine"
     property string EDITOR_NAME: "WorldEditor"
     property string BUILDER_NAME: "Builder"
+    property string STUDIO_NAME: "Studio"
 
     property string bundle: {
         if(qbs.targetOS.contains("darwin")) {
@@ -23,8 +24,8 @@ Project {
             if(qbs.targetOS.contains("darwin") || qbs.targetOS.contains("android")) {
                 arch = "arm64"
             } else {
-				arch = "x86_64"
-			}
+                arch = "x86_64"
+            }
         }
         return qbs.targetOS[0] + "/" + arch
     }
@@ -80,6 +81,7 @@ Project {
         var result  = [
             "COMPANY_NAME=\"" + COMPANY_NAME + "\"",
             "EDITOR_NAME=\"" + EDITOR_NAME + "\"",
+            "STUDIO_NAME=\"" + STUDIO_NAME + "\"",
             "BUILDER_NAME=\"" + BUILDER_NAME + "\"",
             "SDK_VERSION=\"" + probe.SDK_VERSION + "\"",
             "REVISION=\"" + probe.REVISION + "\"",
@@ -97,6 +99,7 @@ Project {
         "worldeditor/worldeditor.qbs",
         "builder/builder.qbs",
         "build/install.qbs",
-        "tests/tests.qbs"
+        "tests/tests.qbs",
+        "studio/studio.qbs",
     ]
 }

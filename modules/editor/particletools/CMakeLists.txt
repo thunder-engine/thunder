@@ -4,6 +4,7 @@ project(particletools)
 
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
+    "generated/*.cpp"
     "converter/*.cpp"
     "converter/modules/*.cpp"
     "editor/*.cpp"

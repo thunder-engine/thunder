@@ -33,104 +33,121 @@
 #include <algorithm>
 
 const char *gProjects("launcher.projects");
+const char *gRecentProjectsFile("recent_projects.json");
+
 namespace {
-    const char *gRecentProjectsFile("recent_projects.json");
-
-    void syncRecentProjectsFile(const TString &preferredProject) {
-        const QStringList legacyProjects = Settings::qtValue(gProjects).toStringList();
-
+    QString recentProjectsFilePath() {
         const TString configDirectory = StandardPaths::appendOrganizationAndApp(
                     StandardPaths::writableLocation(StandardPaths::ConfigLocation),
                     COMPANY_NAME,
                     EDITOR_NAME);
         if(configDirectory.isEmpty()) {
             aWarning() << "Unable to determine the application configuration directory.";
-            return;
+            return QString();
         }
 
         const QString directory = QString::fromUtf8(configDirectory.data());
         if(!QDir().mkpath(directory)) {
             aWarning() << "Unable to create the application configuration directory:" << configDirectory;
-            return;
+            return QString();
         }
-        const QString recentProjectsPath = QDir(directory).filePath(gRecentProjectsFile);
+        return QDir(directory).filePath(gRecentProjectsFile);
+    }
 
+    void appendUnique(StringList &projects, const TString &path) {
+        if(!path.isEmpty() && std::find(projects.begin(), projects.end(), path) == projects.end()) {
+            projects.push_back(path);
+        }
+    }
+
+    StringList readRecentProjectsFile(const QString &path) {
         StringList projects;
-        auto appendProject = [&projects](const TString &path) {
-            if(!path.isEmpty() && File::exists(path) &&
-               std::find(projects.begin(), projects.end(), path) == projects.end()) {
-                projects.push_back(path);
-            }
-        };
-
-        appendProject(preferredProject);
-
-        QFile recentProjectsFile(recentProjectsPath);
-        if(recentProjectsFile.exists()) {
-            if(!recentProjectsFile.open(QIODevice::ReadOnly)) {
-                aWarning() << "Unable to read recent projects from" << recentProjectsPath.data();
-                return;
-            }
-            const Variant recentProjects = Json::load(TString(recentProjectsFile.readAll().toStdString()));
-            recentProjectsFile.close();
-            if(!recentProjects.isValid() || recentProjects.type() != MetaType::VARIANTLIST) {
-                aWarning() << "Unable to parse recent projects from" << recentProjectsPath.data();
-                return;
-            }
-            for(const Variant &entry : recentProjects.toList()) {
-                appendProject(entry.toString());
-            }
+        if(path.isEmpty()) {
+            return projects;
         }
 
-        for(const QString &entry : legacyProjects) {
-            appendProject(TString(entry.toStdString()));
+        QFile recentProjectsFile(path);
+        if(!recentProjectsFile.exists()) {
+            return projects;
+        }
+        if(!recentProjectsFile.open(QIODevice::ReadOnly)) {
+            return projects;
+        }
+        const Variant recentProjects = Json::load(TString(recentProjectsFile.readAll().toStdString()));
+        recentProjectsFile.close();
+        if(!recentProjects.isValid() || recentProjects.type() != MetaType::VARIANTLIST) {
+            return projects;
+        }
+
+        for(const Variant &entry : recentProjects.toList()) {
+            appendUnique(projects, entry.toString());
+        }
+        return projects;
+    }
+
+    StringList readLegacyProjects() {
+        StringList projects;
+
+        for(const QString &entry : Settings::qtValue(gProjects).toStringList()) {
+            appendUnique(projects, TString(entry.toStdString()));
+        }
+        return projects;
+    }
+
+    bool writeRecentProjectsFile(const QString &path, const StringList &projects) {
+        if(path.isEmpty()) {
+            return false;
         }
 
         VariantList serializedProjects;
-        for(const TString &path : projects) {
-            serializedProjects.push_back(Variant(path));
+        for(const TString &project : projects) {
+            serializedProjects.push_back(Variant(project));
         }
         const TString serialized = Json::save(Variant(serializedProjects), 0);
         const QByteArray data(serialized.data(), serialized.length());
 
-        QSaveFile output(recentProjectsPath);
+        QSaveFile output(path);
         if(!output.open(QIODevice::WriteOnly)) {
-            aWarning() << "Unable to write recent projects to" << recentProjectsPath.data();
-            return;
+            return false;
         }
         if(output.write(data) != data.size()) {
-            aWarning() << "Unable to write the complete recent projects list to" << recentProjectsPath.data();
-            return;
+            output.cancelWriting();
+            return false;
         }
         if(!output.commit()) {
-            aWarning() << "Unable to save recent projects to" << recentProjectsPath.data();
+            return false;
         }
+        return true;
+    }
+
+    void writeLegacyProjects(const StringList &projects) {
+        QStringList legacyProjects;
+        for(const TString &project : projects) {
+            legacyProjects << project.data();
+        }
+
+        Settings::setQtValue(gProjects, legacyProjects);
     }
 }
 
 StringList ProjectModel::s_list;
+bool ProjectModel::s_loaded = false;
 
 ProjectModel::ProjectModel() :
         QAbstractListModel() {
 
-    QVariant value = Settings::qtValue(gProjects);
-    if(value.isValid()) {
-        for(auto &it : value.toStringList()) {
-            TString path(it.toStdString());
-            if(File::exists(path)) {
-                s_list.push_back(path);
+    loadProjects();
 
-                TString icon(Url(path).absoluteDir() + "/cache/thumbnails/auto.png");
+    for(const TString &path : s_list) {
+        TString icon(Url(path).absoluteDir() + "/cache/thumbnails/auto.png");
 
-                QImage image(":/Images/icons/thunderlight.svg");
-                if(File::exists(icon)) {
-                    image = QImage(icon.data());
-                }
-                image = image.scaledToWidth(64);
-
-                m_iconCache[path] = image;
-            }
+        QImage image(":/Images/icons/thunderlight.svg");
+        if(File::exists(icon)) {
+            image = QImage(icon.data());
         }
+        image = image.scaledToWidth(64);
+
+        m_iconCache[path] = image;
     }
 }
 
@@ -181,18 +198,50 @@ StringList removeDuplicatesManual(const StringList &original) {
     return unique;
 }
 
-void ProjectModel::addProject(const TString &path) {
-    s_list.push_front(path);
-
-    QStringList list;
-    for(auto &it : removeDuplicatesManual(s_list)) {
-        list << it.data();
+void ProjectModel::loadProjects() {
+    if(s_loaded) {
+        return;
     }
-    Settings::setQtValue(gProjects, list);
-    syncRecentProjectsFile(path);
+    s_loaded = true;
+
+    const QString filePath = recentProjectsFilePath();
+
+    StringList projects = readRecentProjectsFile(filePath);
+    const StringList legacyProjects = readLegacyProjects();
+    for(const TString &project : legacyProjects) {
+        appendUnique(projects, project);
+    }
+
+    StringList availableProjects;
+    for(const TString &project : projects) {
+        if(File::exists(project)) {
+            availableProjects.push_back(project);
+        }
+    }
+
+    const bool projectsRemoved = (availableProjects.size() != projects.size());
+    s_list = availableProjects;
+
+    writeRecentProjectsFile(filePath, s_list);
+    if(projectsRemoved) {
+        writeLegacyProjects(s_list);
+    }
+}
+
+void ProjectModel::addProject(const TString &path) {
+    if(path.isEmpty()) {
+        return;
+    }
+
+    loadProjects();
+
+    s_list.push_front(path);
+    s_list = removeDuplicatesManual(s_list);
+
+    writeRecentProjectsFile(recentProjectsFilePath(), s_list);
+    writeLegacyProjects(s_list);
 }
 
 void ProjectModel::syncRecentProjects() {
-    syncRecentProjectsFile(TString());
-
+    loadProjects();
 }

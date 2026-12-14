@@ -2,11 +2,11 @@
 #define DESTROYSPRITE_H
 
 #include <editor/undostack.h>
-#include "../legacyspritecontroller.h"
+#include "../spritecontrollerinterface.h"
 
 class DestroySprite : public UndoCommand {
 public:
-    DestroySprite(LegacySpriteController *ctrl, UndoCommand *group = nullptr);
+    DestroySprite(SpriteControllerInterface *ctrl, UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -15,7 +15,7 @@ protected:
 
     VariantMap m_back;
 
-    LegacySpriteController *m_controller;
+    SpriteControllerInterface *m_controller;
 
 };
 

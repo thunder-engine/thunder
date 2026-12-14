@@ -1,6 +1,6 @@
 #include "updatesprite.h"
 
-UpdateSprite::UpdateSprite(const VariantMap &data, LegacySpriteController *ctrl, UndoCommand *group) :
+UpdateSprite::UpdateSprite(const VariantMap &data, SpriteControllerInterface *ctrl, UndoCommand *group) :
         UndoCommand("Update Sprite Element", group),
         m_key(ctrl->selectedElement()),
         m_data(data),
@@ -20,6 +20,7 @@ void UpdateSprite::redo() {
             ResourceSystem::loadResourceProperties(sprite, m_data);
             m_data = temp;
 
+            settings->setModified();
             m_controller->selectElement(m_key);
             m_controller->updated();
         }

@@ -1,8 +1,6 @@
 #include "selectsprite.h"
 
-#include "../legacyspritecontroller.h"
-
-SelectSprite::SelectSprite(const TString &key, LegacySpriteController *ctrl, UndoCommand *group) :
+SelectSprite::SelectSprite(const TString &key, SpriteControllerInterface *ctrl, UndoCommand *group) :
         UndoCommand("Select Sprite Elements", group),
         m_key(key),
         m_controller(ctrl) {

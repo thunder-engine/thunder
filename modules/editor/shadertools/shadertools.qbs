@@ -4,6 +4,7 @@ Project {
     id: shadertools
     property stringList srcFiles: [
         "*.cpp",
+        "generated/*.cpp",
         "converter/*.cpp",
         "editor/**/*.cpp",
         "editor/**/*.ui",
@@ -27,7 +28,8 @@ Project {
         "../../../thirdparty/glsl",
         "../../../modules/editor/grapheditor/editor",
         "../../../modules/uikit/includes",
-        "../../../modules/uikit/includes/components"
+        "../../../modules/uikit/includes/components",
+        "../../../modules/uikit/includes/resources"
     ]
 
     DynamicLibrary {

@@ -28,7 +28,7 @@
 class Widget;
 class UiSystem;
 
-class LegacyWidgetController : public LegacyCameraController {
+class LegacyWidgetController : public LegacyCameraController, public WidgetToolController {
     Q_OBJECT
 
 public:
@@ -53,6 +53,14 @@ public:
     Variant copyData() const { return m_copyData; }
 
     UndoStack *undoRedo() const { return m_editor->undoRedo(); }
+
+    Widget *widgetToolSelected() const override;
+    bool widgetToolIsDragging() const override { return isDrag(); }
+    void widgetToolSetDragging(bool dragging) override { setDrag(dragging); }
+    void widgetToolSelectAt(const Vector2 &position) override;
+    void widgetToolCommit(Widget *widget, const VariantMap &before,
+                          const VariantMap &after) override;
+    void widgetToolNotifyChanged() override { emit sceneUpdated(); }
 
 signals:
     void sceneUpdated();
