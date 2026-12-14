@@ -243,7 +243,7 @@ bool composeTiled(Mesh *mesh, Vector2 &size) {
     Vector2 meshSize = mesh->bound().extent * 2;
 
     Vector2 ubl(uvs[0]);
-    Vector2 utr(uvs[15]);
+    Vector2 utr(uvs[2]);
 
     int width = ceilf(size.x / meshSize.x);
     int height = ceilf(size.y / meshSize.y);
@@ -304,6 +304,10 @@ bool composeTiled(Mesh *mesh, Vector2 &size) {
     \internal
 */
 void Sprite::recalcMesh() const {
+    recalcMesh(static_cast<SpriteMode>(m_mode));
+}
+
+void Sprite::recalcMesh(SpriteMode mode) const {
     float width = 1;
     float height = 1;
     if(m_texture) {
@@ -319,20 +323,45 @@ void Sprite::recalcMesh() const {
     float t = m_border.w / m_pixelsPerUnit;
     float b = m_border.y / m_pixelsPerUnit;
 
+    float x0 = -w * m_pivot.x;
+    float x1 = -w * m_pivot.x + l;
+    float x2 =  w * (1.0f - m_pivot.x) - r;
+    float x3 =  w * (1.0f - m_pivot.x);
+
+    float y0 = -h * m_pivot.y;
+    float y1 = -h * m_pivot.y + b;
+    float y2 =  h * (1.0f - m_pivot.y) - t;
+    float y3 =  h * (1.0f - m_pivot.y);
+
+    float ux0 = m_bounds.x / width;
+    float ux1 = (m_bounds.x + m_border[3]) / width;
+    float ux2 = (m_bounds.z - m_border[1]) / width;
+    float ux3 = m_bounds.z / width;
+
+    float uy0 = 1.0f - m_bounds.w / height;
+    float uy1 = 1.0f - (m_bounds.w - m_border[2]) / height;
+    float uy2 = 1.0f - (m_bounds.y + m_border[0]) / height;
+    float uy3 = 1.0f - m_bounds.y / height;
+
+    if(mode != Sliced) {
+        m_mesh->setIndices({0, 1, 2, 0, 2, 3});
+        m_mesh->setVertices({
+            Vector3(x0, y0, 0.0f), Vector3(x3, y0, 0.0f),
+            Vector3(x3, y3, 0.0f), Vector3(x0, y3, 0.0f)
+        });
+        m_mesh->setUv0({
+            Vector2(ux0, uy0), Vector2(ux3, uy0),
+            Vector2(ux3, uy3), Vector2(ux0, uy3)
+        });
+        m_mesh->setColors(Vector4Vector(m_mesh->vertices().size(), Vector4(1.0f)));
+        m_mesh->recalcBounds();
+        return;
+    }
+
     m_mesh->setIndices({0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6,
                         4, 5, 9, 4, 9, 8, 5, 6,10, 5,10, 9, 6, 7,11, 6,11,10,
                         8, 9,13, 8,13,12, 9,10,14, 9,14,13,10,11,15,10,15,14});
     {
-        float x0 = -w * m_pivot.x;
-        float x1 = -w * m_pivot.x + l;
-        float x2 =  w * (1.0f - m_pivot.x) - r;
-        float x3 =  w * (1.0f - m_pivot.x);
-
-        float y0 = -h * m_pivot.y;
-        float y1 = -h * m_pivot.y + b;
-        float y2 =  h * (1.0f - m_pivot.y) - t;
-        float y3 =  h * (1.0f - m_pivot.y);
-
         m_mesh->setVertices({
             Vector3(x0, y0, 0.0f), Vector3(x1, y0, 0.0f), Vector3(x2, y0, 0.0f), Vector3(x3, y0, 0.0f),
             Vector3(x0, y1, 0.0f), Vector3(x1, y1, 0.0f), Vector3(x2, y1, 0.0f), Vector3(x3, y1, 0.0f),
@@ -342,22 +371,12 @@ void Sprite::recalcMesh() const {
         });
     }
     {
-        float x0 = m_bounds.x / width;
-        float x1 = (m_bounds.x + m_border[3]) / width;
-        float x2 = (m_bounds.z - m_border[1]) / width;
-        float x3 = m_bounds.z / width;
-
-        float y0 = 1.0f - m_bounds.w / height;
-        float y1 = 1.0f - (m_bounds.w - m_border[2]) / height;
-        float y2 = 1.0f - (m_bounds.y + m_border[0]) / height;
-        float y3 = 1.0f - m_bounds.y / height;
-
         m_mesh->setUv0({
-            Vector2(x0, y0), Vector2(x1, y0), Vector2(x2, y0), Vector2(x3, y0),
-            Vector2(x0, y1), Vector2(x1, y1), Vector2(x2, y1), Vector2(x3, y1),
+            Vector2(ux0, uy0), Vector2(ux1, uy0), Vector2(ux2, uy0), Vector2(ux3, uy0),
+            Vector2(ux0, uy1), Vector2(ux1, uy1), Vector2(ux2, uy1), Vector2(ux3, uy1),
 
-            Vector2(x0, y2), Vector2(x1, y2), Vector2(x2, y2), Vector2(x3, y2),
-            Vector2(x0, y3), Vector2(x1, y3), Vector2(x2, y3), Vector2(x3, y3),
+            Vector2(ux0, uy2), Vector2(ux1, uy2), Vector2(ux2, uy2), Vector2(ux3, uy2),
+            Vector2(ux0, uy3), Vector2(ux1, uy3), Vector2(ux2, uy3), Vector2(ux3, uy3),
         });
     }
     m_mesh->setColors(Vector4Vector(m_mesh->vertices().size(), Vector4(1.0f)));
@@ -370,7 +389,7 @@ void Sprite::recalcMesh() const {
 Mesh *Sprite::composeMesh(Mesh *mesh, SpriteMode mode, Vector2 &size) {
     if(m_mesh) {
         if(m_dirtyMesh && m_mode != Complex) {
-            recalcMesh();
+            recalcMesh(mode);
             m_dirtyMesh = false;
         }
 
