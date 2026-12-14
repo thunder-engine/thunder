@@ -50,12 +50,13 @@ public:
     static void drawWireCylinder(const Vector3 &center, float radius, float height, const Vector4 &color, const Matrix4 *transform = nullptr);
     static void drawWireCapsule(const Vector3 &center, float radius, float height, const Vector4 &color, const Matrix4 *transform = nullptr);
 
+    static void init();
+    static void clear();
+    static void render(CommandBuffer *buffer);
+
 private:
     friend class GizmoRender;
 
-    static void init();
-
-    static void clear();
     static void drawSpriteBatch(CommandBuffer *buffer);
     static void drawSolidBatch(CommandBuffer *buffer);
     static void drawWireBatch(CommandBuffer *buffer);
