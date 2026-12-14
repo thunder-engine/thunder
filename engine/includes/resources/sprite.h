@@ -80,6 +80,7 @@ private:
     VariantMap saveUserData() const override;
 
     void recalcMesh() const;
+    void recalcMesh(SpriteMode mode) const;
 
     static void textureUpdated(int state, void *ptr);
 

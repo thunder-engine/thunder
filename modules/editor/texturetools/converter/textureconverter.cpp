@@ -21,7 +21,7 @@
 
 #include <set>
 
-#define FORMAT_VERSION 11
+#define FORMAT_VERSION 12
 
 TextureImportSettings::TextureImportSettings() :
         m_assetType(AssetType::Texture2D),
@@ -211,10 +211,12 @@ VariantMap TextureImportSettings::saveUserData() const {
         data["min"] = Vector2(bb.x, bb.y);
         data["max"] = Vector2(bb.z, bb.w);
 
-        bb = element->border();
+        if(element->mode() == Sprite::Sliced) {
+            bb = element->border();
 
-        data["borderMin"] = Vector2(bb.x, bb.y);
-        data["borderMax"] = Vector2(bb.z, bb.w);
+            data["borderMin"] = Vector2(bb.x, bb.y);
+            data["borderMax"] = Vector2(bb.z, bb.w);
+        }
 
         data["pivot"] = element->pivot();
         data["mode"] = element->mode();
@@ -235,12 +237,18 @@ void TextureImportSettings::loadUserData(const VariantMap &data) {
             Sprite *element = new Sprite;
 
             element->setBounds(Vector4(fields["min"].toVector2(), fields["max"].toVector2()));
-            element->setBorder(Vector4(fields["borderMin"].toVector2(), fields["borderMax"].toVector2()));
             element->setPivot(fields["pivot"].toVector2());
             element->setMode(Sprite::Sliced);
             auto mode = fields.find("mode");
             if(mode != fields.end()) {
                 element->setMode(mode->second.toInt());
+            }
+            if(element->mode() == Sprite::Sliced) {
+                auto borderMin = fields.find("borderMin");
+                auto borderMax = fields.find("borderMax");
+                if(borderMin != fields.end() && borderMax != fields.end()) {
+                    element->setBorder(Vector4(borderMin->second.toVector2(), borderMax->second.toVector2()));
+                }
             }
             element->setName(it.first);
 
@@ -497,6 +505,14 @@ void TextureConverter::copyRegion(const uint8_t *sourcedata, const Vector2 &sour
 
 void TextureConverter::convertSprite(Texture *texture, TextureImportSettings *settings) const {
     Url dst(settings->absoluteDestination());
+
+    if(settings->elements().empty()) {
+        Sprite *sprite = new Sprite;
+        sprite->setBounds(Vector4(0.0f, 0.0f, texture->width(), texture->height()));
+        sprite->setPivot(Vector2(0.5f));
+        sprite->setMode(Sprite::Simple);
+        settings->setElement(sprite);
+    }
 
     bool updated = false;
     switch(settings->currentVersion()) {
