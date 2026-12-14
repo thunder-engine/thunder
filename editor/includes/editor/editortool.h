@@ -22,6 +22,8 @@
 
 #include <QWidget>
 
+class Widget;
+
 class EDITOR_EXPORT EditorTool {
 public:
     EditorTool();
@@ -44,6 +46,7 @@ public:
     virtual bool blockSelection() const;
 
     virtual QWidget *panel();
+    virtual Widget *panel(Widget *parent);
 
 protected:
     VariantList m_propertiesCache;

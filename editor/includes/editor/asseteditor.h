@@ -56,7 +56,7 @@ public:
     AssetEditor();
     ~AssetEditor() override;
 
-    virtual void loadAsset(AssetConverterSettings *settings) {}
+    virtual void loadAsset(AssetConverterSettings *settings);
     virtual StringList suffixes() const { return StringList(); }
     virtual TString assetType() const { return TString(); }
     virtual bool isSingleInstance() const { return true; }

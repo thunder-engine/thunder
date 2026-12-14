@@ -37,7 +37,8 @@ void FontConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/font.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/font.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Font");
     }
 }
 

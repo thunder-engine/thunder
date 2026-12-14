@@ -217,6 +217,7 @@ VariantMap TextureImportSettings::saveUserData() const {
         data["borderMax"] = Vector2(bb.z, bb.w);
 
         data["pivot"] = element->pivot();
+        data["mode"] = element->mode();
 
         result[it.first] = data;
     }
@@ -236,6 +237,11 @@ void TextureImportSettings::loadUserData(const VariantMap &data) {
             element->setBounds(Vector4(fields["min"].toVector2(), fields["max"].toVector2()));
             element->setBorder(Vector4(fields["borderMin"].toVector2(), fields["borderMax"].toVector2()));
             element->setPivot(fields["pivot"].toVector2());
+            element->setMode(Sprite::Sliced);
+            auto mode = fields.find("mode");
+            if(mode != fields.end()) {
+                element->setMode(mode->second.toInt());
+            }
             element->setName(it.first);
 
             m_elements[it.first] = element;
@@ -263,9 +269,11 @@ void TextureConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/texture.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/texture.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Texture");
     }
-    AssetConverterSettings::setDefaultIconPath("Texture", ":/Style/styles/dark/images/texture.svg");
+    AssetConverterSettings::setDefaultImagePath("Texture", ":/Style/styles/dark/images/texture.svg");
+    AssetConverterSettings::setDocumentIconPath("Texture", ".editor/documents.png/Texture");
 }
 
 AssetConverter::ReturnCode TextureConverter::convertFile(AssetConverterSettings *settings) {
@@ -517,7 +525,7 @@ void TextureConverter::convertSprite(Texture *texture, TextureImportSettings *se
         sprite->setBounds(value->bounds());
         sprite->setBorder(value->border());
         sprite->setPivot(value->pivot());
-        sprite->setMode(Sprite::Sliced);
+        sprite->setMode(value->mode());
 
         AssetConverter::ReturnCode result = settings->saveBinary(sprite, dst.absoluteDir() + "/" + info.uuid);
         if(result == AssetConverter::Success) {

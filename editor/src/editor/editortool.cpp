@@ -98,6 +98,13 @@ QWidget *EditorTool::panel() {
     return nullptr;
 }
 /*!
+    Returns a custom engine widget for tool options (default implementation returns nullptr).
+*/
+Widget *EditorTool::panel(Widget *parent) {
+    A_UNUSED(parent);
+    return nullptr;
+}
+/*!
     Updates the controled Component state and performs any necessary operations.
     Parameter \a center used for center-based or origin-based transformations.
     Parameter \a local used for local space or world space coordinates.

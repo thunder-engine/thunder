@@ -25,6 +25,7 @@
 
 class Actor;
 class AssetConverterSettings;
+class Sprite;
 
 class EDITOR_EXPORT AssetConverter : public Object {
 public:
@@ -88,6 +89,9 @@ public:
     virtual bool isCode() const;
 
     virtual bool isDir() const;
+    Sprite *icon(const TString &uuid) const;
+    static Sprite *documentIcon(const TString &type);
+    static void setDocumentIconPath(const TString &type, const TString &path);
 
     TString source() const;
     void setSource(const TString &source);
@@ -130,7 +134,7 @@ public:
     void setDirectory();
 
     static QImage documentImage(const TString &type);
-    static void setDefaultIconPath(const TString &type, const TString &path);
+    static void setDefaultImagePath(const TString &type, const TString &path);
 
     // signals
     void updated();
@@ -145,7 +149,7 @@ protected:
 
     virtual TString propertyAllias(const TString &name) const;
 
-    static TString defaultIconPath(const TString &type);
+    static TString defaultImagePath(const TString &type);
 
     void setVersion(uint32_t version);
 
@@ -170,6 +174,7 @@ protected:
 
     std::list<std::pair<TString, TString>> m_changedUuids;
 
+    static std::map<TString, TString> m_defaultImages;
     static std::map<TString, TString> m_defaultIcons;
 
     AssetConverter *m_converter;

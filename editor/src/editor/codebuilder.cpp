@@ -65,7 +65,8 @@ void CodeBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/code.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/code.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Code");
     }
 }
 

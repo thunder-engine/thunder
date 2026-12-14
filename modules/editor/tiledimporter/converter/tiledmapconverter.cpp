@@ -30,7 +30,8 @@ void TiledMapConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/tilemap.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/tilemap.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Tiled");
     }
 }
 

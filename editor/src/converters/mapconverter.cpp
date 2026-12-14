@@ -18,6 +18,7 @@
 #include "converters/mapconverter.h"
 
 #include <map.h>
+#include <sprite.h>
 
 #define FORMAT_VERSION 5
 
@@ -37,7 +38,8 @@ void MapConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/map.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/map.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Map");
     }
 }
 
