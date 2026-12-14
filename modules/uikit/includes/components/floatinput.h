@@ -75,6 +75,9 @@ protected: // slots
 
     void onEditingFinished();
 
+protected:
+    void update(const Vector2 &pos) override;
+
     void composeComponent() override;
 
 private:
@@ -86,6 +89,8 @@ private:
 
     float m_minimum;
     float m_maximum;
+
+    bool m_buttonsVisible = false;
 
 };
 

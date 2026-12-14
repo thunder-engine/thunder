@@ -32,6 +32,8 @@
 #include <cstdint>
 
 namespace {
+    const float kIconModeTextHeight = 16.0f;
+    const float kIconModeTextOffset = 5.0f;
     const TString kColorUniform("mainColor");
     const TString kTextureUniform("mainTexture");
     const TString kSdfUniform("useSdf");
@@ -96,8 +98,19 @@ bool ItemViewDelegate::beginEditing(AbstractItemView *view, const ModelIndex &in
     auto it = std::find_if(m_items.begin(), m_items.end(), [&index](const Item &item) {
         return item.index == index;
     });
-    return it != m_items.end() && view &&
-           view->beginEditing(index, it->position, it->size);
+    if(it == m_items.end() || !view) {
+        return false;
+    }
+
+    Vector3 delegatePosition = this->position();
+    Vector2 position(it->position.x + delegatePosition.x,
+                     it->position.y + delegatePosition.y);
+    Vector2 size(it->size);
+    if(it->iconMode) {
+        position.y += kIconModeTextOffset;
+        size.y = kIconModeTextHeight;
+    }
+    return view->beginEditing(index, position, size);
 }
 
 Font *ItemViewDelegate::font() const {
@@ -249,11 +262,11 @@ void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
                                                  (Alignment::Left | Alignment::Middle);
             settings.flags = Font::Additive;
             settings.color = item.textColor;
-            settings.boundaries = item.iconMode ? Vector2(item.size.x, 16.0f) :
+            settings.boundaries = item.iconMode ? Vector2(item.size.x, kIconModeTextHeight) :
                                                   Vector2(std::max(item.size.x, 1.0f), item.size.y);
 
             if(item.iconMode) {
-                settings.offset = Vector2(0.0f);
+                settings.offset = Vector2(0.0f, -kIconModeTextOffset);
             } else {
                 float textX = item.depth * item.indentation;
                 textX += item.indentation;

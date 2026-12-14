@@ -246,7 +246,7 @@ void Menu::addSubmenu(const TString &text, Menu *submenu) {
     item.submenu = submenu;
     m_items.push_back(item);
     if(submenu) {
-        setSubWidget(submenu);
+        submenu->setParent(this);
     }
 
     m_dirtyText = true;
@@ -458,6 +458,12 @@ void Menu::setItemText(int index, const TString &text) {
         repaint();
     }
 }
+
+void Menu::setMinimumWidth(float width) {
+    m_minWidth = width < 0.0f ? 0.0f : width;
+    updateSize();
+}
+
 /*!
     Returns the icon of the item at the specified \a index.
 */

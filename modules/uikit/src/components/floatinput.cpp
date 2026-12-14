@@ -28,6 +28,7 @@ namespace {
     const char *gIncrease("increase");
     const char *gDecrease("decrease");
     const char *gInput("input");
+    const float gButtonWidth = 20.0f;
 };
 
 /*!
@@ -200,14 +201,34 @@ void FloatInput::onEditingFinished() {
         }
     }
 }
+
+void FloatInput::update(const Vector2 &pos) {
+    Widget::update(pos);
+
+    const bool visible = isHovered(pos) || Widget::focusWidget() == input();
+    if(m_buttonsVisible == visible) {
+        return;
+    }
+
+    m_buttonsVisible = visible;
+    if(Button *button = decreaseButton()) {
+        button->setVisible(visible);
+    }
+    if(Button *button = increaseButton()) {
+        button->setVisible(visible);
+    }
+    if(LineEdit *edit = input()) {
+        const float buttonWidth = visible ? gButtonWidth : 0.0f;
+        edit->setMargin(Vector4(0.0f, buttonWidth, 0.0f, buttonWidth));
+    }
+}
+
 /*!
     \internal
     Internal method to compose the FloatInput component, creating and setting up the buttons and input text.
 */
 void FloatInput::composeComponent() {
     Widget::composeComponent();
-
-    const float width = 20.0f;
 
     LineEdit *input = Widget::createWidget<LineEdit>(gInput, this);
     if(input) {
@@ -217,8 +238,9 @@ void FloatInput::composeComponent() {
         setValue(m_value);
         setInput(input);
 
+        input->setAlignment(Alignment::Center | Alignment::Middle);
         input->setSize(Vector2(0.0f));
-        input->setMargin(Vector4(0.0f, width, 0.0f, width));
+        input->setMargin(Vector4(0.0f));
         input->setAnchors(Vector2(0.0f), Vector2(1.0f));
     }
 
@@ -233,9 +255,10 @@ void FloatInput::composeComponent() {
 
         decreaseBtn->setIcon(arrow);
         decreaseBtn->setIconRotation(-90.0f);
-        decreaseBtn->setSize(Vector2(width, 0.0f));
+        decreaseBtn->setSize(Vector2(gButtonWidth, 0.0f));
         decreaseBtn->setAnchors(Vector2(0.0f), Vector2(0.0f, 1.0f));
         decreaseBtn->setPivot(Vector2(0.0f));
+        decreaseBtn->setVisible(false);
     }
 
     Button *increaseBtn = Widget::createWidget<Button>(gIncrease, this);
@@ -247,9 +270,10 @@ void FloatInput::composeComponent() {
 
         increaseBtn->setIcon(arrow);
         increaseBtn->setIconRotation(90.0f);
-        increaseBtn->setSize(Vector2(width, 0.0f));
+        increaseBtn->setSize(Vector2(gButtonWidth, 0.0f));
         increaseBtn->setAnchors(Vector2(1.0f, 0.0f), Vector2(1.0f));
         increaseBtn->setPivot(Vector2(1.0f, 1.0f));
+        increaseBtn->setVisible(false);
     }
 
     setSize(Vector2(100.0f, 20.0f));
