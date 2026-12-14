@@ -23,6 +23,7 @@
 #include <url.h>
 
 #include <angelscript.h>
+#include <resources/sprite.h>
 
 #include <QFile>
 
@@ -93,7 +94,8 @@ void AngelBuilder::init() {
     Editor::assets()->registerAsset(Editor::project()->contentPath() + g_assetPath, info);
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/code.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/code.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Code");
     }
 }
 

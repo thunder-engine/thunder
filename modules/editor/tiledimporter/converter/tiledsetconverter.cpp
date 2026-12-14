@@ -24,7 +24,8 @@ void TiledSetConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/tileset.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/tileset.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Tileset");
     }
 }
 

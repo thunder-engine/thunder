@@ -23,6 +23,7 @@
 
 #include <json.h>
 #include <file.h>
+#include <sprite.h>
 
 #include <editor/pluginmanager.h>
 #include <editor/projectsettings.h>
@@ -49,7 +50,8 @@ void PrefabConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/prefab.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/prefab.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Prefab");
     }
 }
 
@@ -58,11 +60,22 @@ TString PrefabConverter::templatePath() const {
 }
 
 void PrefabConverter::createFromTemplate(const TString &destination) {
-    QFile src(templatePath().data());
-    if(src.open(QFile::ReadOnly)) {
-        TString data = src.readAll().toStdString();
-        src.close();
+    const TString path = templatePath();
+    TString data;
+    File file(path);
+    if(file.open(File::Read)) {
+        data = TString(file.readAll());
+        file.close();
+    } else {
+        QFile legacyFile(path.data());
+        if(!legacyFile.open(QFile::ReadOnly)) {
+            return;
+        }
+        data = legacyFile.readAll().toStdString();
+        legacyFile.close();
+    }
 
+    if(!data.isEmpty()) {
         Variant variant = Json::load(data);
 
         std::unordered_map<uint32_t, uint32_t> idPairs;

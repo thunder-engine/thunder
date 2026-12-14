@@ -11,6 +11,7 @@
 
 #include <resources/mesh.h>
 #include <resources/material.h>
+#include <resources/sprite.h>
 
 #include <commandbuffer.h>
 
@@ -1095,7 +1096,8 @@ void ShaderBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultIconPath(it, ":/Style/styles/dark/images/material.svg");
+        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/material.svg");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Material");
     }
 }
 
@@ -1107,11 +1109,19 @@ TString ShaderBuilder::loadIncludes(const TString &path, const TString &define, 
     paths.push_back(Editor::project()->resourcePath() + "/editor/shaders/");
 
     for(const TString &it : paths) {
-        QFile file((it + path).data());
-        if(file.open(QFile::ReadOnly | QFile::Text)) {
-            TString result = loadShader(file.readAll().toStdString(), define, pragmas);
-            file.close();
+        TString str(it + path);
+        File fp(str);
+        if(fp.open(File::Read)) {
+            TString result = loadShader(fp.readAll(), define, pragmas);
+            fp.close();
             return result;
+        } else {
+            QFile file(str.data());
+            if(file.open(QFile::ReadOnly | QFile::Text)) {
+                TString result = loadShader(file.readAll().toStdString(), define, pragmas);
+                file.close();
+                return result;
+            }
         }
     }
 
