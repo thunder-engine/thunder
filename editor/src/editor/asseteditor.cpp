@@ -67,6 +67,11 @@ void AssetEditor::onNewAsset() {
     m_undoRedo->clear();
 }
 
+void AssetEditor::loadAsset(AssetConverterSettings *settings) {
+    m_settings = { settings };
+    m_undoRedo->clear();
+}
+
 void AssetEditor::onOpenAsset() {
     if(!Editor::project() || !Editor::assets()) {
         aError() << "Unable to open an asset before the project is initialized.";

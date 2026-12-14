@@ -121,7 +121,7 @@ private:
 
         Vector4 gridColor(m_gridColor);
 
-        bool ortho = camera->orthographic();
+        int32_t ortho = camera->orthographic() ? 1 : 0;
         if(ortho) {
             float height = camera->orthoSize();
             Mathf::hashCombine(hash, height);
@@ -190,7 +190,7 @@ private:
 
         if(m_grid) {
             m_grid->setTransform(Matrix4(pos, rot, planeScale), 0, hash);
-            m_grid->setBool("ortho", &ortho);
+            m_grid->setInteger("ortho", &ortho);
             float scale = static_cast<float>(m_scale);
             m_grid->setFloat("scale", &scale);
             m_grid->setFloat("width", &zoom);
