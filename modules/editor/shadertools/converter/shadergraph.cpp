@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include <commandbuffer.h>
+#include <file.h>
 #include <pipelinecontext.h>
 #include <resources/rendertarget.h>
 
@@ -238,6 +239,59 @@ ShaderGraph::~ShaderGraph() {
 }
 
 void ShaderGraph::scanForCustomFunctions() {
+    if(!File::handler() || !scanForCustomFunctionsNoQt()) {
+        scanForCustomFunctionsQt();
+    }
+}
+
+bool ShaderGraph::scanForCustomFunctionsNoQt() {
+    if(!File::isDir("shaders/functions")) {
+        return false;
+    }
+
+    StringList files = File::list("shaders/functions", true);
+    files.remove_if([](const TString &path) {
+        return Url(path).suffix() != "mtlf";
+    });
+    if(files.empty()) {
+        return false;
+    }
+    for(TString &path : files) {
+        TString resourcePath = TString("shaders/functions/") + path;
+        if(File::isFile(resourcePath)) {
+            path = resourcePath;
+        }
+    }
+
+    TString contentPath = Editor::project()->contentPath();
+    if(File::isDir(contentPath)) {
+        StringList contentFiles = File::list(contentPath, true);
+        files.insert(files.end(), contentFiles.begin(), contentFiles.end());
+    }
+
+    for(const TString &path : files) {
+        if(Url(path).suffix() != "mtlf") {
+            continue;
+        }
+
+        File file(path);
+        if(file.open(File::Read | File::Text)) {
+            ByteArray data = file.readAll();
+            pugi::xml_document doc;
+            if(doc.load_buffer(data.data(), data.size()).status == pugi::status_ok) {
+                pugi::xml_node function = doc.document_element();
+                TString name(function.attribute("name").as_string());
+                TString baseName(Url(name).baseName());
+                if(m_exposedFunctions.insert(std::make_pair(baseName, path)).second) {
+                    m_nodeTypes.push_back(name);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+void ShaderGraph::scanForCustomFunctionsQt() {
     QStringList filter({"*.mtlf"});
 
     QStringList paths = {
@@ -260,8 +314,12 @@ void ShaderGraph::scanForCustomFunctions() {
 
                     const char *name = function.attribute("name").as_string();
 
-                    m_nodeTypes.push_back(name);
-                    m_exposedFunctions[Url(name).baseName()] = filePath.toStdString();
+                    TString functionName(name);
+                    TString baseName(Url(functionName).baseName());
+                    if(m_exposedFunctions.insert(
+                            std::make_pair(baseName, filePath.toStdString())).second) {
+                        m_nodeTypes.push_back(functionName);
+                    }
                 }
             }
         }
@@ -270,10 +328,14 @@ void ShaderGraph::scanForCustomFunctions() {
 
 GraphNode *ShaderGraph::nodeCreate(const TString &type, int &index) {
     GraphNode *node = dynamic_cast<GraphNode *>(Engine::objectCreate(type));
+    if(!node) {
+        node = dynamic_cast<GraphNode *>(Engine::objectCreate(TString("thor://Shader/") + type));
+    }
     if(node) {
         node->setGraph(this);
         node->setTypeName(type);
-        node->setName(type);
+        StringList typeParts = type.split('/');
+        node->setName(typeParts.empty() ? type : typeParts.back());
 
         ShaderNode *function = dynamic_cast<ShaderNode *>(node);
         if(function) {

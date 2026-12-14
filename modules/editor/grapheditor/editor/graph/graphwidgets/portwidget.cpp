@@ -79,6 +79,12 @@ void PortWidget::setNodePort(NodePort *port) {
     portUpdate();
 }
 
+void PortWidget::setLabelVisible(bool visible) {
+    if(m_label) {
+        m_label->setVisible(visible);
+    }
+}
+
 Frame *PortWidget::knob() const {
     return m_knob;
 }

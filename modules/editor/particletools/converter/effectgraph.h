@@ -34,6 +34,8 @@ public:
 
 private:
     void scanForFunctions();
+    bool scanForFunctionsNoQt();
+    void scanForFunctionsQt();
 
     GraphNode *nodeCreate(const TString &type, int &index) override;
 

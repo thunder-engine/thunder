@@ -2,6 +2,7 @@
 
 #include <QDirIterator>
 
+#include <file.h>
 #include <url.h>
 #include <editor/projectsettings.h>
 
@@ -50,6 +51,60 @@ EffectGraph::EffectGraph() :
 }
 
 void EffectGraph::scanForFunctions() {
+    if(!File::handler() || !scanForFunctionsNoQt()) {
+        scanForFunctionsQt();
+    }
+}
+
+bool EffectGraph::scanForFunctionsNoQt() {
+    if(!File::isDir("modules")) {
+        return false;
+    }
+
+    StringList files = File::list("modules", true);
+    files.remove_if([](const TString &path) {
+        return Url(path).suffix() != "vfm";
+    });
+    if(files.empty()) {
+        return false;
+    }
+    for(TString &path : files) {
+        TString resourcePath = TString("modules/") + path;
+        if(File::isFile(resourcePath)) {
+            path = resourcePath;
+        }
+    }
+
+    TString contentPath = Editor::project()->contentPath();
+    if(File::isDir(contentPath)) {
+        StringList contentFiles = File::list(contentPath, true);
+        files.insert(files.end(), contentFiles.begin(), contentFiles.end());
+    }
+
+    for(auto &path : files) {
+        if(Url(path).suffix() != "vfm") {
+            continue;
+        }
+
+        File file(path);
+        if(file.open(File::Read | File::Text)) {
+            ByteArray data = file.readAll();
+            pugi::xml_document doc;
+            if(doc.load_buffer(data.data(), data.size()).status == pugi::status_ok) {
+                pugi::xml_node function = doc.document_element();
+
+                TString name(function.attribute("name").as_string());
+
+                m_nodeTypes.push_back(name);
+                TString baseName(Url(name).baseName());
+                m_exposedModules[baseName] = path;
+            }
+        }
+    }
+    return true;
+}
+
+void EffectGraph::scanForFunctionsQt() {
     QStringList filter({"*.vfm"});
 
     StringList paths = {

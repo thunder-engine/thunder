@@ -7,8 +7,10 @@
 #include <cstring>
 
 #include "converter/effectbuilder.h"
+
 #include "editor/legacyparticleedit.h"
-//#include "editor/particleedit.h"
+
+#include "editor/particleedit.h"
 
 static const char *meta = \
 "{"
@@ -42,7 +44,7 @@ void *ParticleTools::getObject(const char *name) {
     } else if(strcmp(name, "LegacyParticleEdit") == 0) {
         return new LegacyParticleEdit;
     } else if(strcmp(name, "ParticleEdit") == 0) {
-        //return new ParticleEdit;
+        return new ParticleEdit;
     }
     return nullptr;
 }

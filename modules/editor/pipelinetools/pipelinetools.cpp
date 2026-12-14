@@ -7,7 +7,7 @@
 
 #include "converter/pipelineconverter.h"
 #include "editor/legacypipelineedit.h"
-//#include "editor/pipelineedit.h"
+#include "editor/pipelineedit.h"
 
 static const char *meta = \
 "{"
@@ -40,7 +40,7 @@ void *PipelineTools::getObject(const char *name) {
     } else if(strcmp(name, "LegacyPipelineEdit") == 0) {
         return new LegacyPipelineEdit;
     } else if(strcmp(name, "PipelineEdit") == 0) {
-        //return new PipelineEdit;
+        return new PipelineEdit;
     }
     return nullptr;
 }

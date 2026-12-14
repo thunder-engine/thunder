@@ -4,6 +4,7 @@ Project {
     id: particletools
     property stringList srcFiles: [
         "*.cpp",
+        "generated/*.cpp",
         "converter/**/*.cpp",
         "converter/**/*.h",
         "editor/**/*.cpp",

@@ -7,6 +7,7 @@
 
 #include "converter/textureconverter.h"
 #include "editor/legacyspriteedit.h"
+#include "editor/spriteedit.h"
 
 static const char *meta = \
 "{"
@@ -16,7 +17,8 @@ static const char *meta = \
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"TextureConverter\": \"converter\","
-"       \"LegacySpriteEdit\": \"legacyeditor\""
+"       \"LegacySpriteEdit\": \"legacyeditor\","
+"       \"SpriteEdit\": \"editor\""
 "   }"
 "}";
 
@@ -37,6 +39,8 @@ void *TextureTools::getObject(const char *name) {
         return new TextureConverter;
     } else if(strcmp(name, "LegacySpriteEdit") == 0) {
         return new LegacySpriteEdit;
+    } else if(strcmp(name, "SpriteEdit") == 0) {
+        return new SpriteEdit;
     }
     return nullptr;
 }

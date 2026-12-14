@@ -1,0 +1,5 @@
+<TRC>
+    <group prefix=".editor" convert="true">
+        <file>resources/motion.png</file>
+    </group>
+</TRC>

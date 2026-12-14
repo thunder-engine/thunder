@@ -1,0 +1,23 @@
+Dialog, Menu {
+    background-color: #181818;
+    border-color: #242424;
+    border-radius: 4px 4px 4px 4px;
+    border-width: 1px 1px 1px 1px;
+}
+
+Button:hover {
+    background-color: #3F3F3F;
+}
+
+Button:pressed {
+    background-color: #414141;
+}
+
+TabBar > Button {
+    background-color: #525252;
+    border-radius: 4px 4px 0px 0px;
+}
+
+TabBar > Button:hover, TabBar > Button:pressed {
+    background-color: #757575;
+}

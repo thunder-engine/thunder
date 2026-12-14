@@ -2,6 +2,7 @@
 
 #include <engine.h>
 #include <widget.h>
+#include <editor/propertyedit.h>
 
 #include <cstring>
 
@@ -11,8 +12,9 @@
 #include "legacyeditor/property/legacyconditionedit.h"
 #include "legacyeditor/gadget/legacytimelineedit.h"
 
-//#include "editor/gadget/animationedit.h"
-//#include "editor/editor/animationcontrolleredit.h"
+#include "editor/gadget/animationedit.h"
+#include "editor/editor/animationcontrolleredit.h"
+#include "editor/property/conditionpropertyeditor.h"
 
 static const char *meta = \
 "{"
@@ -36,7 +38,11 @@ Module *moduleCreate(Engine *engine) {
 
 MotionTools::MotionTools(Engine *engine) :
         Module(engine) {
+    PropertyEdit::registerEditorFactory(ConditionPropertyEditor::createEditor);
+}
 
+MotionTools::~MotionTools() {
+    PropertyEdit::unregisterEditorFactory(ConditionPropertyEditor::createEditor);
 }
 
 const char *MotionTools::metaInfo() const {
@@ -53,9 +59,9 @@ void *MotionTools::getObject(const char *name) {
     } else if(strcmp(name, "LegacyTimelineEdit") == 0) {
         return new LegacyTimelineEdit;
     } else if(strcmp(name, "AnimationEdit") == 0) {
-        //return new AnimationEdit;
+        return new AnimationEdit;
     } else if(strcmp(name, "AnimationControllerEdit") == 0) {
-        //return new AnimationControllerEdit;
+        return new AnimationControllerEdit;
     }
     return nullptr;
 }

@@ -8,37 +8,38 @@
 #include "tools/spritetool.h"
 
 #include "legacyspriteedit.h"
+#include "spritecontrollerinterface.h"
 
-class LegacySpriteController : public LegacyCameraController {
+class LegacySpriteController : public LegacyCameraController, public SpriteControllerInterface {
     Q_OBJECT
 
 public:
     LegacySpriteController(LegacySpriteEdit *editor);
 
-    TextureImportSettings *settings() const { return m_settings; }
-    void setSettings(TextureImportSettings *settings);
+    TextureImportSettings *settings() const override { return m_settings; }
+    void setSettings(TextureImportSettings *settings) override;
 
-    void setSize(uint32_t width, uint32_t height);
-    uint32_t width() const { return m_width; }
-    uint32_t height() const { return m_height; }
+    void setSize(uint32_t width, uint32_t height) override;
+    uint32_t width() const override { return m_width; }
+    uint32_t height() const override { return m_height; }
 
-    bool isSelected(const TString &key) const;
-    void selectElement(const TString &key);
-    TString selectedElement();
+    bool isSelected(const TString &key) const override;
+    void selectElement(const TString &key) override;
+    TString selectedElement() const override;
 
-    bool isDrag() const { return m_drag; }
-    void setDrag(bool drag);
+    bool isDrag() const override { return m_drag; }
+    void setDrag(bool drag) override;
 
-    Vector3 world() const;
+    Vector3 world() const override;
 
-    UndoStack *undoRedo() const { return m_editor->undoRedo(); }
+    UndoStack *undoRedo() const override { return m_editor->undoRedo(); }
 
     Object::ObjectList selected() override;
 
 signals:
     void selectionChanged();
 
-    void updated();
+    void updated() override;
 
 private:
     void drawHandles() override;

@@ -4,6 +4,7 @@ Project {
     id: texturetools
     property stringList srcFiles: [
         "*.cpp",
+        "generated/*.cpp",
         "converter/*.cpp",
         "converter/*.h",
         "editor/**/*.cpp",
@@ -24,7 +25,10 @@ Project {
         "../../../thirdparty/next/inc/math",
         "../../../thirdparty/next/inc/core",
         "../../../thirdparty/stb",
-        "../../../thirdparty/basisu"
+        "../../../thirdparty/basisu",
+        "../../../modules/uikit/includes",
+        "../../../modules/uikit/includes/components",
+        "../../../modules/uikit/includes/resources"
     ]
 
     DynamicLibrary {
@@ -37,6 +41,7 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "basisu" }
         Depends { name: "editor" }
+        Depends { name: "uikit-editor" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 

@@ -1,17 +1,32 @@
 #ifndef SPRITETOOL_H
 #define SPRITETOOL_H
 
+#include <array>
+
 #include <editor/editortool.h>
+#include <input.h>
 
 #include "textureconverter.h"
 
-class LegacySpriteController;
+class SpriteControllerInterface;
+class Sprite;
+class Widget;
 
 class SpriteTool : public EditorTool {
 public:
-    explicit SpriteTool(LegacySpriteController *controller);
+    explicit SpriteTool(SpriteControllerInterface *controller);
+    ~SpriteTool() override;
 
     void setSettings(TextureImportSettings *settings);
+    void setUIKitView(Widget *view);
+    void setUIKitTransform(float scale, const Vector2 &offset);
+    void refreshUIKitOverlay();
+    void drawUIKitGizmos(float displayScale);
+    void updateUIKit(Widget *view, const Vector2 &viewPosition, const Vector2 &point,
+                     const Vector2 &clamped, float scale, float contentScale,
+                     bool nearImage, bool insideImage);
+    void resetUIKitCursor();
+    bool isCreatingUIKit() const { return m_uiCreating; }
 
 protected:
     void update(bool pivot, bool local, bool snap) override;
@@ -26,9 +41,26 @@ protected:
     TString component() const override;
 
 protected:
+    uint8_t hitRect(const Vector2 &point, const Vector2 &minimum, const Vector2 &maximum,
+                    float tolerance, bool allowInterior) const;
+    Sprite *selectedSprite() const;
+    void selectedHandle(const Vector2 &point, float tolerance, float contentScale,
+                        float scale, uint8_t &axes, bool &border) const;
+    Input::CursorShape cursorForAxes(uint8_t axes) const;
+    TString elementAt(const Vector2 &point) const;
+    void updateSprite(Sprite *sprite, uint8_t axes, bool useBorder,
+                      const Vector3 &point, Vector3 &savedPoint);
+    void beginUIKitControl(const Vector2 &point, uint8_t axes, bool useBorder,
+                           bool insideImage);
+    void finishUIKitControl();
+    void cancelUIKitControl();
+    void updateUIKitDraft(const Vector2 &point);
+    Vector2 spriteMinimum(const Sprite *sprite) const;
+    Vector2 spriteMaximum(const Sprite *sprite) const;
+
     VariantMap m_savedElements;
 
-    LegacySpriteController *m_controller;
+    SpriteControllerInterface *m_controller;
 
     TextureImportSettings *m_settings;
 
@@ -43,6 +75,17 @@ protected:
     uint8_t m_borderAxes;
 
     bool m_useBorder;
+
+    Sprite *m_uiSprite;
+    VariantMap m_uiSavedProperties;
+    Vector2 m_uiDraftMinimum;
+    Vector2 m_uiDraftMaximum;
+    bool m_uiCreating;
+    Widget *m_uiCursorOwner;
+    bool m_uiCursorActive;
+    Widget *m_uiParent;
+    float m_uiScale;
+    Vector2 m_uiOffset;
 };
 
 #endif // SPRITETOOL_H

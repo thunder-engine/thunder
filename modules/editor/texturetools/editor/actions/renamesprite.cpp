@@ -1,8 +1,6 @@
 #include "renamesprite.h"
 
-#include "../legacyspritecontroller.h"
-
-RenameSprite::RenameSprite(const TString &oldKey, const TString &newKey, LegacySpriteController *ctrl, UndoCommand *group) :
+RenameSprite::RenameSprite(const TString &oldKey, const TString &newKey, SpriteControllerInterface *ctrl, UndoCommand *group) :
         UndoCommand("Rename Sprite Element", group),
         m_oldKey(oldKey),
         m_newKey(newKey),

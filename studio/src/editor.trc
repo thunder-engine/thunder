@@ -1,0 +1,63 @@
+<TRC>
+    <group prefix="/" convert="false">
+        <file alias="uuid.txt">../../worldeditor/bin/uuid.txt</file>
+        <file alias="templates/application.cpp">../../worldeditor/bin/editor/templates/application.cpp</file>
+        <file alias="templates/plugin.cpp">../../worldeditor/bin/editor/templates/plugin.cpp</file>
+    </group>
+    <group prefix=".engine" convert="true">
+        <file>../../worldeditor/bin/engine/fonts/Roboto.ttf</file>
+        <file>../../worldeditor/bin/engine/textures/invalid.png</file>
+        <file>../../worldeditor/bin/engine/textures/ui.png</file>
+        <file>../../worldeditor/bin/engine/meshes/cube.fbx</file>
+        <file>../../worldeditor/bin/engine/meshes/plane.fbx</file>
+        <file>../../worldeditor/bin/engine/pipelines/Deferred.pipeline</file>
+        <file>../../worldeditor/bin/engine/materials/AreaLight.shader</file>
+        <file>../../worldeditor/bin/engine/materials/BloomThreshold.shader</file>
+        <file>../../worldeditor/bin/engine/materials/Blur.shader</file>
+        <file>../../worldeditor/bin/engine/materials/BlurOcclusion.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DefaultFont.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DefaultMesh.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DefaultPostEffect.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DefaultSprite.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DefaultUI.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DirectLight.shader</file>
+        <file>../../worldeditor/bin/engine/materials/DOF.shader</file>
+        <file>../../worldeditor/bin/engine/materials/Downsample.shader</file>
+        <file>../../worldeditor/bin/engine/materials/Frame.shader</file>
+        <file>../../worldeditor/bin/engine/materials/FXAA.shader</file>
+        <file>../../worldeditor/bin/engine/materials/IblReflections.shader</file>
+        <file>../../worldeditor/bin/engine/materials/Link.shader</file>
+        <file>../../worldeditor/bin/engine/materials/PointLight.shader</file>
+        <file>../../worldeditor/bin/engine/materials/SSAO.shader</file>
+        <file>../../worldeditor/bin/engine/materials/SSLR.shader</file>
+        <file>../../worldeditor/bin/engine/materials/Tonemap.shader</file>
+    </group>
+    <group prefix=".editor" convert="true">
+        <file>../../worldeditor/bin/editor/gizmos/camera.png</file>
+        <file>../../worldeditor/bin/editor/gizmos/directlight.png</file>
+        <file>../../worldeditor/bin/editor/gizmos/pointlight.png</file>
+        <file>../../worldeditor/bin/editor/gizmos/postprocess.png</file>
+        <file>../../worldeditor/bin/editor/gizmos/soundsource.png</file>
+        <file>../../worldeditor/bin/editor/gizmos/spotlight.png</file>
+        <file>../../worldeditor/bin/editor/materials/checkerboard.shader</file>
+        <file>../../worldeditor/bin/editor/materials/cubemap.shader</file>
+        <file>../../worldeditor/bin/editor/materials/debug.shader</file>
+        <file>../../worldeditor/bin/editor/materials/gizmo.shader</file>
+        <file>../../worldeditor/bin/editor/materials/grid.shader</file>
+        <file>../../worldeditor/bin/editor/materials/navicube.shader</file>
+        <file>../../worldeditor/bin/editor/materials/outline.shader</file>
+        <file>../../worldeditor/bin/editor/meshes/bone.fbx</file>
+        <file>../../worldeditor/bin/editor/meshes/cone.fbx</file>
+        <file>../../worldeditor/bin/editor/meshes/navicube.fbx</file>
+        <file>../../worldeditor/bin/editor/meshes/sphere.fbx</file>
+        <file>../../worldeditor/bin/editor/textures/composer.png</file>
+        <file>../../worldeditor/bin/editor/textures/content.png</file>
+        <file>../../worldeditor/bin/editor/textures/documents.png</file>
+        <file>../../worldeditor/bin/editor/textures/generic.png</file>
+        <file>../../worldeditor/bin/editor/textures/hierarchy.png</file>
+        <file>../../worldeditor/bin/editor/textures/navicube.png</file>
+        <file>../../worldeditor/bin/editor/textures/properties.png</file>
+        <file>../../worldeditor/bin/editor/textures/style.css</file>
+        <file>../../worldeditor/bin/editor/textures/welcome.png</file>
+    </group>
+</TRC>

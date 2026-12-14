@@ -7,6 +7,7 @@
 
 #include "converter/shaderbuilder.h"
 #include "editor/legacymaterialedit.h"
+#include "editor/materialedit.h"
 
 static const char *meta = \
 "{"
@@ -16,7 +17,8 @@ static const char *meta = \
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"ShaderBuilder\": \"converter\","
-"       \"LegacyMaterialEdit\": \"legacyeditor\""
+"       \"LegacyMaterialEdit\": \"legacyeditor\","
+"       \"MaterialEdit\": \"editor\""
 "   }"
 "}";
 
@@ -37,6 +39,8 @@ void *ShaderTools::getObject(const char *name) {
         return new ShaderBuilder;
     } else if(strcmp(name, "LegacyMaterialEdit") == 0) {
         return new LegacyMaterialEdit;
+    } else if(strcmp(name, "MaterialEdit") == 0) {
+        return new MaterialEdit;
     }
     return nullptr;
 }
