@@ -34,7 +34,7 @@ void TranslatorConverter::init() {
 
     for(auto &it : suffixes()) {
         AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/l10n.svg");
-        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Translation");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/L10N");
     }
 }
 

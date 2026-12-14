@@ -34,7 +34,7 @@ void UiConverter::init() {
 
     for(auto &it : suffixes()) {
         AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/ui.svg");
-        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Ui");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/UI");
     }
 }
 

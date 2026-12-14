@@ -34,7 +34,7 @@ void StyleSheetConverter::init() {
 
     for(auto &it : suffixes()) {
         AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/css.svg");
-        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Css");
+        AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Style");
     }
 }
 
