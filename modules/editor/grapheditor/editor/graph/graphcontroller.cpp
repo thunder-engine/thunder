@@ -16,6 +16,7 @@
 #include <viewport/handletools.h>
 
 #include <pugixml.hpp>
+#include <algorithm>
 #include <sstream>
 
 GraphController::GraphController() :
