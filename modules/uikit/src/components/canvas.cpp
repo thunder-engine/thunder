@@ -684,14 +684,13 @@ bool Canvas::triggerShortcut(int keyCode) {
             action->trigger();
             menu->actionTriggered(action);
         } else {
-            Variant arguments;
-            if(entry.arguments.size() == 1) {
-                arguments = entry.arguments.front();
-            } else if(!entry.arguments.empty()) {
-                arguments = Variant(entry.arguments);
+            const MetaMethod method = entry.receiver->metaObject()->method(entry.method);
+            std::vector<Variant> arguments(entry.arguments.begin(), entry.arguments.end());
+            Variant result;
+            if(!method.invoke(entry.receiver, result, static_cast<int>(arguments.size()),
+                              arguments.empty() ? nullptr : arguments.data())) {
+                continue;
             }
-            MethodCallEvent event(entry.method, this, arguments);
-            entry.receiver->methodCallEvent(&event);
         }
         return true;
     }
