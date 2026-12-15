@@ -31,6 +31,8 @@ class Scene;
 class World;
 class FloatInput;
 class Action;
+class Canvas;
+class EditorTool;
 
 class SceneComposer : public AssetEditor {
     A_OBJECT(SceneComposer, AssetEditor, Editor)
@@ -51,6 +53,7 @@ class SceneComposer : public AssetEditor {
         A_SLOT(SceneComposer::onCopyPasteChanged),
         A_SLOT(SceneComposer::onControllerUpdated),
         A_SLOT(SceneComposer::onToolButtonClicked),
+        A_SLOT(SceneComposer::onToolShortcut),
         A_SLOT(SceneComposer::onPopupMenuClicked),
         A_SLOT(SceneComposer::onSnapButtonClicked),
         A_SLOT(SceneComposer::onQuitFromIsolation),
@@ -113,6 +116,7 @@ public:
     void onPasteAction() override;
     void onUndoAction() override;
     void onRedoAction() override;
+    void onToolShortcut(const TString &toolName);
     void onChangeSnap();
     void onShowToolPanel(Widget *widget);
     void onSelectionChanged(bool force);
@@ -192,6 +196,8 @@ private:
     void onPluginReloaded();
 
 private:
+    void setActiveTool(EditorTool *tool);
+
     ObjectController *m_controller;
 
     Viewport *m_viewport;
@@ -209,6 +215,7 @@ private:
     std::map<uint32_t, AssetConverterSettings *> m_sceneSettings;
     std::list<ByteArray> m_backupScenes;
     std::list<Button *> m_toolButtons;
+    Canvas *m_toolShortcutCanvas = nullptr;
     std::list<Action *> m_objectActions;
     std::list<Action *> m_prefabActions;
     std::map<Action *, bool> m_singleActions;

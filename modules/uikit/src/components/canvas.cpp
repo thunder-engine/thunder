@@ -31,6 +31,7 @@
 #include <commandbuffer.h>
 #include <input.h>
 #include <log.h>
+#include <metamethod.h>
 #include <pugixml.hpp>
 
 #include <algorithm>
@@ -510,8 +511,92 @@ void Canvas::registerShortcut(Menu *menu, Action *action) {
         return;
     }
     if(it == m_shortcuts.end()) {
-        m_shortcuts.push_back({menu, action});
+        ShortcutEntry entry = {};
+        entry.menu = menu;
+        entry.action = action;
+        entry.keyCode = action->shortcut();
+        entry.modifiers = action->shortcutModifiers();
+        entry.method = -1;
+        m_shortcuts.push_back(entry);
     }
+}
+
+bool Canvas::registerShortcut(Widget *owner, Object *receiver, const TString &shortcut,
+                              const char *slot, const VariantList &arguments) {
+    Canvas *manager = shortcutManager();
+    if(manager != this) {
+        return manager->registerShortcut(owner, receiver, shortcut, slot, arguments);
+    }
+
+    if(!owner || !receiver || !slot) {
+        aWarning() << "Unable to register shortcut with an empty owner, receiver, or slot.";
+        return false;
+    }
+    bool receiverOwnsOwner = false;
+    for(Object *parent = owner; parent; parent = parent->parent()) {
+        if(parent == receiver) {
+            receiverOwnsOwner = true;
+            break;
+        }
+    }
+    if(!receiverOwnsOwner) {
+        aWarning() << "Shortcut receiver must own the widget that scopes the shortcut.";
+        return false;
+    }
+
+    int keyCode = 0;
+    int modifiers = 0;
+    if(!Action::parseShortcutText(shortcut, keyCode, modifiers) || keyCode == 0) {
+        aWarning() << "Unable to register invalid shortcut:" << shortcut;
+        return false;
+    }
+
+    const char *signature = slot;
+    if(signature[0] == '2') {
+        ++signature;
+    } else if(signature[0] == '1') {
+        aWarning() << "Shortcut registration expects a slot, not a signal:" << slot;
+        return false;
+    }
+    const int methodIndex = receiver->metaObject()->indexOfSlot(signature);
+    const MetaMethod method = receiver->metaObject()->method(methodIndex);
+    if(!method.isValid() || method.type() != MetaMethod::Slot ||
+       method.parameterCount() != static_cast<int>(arguments.size())) {
+        aWarning() << "Unable to register shortcut for invalid slot:" << signature;
+        return false;
+    }
+
+    auto argument = arguments.begin();
+    for(int i = 0; i < method.parameterCount(); ++i, ++argument) {
+        const char *typeName = method.parameterType(i).name();
+        if(!typeName || argument->type() != MetaType::type(typeName)) {
+            aWarning() << "Shortcut slot argument type mismatch:" << signature;
+            return false;
+        }
+    }
+
+    ShortcutEntry entry = {};
+    entry.owner = owner;
+    entry.keyCode = keyCode;
+    entry.modifiers = modifiers;
+    entry.receiver = receiver;
+    entry.method = methodIndex;
+    entry.arguments = arguments;
+    m_shortcuts.push_back(entry);
+    return true;
+}
+
+void Canvas::unregisterShortcuts(Widget *owner) {
+    Canvas *manager = shortcutManager();
+    if(manager != this) {
+        manager->unregisterShortcuts(owner);
+        return;
+    }
+
+    m_shortcuts.erase(std::remove_if(m_shortcuts.begin(), m_shortcuts.end(),
+                                     [owner](const ShortcutEntry &entry) {
+        return entry.owner == owner && !entry.menu;
+    }), m_shortcuts.end());
 }
 
 void Canvas::unregisterShortcuts(Menu *menu) {
@@ -535,11 +620,22 @@ void Canvas::refreshShortcuts() {
     }
 
     std::vector<ShortcutEntry> registered;
+    for(const ShortcutEntry &entry : m_shortcuts) {
+        if(entry.owner && entry.receiver && entry.method >= 0) {
+            registered.push_back(entry);
+        }
+    }
     std::function<void(Widget *)> collect = [&registered, &collect](Widget *widget) {
         if(Menu *menu = dynamic_cast<Menu *>(widget)) {
             for(const auto &item : menu->m_items) {
                 if(item.action && item.action->shortcut() != 0) {
-                    registered.push_back({menu, item.action});
+                    ShortcutEntry entry = {};
+                    entry.menu = menu;
+                    entry.action = item.action;
+                    entry.keyCode = item.action->shortcut();
+                    entry.modifiers = item.action->shortcutModifiers();
+                    entry.method = -1;
+                    registered.push_back(entry);
                 }
             }
         }
@@ -566,13 +662,17 @@ bool Canvas::triggerShortcut(int keyCode) {
 
     for(const ShortcutEntry &entry : m_shortcuts) {
         Menu *menu = entry.menu;
+        Widget *owner = entry.owner;
         Action *action = entry.action;
-        if(!menu || !action || !menu->isEnabled() || !action->isEnabled() ||
-           action->shortcut() != keyCode) {
+        if((!action && (!owner || !entry.receiver || entry.method < 0)) ||
+           (action && !action->isEnabled()) ||
+           (menu && !menu->isEnabled()) ||
+           (owner && (!owner->isEnabled() || !owner->isVisible())) ||
+           (action ? action->shortcut() : entry.keyCode) != keyCode) {
             continue;
         }
 
-        const int modifiers = action->shortcutModifiers();
+        const int modifiers = action ? action->shortcutModifiers() : entry.modifiers;
         if(((modifiers & Action::Shift) != 0) != shift ||
            ((modifiers & Action::Control) != 0) != control ||
            ((modifiers & Action::Alt) != 0) != alt ||
@@ -580,8 +680,19 @@ bool Canvas::triggerShortcut(int keyCode) {
             continue;
         }
 
-        action->trigger();
-        menu->actionTriggered(action);
+        if(action) {
+            action->trigger();
+            menu->actionTriggered(action);
+        } else {
+            Variant arguments;
+            if(entry.arguments.size() == 1) {
+                arguments = entry.arguments.front();
+            } else if(!entry.arguments.empty()) {
+                arguments = Variant(entry.arguments);
+            }
+            MethodCallEvent event(entry.method, this, arguments);
+            entry.receiver->methodCallEvent(&event);
+        }
         return true;
     }
     return false;

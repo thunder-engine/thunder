@@ -66,6 +66,9 @@ public:
     void showTopMost(TopMost *widget);
     void hideTopMost(TopMost *widget);
     bool isDrawingTopMost() const;
+    bool registerShortcut(Widget *owner, Object *receiver, const TString &shortcut,
+                          const char *slot, const VariantList &arguments = VariantList());
+    void unregisterShortcuts(Widget *owner);
 
     void draw() override;
     virtual void draw(CommandBuffer *buffer);
@@ -111,7 +114,13 @@ protected:
 private:
     struct ShortcutEntry {
         Menu *menu;
+        Widget *owner;
         Action *action;
+        int keyCode;
+        int modifiers;
+        Object *receiver;
+        int method;
+        VariantList arguments;
     };
 
     struct CursorOverride {
