@@ -433,7 +433,7 @@ Mesh *AssimpConverter::importMesh(const aiScene *scene, const aiNode *element, A
             if(mesh == nullptr) {
                 mesh = Engine::loadResource<Mesh>(info.uuid);
                 if(mesh == nullptr) {
-                    mesh = Engine::objectCreate<Mesh>(info.uuid);
+                    mesh = static_cast<Mesh *>(Engine::objectCreate(MetaType::name<Mesh>(), info.uuid, nullptr, info.id));
                 }
             }
 
@@ -779,7 +779,7 @@ void AssimpConverter::importAnimation(const aiScene *scene, AssimpImportSettings
         ResourceSystem::ResourceInfo info = fbxSettings->subItem(animation->mName.C_Str(), MetaType::name<AnimationClip>());
         AnimationClip *clip = Engine::loadResource<AnimationClip>(info.uuid);
         if(clip == nullptr) {
-            clip = Engine::objectCreate<AnimationClip>(info.uuid);
+            clip = static_cast<AnimationClip *>(Engine::objectCreate(MetaType::name<AnimationClip>(), info.uuid, nullptr, info.id));
         }
 
         clip->tracks().clear();
@@ -915,7 +915,7 @@ void AssimpConverter::importPose(AssimpImportSettings *fbxSettings) {
     ResourceSystem::ResourceInfo info = fbxSettings->subItem(poseName, MetaType::name<Pose>());
     Pose *pose = Engine::loadResource<Pose>(info.uuid);
     if(pose == nullptr) {
-        pose = Engine::objectCreate<Pose>(info.uuid);
+        pose = static_cast<Pose *>(Engine::objectCreate(MetaType::name<Pose>(), info.uuid, nullptr, info.id));
     }
 
     pose->clear();
