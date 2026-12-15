@@ -69,6 +69,7 @@ public:
     int shortcut() const;
     void setShortcut(int key);
     bool setShortcutText(const TString &shortcut);
+    static bool parseShortcutText(const TString &shortcut, int &key, int &modifiers);
 
     int shortcutModifiers() const;
     void setShortcutModifiers(int modifiers);

@@ -119,6 +119,10 @@ namespace {
     }
 }
 
+bool Action::parseShortcutText(const TString &shortcut, int &key, int &modifiers) {
+    return parseShortcut(shortcut, key, modifiers);
+}
+
 Action::Action() :
         m_icon(nullptr),
         m_shortcut(0),
@@ -212,7 +216,7 @@ void Action::setShortcut(int key) {
 bool Action::setShortcutText(const TString &shortcut) {
     int key;
     int modifiers;
-    if(!parseShortcut(shortcut, key, modifiers)) {
+    if(!parseShortcutText(shortcut, key, modifiers)) {
         aWarning() << "Invalid action shortcut:" << shortcut;
         return false;
     }
