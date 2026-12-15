@@ -42,6 +42,7 @@ public:
     ~ProjectSettings() {}
 
     void init(const TString &project, const TString &target = TString());
+    void init(const TString &project, const TString &target, bool saveGeneratedProjectId);
 
     void loadPlatforms();
 
@@ -103,6 +104,8 @@ public:
     void setProperty(const char *name, const Variant &value) override;
 
 private:
+    void loadSettings(bool saveGeneratedProjectId);
+
     VariantList getModules() const;
     void setModules(const VariantList &modules);
 

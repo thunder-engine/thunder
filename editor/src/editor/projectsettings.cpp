@@ -67,6 +67,11 @@ ProjectSettings::ProjectSettings() {
     Initializes settings for a \a project and optional build \a target.
 */
 void ProjectSettings::init(const TString &project, const TString &target) {
+    init(project, target, true);
+}
+
+void ProjectSettings::init(const TString &project, const TString &target,
+                           bool saveGeneratedProjectId) {
     m_projectPath = project;
 
     if(!target.isEmpty()) {
@@ -92,7 +97,7 @@ void ProjectSettings::init(const TString &project, const TString &target) {
     File::mkPath(m_pluginsPath);
 
     setCurrentPlatform();
-    loadSettings();
+    loadSettings(saveGeneratedProjectId);
 }
 
 /*!
@@ -111,6 +116,10 @@ void ProjectSettings::loadPlatforms() {
     Loads project settings from disk.
 */
 void ProjectSettings::loadSettings() {
+    loadSettings(true);
+}
+
+void ProjectSettings::loadSettings(bool saveGeneratedProjectId) {
     blockSignals(true);
 
     bool shouldSaveProjectId = false;
@@ -164,7 +173,7 @@ void ProjectSettings::loadSettings() {
     }
 
     blockSignals(false);
-    if(shouldSaveProjectId) {
+    if(shouldSaveProjectId && saveGeneratedProjectId) {
         saveSettings();
     }
 }
