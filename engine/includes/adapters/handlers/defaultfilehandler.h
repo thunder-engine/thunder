@@ -150,8 +150,6 @@ protected:
                     return reinterpret_cast<int *>(fp);
                 }
             }
-
-            aWarning() << "[DefaultFileHandler] Can't open file" << path;
         }
 
         return reinterpret_cast<int *>(fp);
