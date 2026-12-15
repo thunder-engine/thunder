@@ -144,7 +144,7 @@ TString TextureImportSettings::setElement(Sprite *element, const TString &key) {
         path = findFreeElementName(info.baseName());
     }
 
-    ResourceSystem::ResourceInfo resInfo = subItem(path, MetaType::name<Mesh>());
+    ResourceSystem::ResourceInfo resInfo = subItem(path, MetaType::name<Sprite>());
 
     auto it = m_elements.find(path);
     if(it != m_elements.end() && it->second != element) {
@@ -530,7 +530,7 @@ void TextureConverter::convertSprite(Texture *texture, TextureImportSettings *se
 
         Sprite *sprite = Engine::loadResource<Sprite>(info.uuid);
         if(sprite == nullptr) {
-            sprite = Engine::objectCreate<Sprite>(info.uuid);
+            sprite = static_cast<Sprite *>(Engine::objectCreate(MetaType::name<Sprite>(), info.uuid, nullptr, info.id));
         }
 
         sprite->setTexture(texture);
