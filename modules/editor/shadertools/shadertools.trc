@@ -1,9 +1,15 @@
 <TRC>
-    <group prefix="/">
+	<group prefix="/">
+        <file>templates/Material.mtl</file>
         <file>shaders/BRDF.h</file>
         <file>shaders/ShaderLayout.h</file>
         <file>shaders/Default.frag</file>
-        <file>templates/Material.mtl</file>
+        <file>shaders/Static.vert</file>
+        <file>shaders/Functions.h</file>
+        <file>shaders/Fullscreen.vert</file>
+        <file>shaders/Billboard.vert</file>
+        <file>shaders/Skinned.vert</file>
+        <file>shaders/Shader.frag</file>
         <file>shaders/functions/hsvToRgb.mtlf</file>
         <file>shaders/functions/gammaToLinear.mtlf</file>
         <file>shaders/functions/linearToGamma.mtlf</file>
@@ -29,12 +35,6 @@
         <file>shaders/functions/rectangle.mtlf</file>
         <file>shaders/functions/roundedRectangle.mtlf</file>
         <file>shaders/functions/simpleNoise.mtlf</file>
-        <file>shaders/Static.vert</file>
-        <file>shaders/Functions.h</file>
-        <file>shaders/Fullscreen.vert</file>
-        <file>shaders/Billboard.vert</file>
-        <file>shaders/Skinned.vert</file>
-        <file>shaders/Shader.frag</file>
         <file>shaders/functions/gradientNoise.mtlf</file>
     </group>
 	<group prefix=".editor" convert="true">

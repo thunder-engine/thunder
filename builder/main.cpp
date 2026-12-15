@@ -229,7 +229,7 @@ int main(int argc, char *argv[]) {
         projectFile.close();
     }
 
-    Editor::project()->init(projectPath, options.target);
+    Editor::project()->init(projectPath, options.target, !manifestOnly);
     // Strict after project initialization
     Editor::assets()->init();
 

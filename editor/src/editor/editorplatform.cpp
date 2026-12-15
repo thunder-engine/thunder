@@ -23,9 +23,11 @@
 
 #include <engine.h>
 #include <json.h>
+#include <log.h>
 #include <standardpaths.h>
 
 #include <editor/projectsettings.h>
+#include <adapters/handlers/embeddedfilehandler.h>
 #include <adapters/handlers/defaultfilehandler.h>
 
 bool EditorPlatform::s_appActive = true;
@@ -158,7 +160,9 @@ Input::KeyCode mapToInput(int32_t key) {
 }
 
 EditorPlatform::EditorPlatform() {
-    File::setHandler(new DefaultFileHandler);
+    if(!dynamic_cast<EmbeddedFileHandler *>(File::handler())) {
+        File::setHandler(new EmbeddedFileHandler(new DefaultFileHandler));
+    }
 
     QObject::connect(qApp, &QGuiApplication::applicationStateChanged, [](Qt::ApplicationState state) {
         s_appActive = (state == Qt::ApplicationActive);
@@ -175,7 +179,14 @@ EditorPlatform &EditorPlatform::instance() {
 }
 
 void EditorPlatform::setImportPath(const TString &path) {
-    DefaultFileHandler *handler = static_cast<DefaultFileHandler *>(File::handler());
+    EmbeddedFileHandler *embeddedHandler =
+            dynamic_cast<EmbeddedFileHandler *>(File::handler());
+    DefaultFileHandler *handler = embeddedHandler ?
+                dynamic_cast<DefaultFileHandler *>(embeddedHandler->fallback()) : nullptr;
+    if(!handler) {
+        aError() << "Unable to set import path: the embedded file handler has no default fallback.";
+        return;
+    }
     handler->clearSearchPaths();
     handler->mount(path.data());
 }

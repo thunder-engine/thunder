@@ -829,8 +829,15 @@ bool ToolWindowManager::restoreState() {
         return false;
     }
 
+    const VariantMap state = data.toMap();
+    auto typeIt = state.find(kType);
+    if(typeIt == state.end() ||
+       (typeIt->second.toString() != kArea && typeIt->second.toString() != kSplitter)) {
+        return false;
+    }
+
     moveToolWindows(m_toolWindows, NoArea);
-    Widget *root = restoreWidgetState(data.toMap());
+    Widget *root = restoreWidgetState(state);
     if(!root) {
         simplifyLayout();
         return false;
