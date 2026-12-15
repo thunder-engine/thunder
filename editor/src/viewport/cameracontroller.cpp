@@ -94,7 +94,12 @@ void CameraControllerCore::select(Object &object) {
 }
 
 void CameraControllerCore::update() {
-    if(!m_blockMove) {
+    const bool modifierPressed =
+            Input::isKey(Input::KEY_LEFT_SHIFT) || Input::isKey(Input::KEY_RIGHT_SHIFT) ||
+            Input::isKey(Input::KEY_LEFT_CONTROL) || Input::isKey(Input::KEY_RIGHT_CONTROL) ||
+            Input::isKey(Input::KEY_LEFT_ALT) || Input::isKey(Input::KEY_RIGHT_ALT) ||
+            Input::isKey(Input::KEY_LEFT_SUPER) || Input::isKey(Input::KEY_RIGHT_SUPER);
+    if(!m_blockMove && !modifierPressed) {
         if(Input::isKey(Input::KEY_W) || Input::isKey(Input::KEY_UP)) {
             if(!m_activeCamera->orthographic()) {
                 m_cameraSpeed.z += 0.1f;

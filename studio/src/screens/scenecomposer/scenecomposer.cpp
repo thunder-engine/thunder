@@ -34,6 +34,9 @@
 #include <components/scene.h>
 #include <components/camera.h>
 #include <components/transform.h>
+
+#include <editor/editortool.h>
+#include <components/canvas.h>
 #include <components/directlight.h>
 #include <components/floatinput.h>
 #include <components/lineedit.h>
@@ -149,6 +152,7 @@ void SceneComposer::composeComponent() {
     toolbar->setLayout(m_toolbarLayout);
     rootLayout->addWidget(toolbar);
 
+    std::map<EditorTool *, Button *> toolButtons;
     m_isolationBack = Widget::createWidget<Button>("Scene", toolbarWidget);
     if(m_isolationBack) {
         m_isolationBack->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Home"));
@@ -169,8 +173,29 @@ void SceneComposer::composeComponent() {
             button->setVisible(tool->component() == Transform::metaClass()->name());
             connect(button, _SIGNAL(clicked()), this, _SLOT(onToolButtonClicked()));
             m_toolButtons.push_back(button);
+            toolButtons[tool] = button;
         }
 
+    }
+
+    m_toolShortcutCanvas = canvas();
+    if(m_toolShortcutCanvas) {
+        for(EditorTool *tool : m_controller->tools()) {
+            const TString shortcut = tool->shortcut();
+            if(!shortcut.isEmpty()) {
+                auto button = toolButtons.find(tool);
+                if(button == toolButtons.end()) {
+                    continue;
+                }
+
+                VariantList arguments;
+                arguments.push_back(tool->name());
+                m_toolShortcutCanvas->registerShortcut(
+                            button->second, this, shortcut, _SLOT(onToolShortcut(TString)), arguments);
+            }
+        }
+    } else {
+        aError() << "Unable to register tool shortcuts: SceneComposer has no canvas.";
     }
 
     m_toolbarLayout->addWidget(new Spacer);
@@ -312,12 +337,16 @@ void SceneComposer::composeComponent() {
     createComponentMenu();
 
     if(!m_controller->tools().empty() && !m_toolButtons.empty()) {
-        m_controller->onChangeTool(m_controller->tools().front());
-        m_toolButtons.front()->setChecked(true);
+        setActiveTool(m_controller->tools().front());
     }
 }
 
 SceneComposer::~SceneComposer() {
+    if(m_toolShortcutCanvas) {
+        for(Button *button : m_toolButtons) {
+            m_toolShortcutCanvas->unregisterShortcuts(button);
+        }
+    }
     delete m_controller;
 }
 
@@ -372,7 +401,10 @@ void SceneComposer::onSelectionChanged(bool force) {
     A_UNUSED(force);
     Object::ObjectList objects = m_controller->selected();
     bool hasActor = false;
+    EditorTool *firstAvailableTool = nullptr;
     if(!objects.empty()) {
+        EditorTool *activeTool = m_controller->activeTool();
+        bool activeToolAvailable = false;
         auto button = m_toolButtons.begin();
         for(EditorTool *tool : m_controller->tools()) {
             if(button == m_toolButtons.end()) {
@@ -386,16 +418,17 @@ void SceneComposer::onSelectionChanged(bool force) {
                     visible |= selectedActor->component(tool->component()) != nullptr;
                 }
             }
+            if(visible && !firstAvailableTool) {
+                firstAvailableTool = tool;
+            }
             (*button)->setVisible(visible);
             (*button)->setEnabled(visible);
-            if(visible && m_controller->activeTool() == tool) {
-                (*button)->setChecked(true);
-            } else if(!visible && m_controller->activeTool() == tool) {
-                m_controller->onChangeTool(m_controller->tools().front());
-                m_toolButtons.front()->setChecked(true);
+            if(visible && activeTool == tool) {
+                activeToolAvailable = true;
             }
             ++button;
         }
+        setActiveTool(activeToolAvailable ? activeTool : firstAvailableTool);
     } else {
         std::string t(Transform::metaClass()->name());
         auto button = m_toolButtons.begin();
@@ -404,13 +437,14 @@ void SceneComposer::onSelectionChanged(bool force) {
                 break;
             }
             bool visible = tool->component() == t;
-            (*button)->setEnabled(visible);
-            if(visible) {
-                m_controller->onChangeTool(tool);
-                (*button)->setChecked(true);
+            if(visible && !firstAvailableTool) {
+                firstAvailableTool = tool;
             }
+            (*button)->setVisible(visible);
+            (*button)->setEnabled(visible);
             ++button;
         }
+        setActiveTool(firstAvailableTool);
     }
 
     if(m_componentButton) {
@@ -560,7 +594,36 @@ void SceneComposer::onToolButtonClicked() {
     auto toolIt = tools.begin();
     std::advance(toolIt, std::distance(m_toolButtons.begin(), buttonIt));
     if(toolIt != tools.end()) {
-        m_controller->onChangeTool(*toolIt);
+        setActiveTool(*toolIt);
+    }
+}
+
+void SceneComposer::onToolShortcut(const TString &toolName) {
+    for(EditorTool *tool : m_controller->tools()) {
+        if(tool->name() == toolName) {
+            setActiveTool(tool);
+            return;
+        }
+    }
+}
+
+void SceneComposer::setActiveTool(EditorTool *tool) {
+    if(!tool) {
+        return;
+    }
+    const std::list<EditorTool *> tools = m_controller->tools();
+    auto toolIt = std::find(tools.begin(), tools.end(), tool);
+    if(toolIt == tools.end()) {
+        return;
+    }
+    auto buttonIt = m_toolButtons.begin();
+    std::advance(buttonIt, std::distance(tools.begin(), toolIt));
+    if(buttonIt == m_toolButtons.end() || !(*buttonIt)->isVisible() || !(*buttonIt)->isEnabled()) {
+        return;
+    }
+    (*buttonIt)->setChecked(true);
+    if(m_controller->activeTool() != tool) {
+        m_controller->onChangeTool(tool);
     }
 }
 
