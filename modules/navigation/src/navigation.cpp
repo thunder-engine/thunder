@@ -22,6 +22,8 @@
 #include <cstring>
 
 #ifdef SHARED_DEFINE
+#include "editor/navigationpanel.h"
+#include "editor/property/agenttypeedit.h"
 #include "legacyeditor/navigationpanel.h"
 #include "legacyeditor/property/agenttypeedit.h"
 
@@ -41,6 +43,8 @@ static const char *meta = \
     "   },"
     "   \"objects\": {"
     "       \"NavigationSystem\": \"system\","
+    "       \"NavigationPanel\": \"gadget\","
+    "       \"AgentTypeEdit\": \"property\","
     "       \"LegacyNavigationPanel\": \"legacygadget\","
     "       \"LegacyAgentTypeEdit\": \"legacyproperty\""
     "   },"
@@ -63,13 +67,15 @@ static const char *meta = \
 Navigation::Navigation(Engine *engine) :
         Module(engine),
         m_system(nullptr),
-        m_panel(nullptr) {
+        m_panel(nullptr),
+        m_gadget(nullptr) {
 }
 
 Navigation::~Navigation() {
     delete m_system;
 #ifdef SHARED_DEFINE
     delete m_panel;
+    delete m_gadget;
 #endif
 }
 
@@ -85,6 +91,15 @@ void *Navigation::getObject(const char *name) {
         return m_system;
     }
 #ifdef SHARED_DEFINE
+    if(strcmp(name, "NavigationPanel") == 0) {
+        if(m_gadget == nullptr) {
+            m_gadget = new NavigationPanel();
+        }
+        return m_gadget;
+    }
+    if(strcmp(name, "AgentTypeEdit") == 0) {
+        return new AgentTypePropertyEdit();
+    }
     if(strcmp(name, "LegacyNavigationPanel") == 0) {
         if(m_panel == nullptr) {
             m_panel = new LegacyNavigationPanel();

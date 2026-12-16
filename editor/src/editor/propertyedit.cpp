@@ -106,18 +106,20 @@ void PropertyEdit::unregisterEditorFactory(UserTypeCallback callback) {
 }
 
 PropertyEdit *PropertyEdit::constructEditor(uint32_t userType, const TString &editor) {
-    for(UserTypeCallback callback : m_userCallbacks) {
-        if(PropertyEdit *result = callback(userType, editor)) {
-            return result;
+    if(!editor.isEmpty()) {
+        for(const TString &extension : Editor::plugins()->extensions("property")) {
+            if(extension == editor) {
+                if(PropertyEdit *edit = reinterpret_cast<PropertyEdit *>(Editor::plugins()->getPluginObject(extension))) {
+                    return edit;
+                }
+                break;
+            }
         }
     }
 
-    for(auto &it : Editor::plugins()->extensions("property")) {
-        if(it == editor) {
-            PropertyEdit *edit = reinterpret_cast<PropertyEdit *>(Editor::plugins()->getPluginObject(it));
-            if(edit) {
-                return edit;
-            }
+    for(UserTypeCallback callback : m_userCallbacks) {
+        if(PropertyEdit *result = callback(userType, editor)) {
+            return result;
         }
     }
 

@@ -31,6 +31,7 @@
 #endif
 
 class LegacyEditorGadget;
+class EditorGadget;
 
 class Navigation : public Module {
 public:
@@ -44,6 +45,7 @@ public:
 protected:
     System *m_system;
     LegacyEditorGadget *m_panel;
+    EditorGadget *m_gadget;
 
 };
 #ifdef SHARED_DEFINE
