@@ -27,6 +27,9 @@ Project {
         "../../thirdparty/next/inc",
         "../../thirdparty/next/inc/math",
         "../../thirdparty/next/inc/core",
+        "../uikit/includes",
+        "../uikit/includes/components",
+        "../uikit/includes/resources",
         "../../thirdparty/recast/Recast/Include",
         "../../thirdparty/recast/Detour/Include",
         "../../thirdparty/recast/DetourCrowd/Include",
@@ -38,6 +41,10 @@ Project {
         name: "navigation-editor"
         condition: navigation.desktop
         files: [
+            "editor/*.cpp",
+            "editor/*.h",
+            "editor/property/*.cpp",
+            "editor/property/*.h",
             "legacyeditor/*.cpp",
             "legacyeditor/*.h",
             "legacyeditor/*.ui",
@@ -51,6 +58,7 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "bullet-editor" }
         Depends { name: "editor" }
+        Depends { name: "uikit-editor" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 

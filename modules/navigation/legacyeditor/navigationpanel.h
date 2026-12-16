@@ -15,8 +15,8 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
-#ifndef NAVIGATIONPANEL_H
-#define NAVIGATIONPANEL_H
+#ifndef LEGACYNAVIGATIONPANEL_H
+#define LEGACYNAVIGATIONPANEL_H
 
 #include <editor/legacyeditorgadget.h>
 
@@ -57,4 +57,4 @@ private:
 
 };
 
-#endif // NAVIGATIONPANEL_H
+#endif // LEGACYNAVIGATIONPANEL_H
