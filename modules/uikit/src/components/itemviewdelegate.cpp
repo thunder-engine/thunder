@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <string>
 
 namespace {
     const float kIconModeTextHeight = 16.0f;
@@ -253,7 +254,10 @@ void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
         const size_t firstIcon = icons.size();
         appendIcons(item, icons);
 
-        const TString text = item.index.model()->data(item.index, AbstractItemModel::DisplayRole).toString();
+        TString text = item.index.model()->data(item.index, AbstractItemModel::DisplayRole).toString();
+        if(item.iconMode) {
+            text = elideText(text, item.size.x);
+        }
         if(!text.isEmpty()) {
             const size_t firstTextVertex = m_textMesh->vertices().size();
             Font::Settings settings;
@@ -271,7 +275,7 @@ void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
                 float textX = item.depth * item.indentation;
                 textX += item.indentation;
                 for(size_t i = firstIcon; i < icons.size(); ++i) {
-                    textX = std::max(textX, icons[i].position.x - item.position.x + icons[i].size.x);
+                    textX = std::max(textX, icons[i].position.x - item.position.x + icons[i].size.x + 5.0f);
                 }
                 settings.offset = Vector2(textX, 0.0f);
             }
@@ -335,4 +339,30 @@ void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
         m_textMaterial->setTransform(textTransform, 0, hash);
         canvas->drawMesh(m_textMesh, m_textMaterial);
     }
+}
+
+TString ItemViewDelegate::elideText(const TString &text, float width) const {
+    const int size = 12;
+    const int flags = Font::Additive;
+    if(m_font->textWidth(text, size, flags) <= width) {
+        return text;
+    }
+
+    const std::u32string ellipsis(1, U'\u2026');
+    const TString suffix = TString::fromUtf32(ellipsis);
+    if(m_font->textWidth(suffix, size, flags) > width) {
+        return TString();
+    }
+
+    std::u32string characters = text.toUtf32();
+    while(!characters.empty()) {
+        characters.pop_back();
+        std::u32string elided(characters);
+        elided += ellipsis;
+        TString result = TString::fromUtf32(elided);
+        if(m_font->textWidth(result, size, flags) <= width) {
+            return result;
+        }
+    }
+    return suffix;
 }

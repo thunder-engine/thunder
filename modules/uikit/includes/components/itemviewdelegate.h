@@ -98,6 +98,7 @@ private:
     Mesh *iconMesh(Texture *texture);
     MaterialInstance *iconMaterial(Texture *texture);
     void appendQuad(Mesh *mesh, const Vector2 &position, const Vector2 &size, const Vector4 &color);
+    TString elideText(const TString &text, float width) const;
 
 protected:
     AbstractItemView *m_view;
