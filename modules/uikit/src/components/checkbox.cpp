@@ -164,7 +164,7 @@ void CheckBox::draw() {
         if(icon() && m_dirtyIcon) {
             if(m_iconMaterial) {
                 m_iconMaterial->setTexture(gOverride, icon()->texture());
-                icon()->composeMesh(m_iconMesh, Sprite::Sliced, m_knobSize);
+                icon()->composeMesh(m_iconMesh, Sprite::Simple, m_knobSize);
             }
 
             m_dirtyIcon = false;

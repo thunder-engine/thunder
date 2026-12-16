@@ -74,6 +74,19 @@ namespace UikitSuite {
         EXPECT_FLOAT_EQ(34.0f, child.worldTransform()[13]);
     }
 
+    TEST_F(WidgetTest, InitialParentingKeepsLocalAnchorPosition) {
+        Widget parent;
+        parent.setSize(Vector2(200.0f, 100.0f));
+        parent.setPosition(Vector3(100.0f, 50.0f, 0.0f));
+
+        Widget child;
+        child.setSize(Vector2(20.0f, 10.0f));
+        child.setParent(&parent);
+
+        EXPECT_FLOAT_EQ(190.0f, child.worldTransform()[12]);
+        EXPECT_FLOAT_EQ(95.0f, child.worldTransform()[13]);
+    }
+
     TEST_F(WidgetTest, MinimumSizeIsRespectedByAnchorsAndLayout) {
         Widget parent;
         parent.setSize(Vector2(80.0f, 70.0f));

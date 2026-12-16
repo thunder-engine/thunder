@@ -70,8 +70,7 @@ WelcomeScreen::WelcomeScreen() :
         version->setPivot(Vector2(0.0f));
         version->setSize(Vector2(0.0f, 16.0f));
         const float bottomInset = 10.0f;
-        const float yOffset = bottomInset - placeholderImage->size().y;
-        version->setMargin(Vector4(0.0f, bottomInset, yOffset, bottomInset));
+        version->setMargin(Vector4(0.0f, bottomInset, bottomInset, bottomInset));
         version->setHorizontalPolicy(Widget::Fixed);
         version->setVerticalPolicy(Widget::Fixed);
     }

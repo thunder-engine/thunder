@@ -664,7 +664,7 @@ void Widget::setParent(Object *parent, int32_t position, bool force) {
     Vector3 worldPos;
     float worldRot = 0.0f;
     float worldScale = 1.0f;
-    const bool preserveWorldTransform = oldParent != newParent && newParent && !force;
+    const bool preserveWorldTransform = oldParent && oldParent != newParent && newParent && !force;
     if(preserveWorldTransform) {
         worldPos = worldPosition();
         worldRot = worldRotation();
