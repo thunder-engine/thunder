@@ -84,10 +84,61 @@ void Foldout::setExpanded(bool expanded) {
     if(m_contentArea) {
         const bool changed = isExpanded() != expanded;
         m_contentArea->setVisible(expanded);
+        updateExpandedCorners();
         repaint();
         if(changed) {
             expandedChanged(expanded);
         }
+    }
+}
+
+void Foldout::applyStyle() {
+    Frame *container = dynamic_cast<Frame *>(m_contentArea);
+    if(m_cornersInitialized && m_header && container) {
+        m_header->setCorners(m_headerCorners);
+        container->setCorners(m_containerCorners);
+    }
+
+    Widget::applyStyle();
+
+    container = dynamic_cast<Frame *>(m_contentArea);
+    if(m_header && container) {
+        m_headerCorners = m_header->corners();
+        m_containerCorners = container->corners();
+        m_cornersInitialized = true;
+        updateExpandedCorners();
+    }
+}
+
+void Foldout::updateExpandedCorners() {
+    if(!m_header || !m_contentArea) {
+        return;
+    }
+
+    Frame *container = dynamic_cast<Frame *>(m_contentArea);
+    if(!container) {
+        return;
+    }
+
+    if(!m_cornersInitialized) {
+        m_headerCorners = m_header->corners();
+        m_containerCorners = container->corners();
+        m_cornersInitialized = true;
+    }
+
+    if(isExpanded()) {
+        Vector4 headerCorners(m_headerCorners);
+        headerCorners.z = 0.0f;
+        headerCorners.w = 0.0f;
+        m_header->setCorners(headerCorners);
+
+        Vector4 containerCorners(m_containerCorners);
+        containerCorners.x = 0.0f;
+        containerCorners.y = 0.0f;
+        container->setCorners(containerCorners);
+    } else {
+        m_header->setCorners(m_headerCorners);
+        container->setCorners(m_containerCorners);
     }
 }
 /*!

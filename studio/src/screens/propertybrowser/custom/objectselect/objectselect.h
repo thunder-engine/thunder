@@ -64,7 +64,6 @@ private:
     TString m_hint;
     TString m_referenceType;
 
-    Image *m_icon = nullptr;
     LineEdit *m_value = nullptr;
     Button *m_select = nullptr;
     Scene *m_scene = nullptr;

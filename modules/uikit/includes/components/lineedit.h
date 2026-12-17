@@ -34,7 +34,8 @@ class UIKIT_EXPORT LineEdit : public Frame {
         A_PROPERTY(TString, placeholderText, LineEdit::placeholderText, LineEdit::setPlaceholderText),
         A_PROPERTY(bool, selectAllOnFocus, LineEdit::selectAllOnFocus, LineEdit::setSelectAllOnFocus),
         A_PROPERTYEX(Font *, font, LineEdit::font, LineEdit::setFont, "editor=Asset"),
-        A_PROPERTYEX(Vector4, textColor, LineEdit::textColor, LineEdit::setTextColor, "editor=Color")
+        A_PROPERTYEX(Vector4, textColor, LineEdit::textColor, LineEdit::setTextColor, "editor=Color"),
+        A_PROPERTYEX(Vector2, iconSize, LineEdit::iconSize, LineEdit::setIconSize, "css=icon-size")
     )
     A_METHODS(
         A_SIGNAL(LineEdit::focusIn),
@@ -66,6 +67,9 @@ public:
     Vector4 textColor() const;
     void setTextColor(const Vector4 &color);
 
+    Vector2 iconSize() const;
+    void setIconSize(const Vector2 &size);
+
 public: // signals
     void focusIn();
     void focusOut();
@@ -74,6 +78,8 @@ public: // signals
     void editingCanceled();
 
 protected:
+    void applyStyle() override;
+    void iconChanged() override;
     void update(const Vector2 &pos) override;
     bool onMouseDown(int x, int y) override;
     bool onMouseUp(int x, int y) override;
@@ -111,10 +117,14 @@ private:
     MaterialInstance *m_cursorMaterial;
     MaterialInstance *m_selectionMaterial;
     MaterialInstance *m_fontMaterial;
+    MaterialInstance *m_iconMaterial;
 
     Font *m_font;
 
     Mesh *m_textMesh;
+    Mesh *m_iconMesh;
+
+    Vector2 m_iconSize;
 
     int32_t m_cursorPosition;
     int32_t m_selectionAnchor;
@@ -133,6 +143,7 @@ private:
     bool m_selectAllOnFocus;
 
     bool m_textDirty;
+    bool m_dirtyIcon;
 
 };
 

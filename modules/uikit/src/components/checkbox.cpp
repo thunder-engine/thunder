@@ -164,7 +164,6 @@ void CheckBox::draw() {
         if(icon() && m_dirtyIcon) {
             if(m_iconMaterial) {
                 m_iconMaterial->setTexture(gOverride, icon()->texture());
-                icon()->composeMesh(m_iconMesh, Sprite::Simple, m_knobSize);
             }
 
             m_dirtyIcon = false;
@@ -191,8 +190,22 @@ void CheckBox::draw() {
 
         Canvas *canvas = CheckBox::canvas();
         if(icon() && m_iconMaterial) {
-            m_iconMaterial->setTransform(mat, 0, hash);
-            canvas->drawMesh(m_iconMesh, m_iconMaterial);
+            Mesh *iconMesh = icon()->composeMesh(m_iconMesh, Sprite::Simple, m_knobSize);
+            if(iconMesh) {
+                Vector2 nativeSize(iconMesh->bound().extent.x * 2.0f, iconMesh->bound().extent.y * 2.0f);
+                Matrix4 scale;
+                if(nativeSize.x > 0.0f) {
+                    scale[0] = m_knobSize.x / nativeSize.x;
+                }
+                if(nativeSize.y > 0.0f) {
+                    scale[5] = m_knobSize.y / nativeSize.y;
+                }
+
+                Mathf::hashCombine(hash, scale[0]);
+                Mathf::hashCombine(hash, scale[5]);
+                m_iconMaterial->setTransform(mat * scale, 0, hash);
+                canvas->drawMesh(iconMesh, m_iconMaterial);
+            }
         } else if(m_frameMaterial) {
             Matrix4 s;
             s[0] = m_knobSize.x;

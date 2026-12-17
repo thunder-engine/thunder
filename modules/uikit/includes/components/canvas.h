@@ -128,6 +128,7 @@ private:
         Input::CursorShape shape;
     };
 
+    void requestResize(int width, int height);
     void resizeTexture(int width, int height);
 
     Canvas *rootCanvas();
@@ -170,6 +171,11 @@ private:
     bool m_skipRenderResult;
 
     float m_contentScale;
+
+    bool m_resizePending = false;
+    int m_pendingResizeWidth = 0;
+    int m_pendingResizeHeight = 0;
+    float m_pendingResizeTime = 0.0f;
 
     bool m_lastPositionValid;
     bool m_drawingTopMost = false;

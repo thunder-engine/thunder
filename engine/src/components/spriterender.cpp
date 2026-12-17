@@ -83,9 +83,6 @@ Mesh *SpriteRender::meshToDraw() {
             if(mesh != m_customMesh) {
                 if(mesh) {
                     m_mesh = mesh;
-                    if(m_drawMode == Sprite::Simple) {
-                        m_size = mesh->bound().extent * 2.0f;
-                    }
                 } else {
                     m_mesh = PipelineContext::defaultPlane();
                 }

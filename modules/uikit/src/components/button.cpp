@@ -278,11 +278,10 @@ void Button::draw() {
     if(icon() && m_iconMaterial) {
         if(m_dirtyIcon) {
             m_iconMaterial->setTexture(gOverride, icon()->texture());
-            icon()->composeMesh(m_iconMesh, Sprite::Sliced, m_iconSize);
-
             m_dirtyIcon = false;
         }
 
+        Mesh *iconMesh = icon()->composeMesh(m_iconMesh, Sprite::Simple, m_iconSize);
         Matrix3 rot;
         rot.rotate(Vector3(0.0f, 0.0f, 1.0f), m_rotation);
 
@@ -290,8 +289,21 @@ void Button::draw() {
         Mathf::hashCombine(hash, offset);
         Mathf::hashCombine(hash, m_rotation);
 
-        m_iconMaterial->setTransform(mat * rot, 0, hash);
-        canvas->drawMesh(m_iconMesh, m_iconMaterial);
+        if(iconMesh) {
+            Vector2 nativeSize(iconMesh->bound().extent.x * 2.0f, iconMesh->bound().extent.y * 2.0f);
+            Matrix4 scale;
+            if(nativeSize.x > 0.0f) {
+                scale[0] = m_iconSize.x / nativeSize.x;
+            }
+            if(nativeSize.y > 0.0f) {
+                scale[5] = m_iconSize.y / nativeSize.y;
+            }
+
+            Mathf::hashCombine(hash, scale[0]);
+            Mathf::hashCombine(hash, scale[5]);
+            m_iconMaterial->setTransform(mat * rot * scale, 0, hash);
+            canvas->drawMesh(iconMesh, m_iconMaterial);
+        }
     }
 }
 /*!

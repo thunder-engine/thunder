@@ -1332,6 +1332,7 @@ void Widget::setBorder(const Vector4 &border) {
         m_border = border;
         if(m_attachedLayout) m_attachedLayout->invalidate();
         markSizeDirty();
+        boundChanged(m_size);
         repaint();
 #ifdef SHARED_DEFINE
         updateStyleProperty(gCssBorder, m_border.v, 4);

@@ -63,6 +63,7 @@ protected:
 
 protected:
     Widget *m_content;
+    Vector2 m_contentInset;
 
     ScrollBar *m_vScroll;
     ScrollBar *m_hScroll;

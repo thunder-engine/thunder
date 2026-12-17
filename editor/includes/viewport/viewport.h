@@ -117,6 +117,10 @@ protected:
     bool m_gamePaused;
     bool m_liveUpdate;
     bool m_frameInProgress;
+    bool m_resizePending = false;
+    int32_t m_pendingResizeWidth = 0;
+    int32_t m_pendingResizeHeight = 0;
+    float m_pendingResizeTime = 0.0f;
     bool m_rendering;
     bool m_initialized;
     bool m_screenInProgress;

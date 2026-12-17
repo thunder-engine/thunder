@@ -78,6 +78,7 @@ protected: // slots
 protected:
     void update(const Vector2 &pos) override;
 
+    void applyStyle() override;
     void composeComponent() override;
 
 private:

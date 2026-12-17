@@ -147,7 +147,7 @@ Vector4 AbstractScrollArea::viewportClipRegion() const {
 void AbstractScrollArea::onVScrollChanged(int value) {
     if(m_content) {
         Vector3 v(m_content->position());
-        m_content->setPosition(Vector3(v.x, static_cast<float>(value), v.z));
+        m_content->setPosition(Vector3(v.x, -m_contentInset.y + static_cast<float>(value), v.z));
         repaint();
     }
 }
@@ -155,7 +155,7 @@ void AbstractScrollArea::onVScrollChanged(int value) {
 void AbstractScrollArea::onHScrollChanged(int value) {
     if(m_content) {
         Vector3 v(m_content->position());
-        m_content->setPosition(Vector3(static_cast<float>(-value), v.y, v.z));
+        m_content->setPosition(Vector3(m_contentInset.x - static_cast<float>(value), v.y, v.z));
         repaint();
     }
 }
@@ -180,6 +180,12 @@ void AbstractScrollArea::updateScrollRange() {
         Vector2 size(rect->size());
         Vector4 padding(rect->padding());
         const Vector4 border(rect->border());
+        m_contentInset = Vector2(padding.w + border.w, padding.x + border.x);
+        crect->setMargin(Vector4(0.0f));
+        Vector3 contentPosition(crect->position());
+        crect->setPosition(Vector3(m_contentInset.x - (m_hScroll ? m_hScroll->value() : 0),
+                                   -m_contentInset.y + (m_vScroll ? m_vScroll->value() : 0),
+                                   contentPosition.z));
 
         float vScrollWidth = m_vScroll ? m_vScroll->size().x : 0.0f;
         float hScrollHeight = m_hScroll ? m_hScroll->size().y : 0.0f;
@@ -214,6 +220,7 @@ void AbstractScrollArea::updateScrollRange() {
 
         const float rightInset = padding.y + border.y;
         const float bottomInset = padding.z + border.z;
+        const float leftInset = padding.w + border.w;
 
         if(m_vScroll) {
             m_vScroll->setAnchors(Vector2(1.0f, 1.0f), Vector2(1.0f, 1.0f));
@@ -230,11 +237,12 @@ void AbstractScrollArea::updateScrollRange() {
             }
         }
         if(m_hScroll) {
-            m_hScroll->setAnchors(Vector2(1.0f, 1.0f), Vector2(1.0f, 1.0f));
-            m_hScroll->setPivot(Vector2(1.0f, 1.0f));
+            m_hScroll->setAnchors(Vector2(0.0f, 0.0f), Vector2(1.0f, 0.0f));
+            m_hScroll->setPivot(Vector2(0.5f, 0.0f));
             m_hScroll->setSize(Vector2(available.x, hScrollHeight));
             const float horizontalOffset = needVScroll ? vScrollWidth : 0.0f;
-            m_hScroll->setPosition(Vector3(-rightInset - horizontalOffset, -available.y, 0.0f));
+            m_hScroll->setPosition(Vector3(0.0f));
+            m_hScroll->setMargin(Vector4(0.0f, rightInset + horizontalOffset, bottomInset, leftInset));
             m_hScroll->setEnabled(needHScroll);
             m_hScroll->setVisible(needHScroll);
             m_hScroll->setMaximum(MAX(0, contentSize.x - available.x));

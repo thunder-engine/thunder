@@ -32,7 +32,7 @@ ArrayPropertyEditor::ArrayPropertyEditor() : PropertyEdit() {
         m_itemsArea->setVerticalPolicy(Widget::Preferred);
         m_itemsLayout = new Layout;
         m_itemsLayout->setOrientation(Widget::Vertical);
-        m_itemsLayout->setSpacing(2);
+        m_itemsLayout->setSpacing(1);
         m_itemsArea->setLayout(m_itemsLayout);
         editorLayout()->addWidget(m_itemsArea);
     }
@@ -191,7 +191,7 @@ void ArrayPropertyEditor::addItem(const Variant &value) {
     row->setVerticalPolicy(Widget::Preferred);
     Layout *layout = new Layout;
     layout->setOrientation(Widget::Horizontal);
-    layout->setSpacing(2);
+    layout->setSpacing(1);
     row->setLayout(layout);
 
     const TString editorName = itemEditorName();

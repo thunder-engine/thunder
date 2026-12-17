@@ -100,6 +100,7 @@ private:
     int m_mode;
 
     bool m_dirtyMesh;
+    mutable SpriteMode m_meshMode;
 
 };
 

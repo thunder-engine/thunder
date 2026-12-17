@@ -45,7 +45,7 @@ public:
     void setCorners(const Vector4 &corners);
 
     Vector4 backgroundColor() const;
-    void setBackgroundColor(const Vector4 &color);
+    virtual void setBackgroundColor(const Vector4 &color);
 
     Vector4 borderColor() const;
     void setBorderColor(const Vector4 &color);

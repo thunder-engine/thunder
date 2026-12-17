@@ -37,6 +37,7 @@
 #include <pipelinecontext.h>
 #include <input.h>
 #include <log.h>
+#include <timer.h>
 
 #include <cctype>
 #include <string>
@@ -198,7 +199,23 @@ void Viewport::draw(CommandBuffer *buffer) {
                 Camera::setCurrent(camera);
                 const Matrix4 &m = rect->worldTransform();
                 m_pipelineContext->setPositionOffset(Vector2(m[12], m[13]));
-                m_pipelineContext->resize(static_cast<int32_t>(size.x), static_cast<int32_t>(size.y));
+                int32_t width = static_cast<int32_t>(size.x);
+                int32_t height = static_cast<int32_t>(size.y);
+                Vector2 pipelineSize(m_pipelineContext->size());
+                if(pipelineSize.x != width || pipelineSize.y != height) {
+                    if(!m_resizePending || m_pendingResizeWidth != width || m_pendingResizeHeight != height) {
+                        m_pendingResizeWidth = width;
+                        m_pendingResizeHeight = height;
+                        m_pendingResizeTime = Timer::time();
+                        m_resizePending = true;
+                    }
+                    if(Timer::time() - m_pendingResizeTime >= 0.1f) {
+                        m_pipelineContext->resize(m_pendingResizeWidth, m_pendingResizeHeight);
+                        m_resizePending = false;
+                    }
+                } else {
+                    m_resizePending = false;
+                }
                 m_pipelineContext->draw(camera, buffer);
                 Camera::setCurrent(previousCamera);
                 buffer->setCameraProperties(previousCamera);
