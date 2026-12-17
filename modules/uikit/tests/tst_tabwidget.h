@@ -17,20 +17,15 @@
 */
 #include "gtest/gtest.h"
 
+#include <canvas.h>
 #include <frame.h>
+#include <layout.h>
 #include <stylesheet.h>
 #include <tabbar.h>
 #include <tabwidget.h>
 #include <uikit.h>
 
 namespace UikitSuite {
-
-    class StyleSheetTestFrame : public Frame {
-    public:
-        void applyStyles() {
-            applyStyle();
-        }
-    };
 
     class TabWidgetTest : public ::testing::Test {
     };
@@ -76,18 +71,37 @@ namespace UikitSuite {
         Engine engine;
         engine.addModule(new UiKit(&engine));
 
-        TabWidget tabs;
-        tabs.setName("Tabs");
-        StyleSheetTestFrame *contentArea = new StyleSheetTestFrame;
-        contentArea->setName("contentArea");
-        tabs.setContentArea(contentArea);
+        Canvas *canvas = Widget::createWidget<Canvas>("Canvas");
+        ASSERT_TRUE(canvas != nullptr);
+        TabWidget *tabs = Widget::createWidget<TabWidget>("Tabs", canvas);
+        ASSERT_TRUE(tabs != nullptr);
+        Frame *contentArea = dynamic_cast<Frame *>(tabs->subWidget("contentArea"));
+        ASSERT_TRUE(contentArea != nullptr);
 
         StyleSheet styleSheet;
         styleSheet.setData("TabWidget > #contentArea { padding: 3px 4px 5px 6px; }");
-        styleSheet.resolve(contentArea);
-        contentArea->applyStyles();
+        canvas->setStyleSheet(&styleSheet);
 
         EXPECT_EQ(Vector4(3.0f, 4.0f, 5.0f, 6.0f), contentArea->padding());
+    }
+
+    TEST_F(TabWidgetTest, ContentAreaCanBeReplaced) {
+        Engine engine;
+        engine.addModule(new UiKit(&engine));
+
+        TabWidget *tabs = Widget::createWidget<TabWidget>("Tabs");
+        ASSERT_TRUE(tabs != nullptr);
+        Frame *oldContentArea = dynamic_cast<Frame *>(tabs->subWidget("contentArea"));
+        ASSERT_TRUE(oldContentArea != nullptr);
+
+        Frame *contentArea = new Frame;
+        contentArea->setName("contentArea");
+        tabs->setContentArea(contentArea);
+
+        EXPECT_NE(oldContentArea, contentArea);
+        EXPECT_EQ(contentArea, tabs->subWidget("contentArea"));
+        ASSERT_TRUE(tabs->layout() != nullptr);
+        EXPECT_EQ(contentArea, tabs->layout()->widgetAt(1));
     }
 
 }

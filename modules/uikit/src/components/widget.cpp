@@ -590,22 +590,22 @@ Widget *Widget::subWidget(const TString &name) const {
     Marks \a widget as a part of more complex widget.
 */
 void Widget::setSubWidget(Widget *widget) {
-    if(widget && widget->parentWidget() != this) {
+    if(!widget) {
+        return;
+    }
+
+    widget->makeSubWidget(true);
+
+    if(widget->parentWidget() != this) {
         widget->setParent(this);
     }
     if(m_childWidgets.empty()) {
         onHierarchyUpdated();
     }
 
-    if(!widget) {
-        return;
-    }
-    Widget *current = subWidget(widget->name());
-    if(current != widget) {
-        widget->makeSubWidget(true);
-
-        if(current) {
-            current->makeSubWidget(false);
+    for(Widget *child : m_childWidgets) {
+        if(child != widget && child->isSubWidget() && child->name() == widget->name()) {
+            child->makeSubWidget(false);
         }
     }
 }
