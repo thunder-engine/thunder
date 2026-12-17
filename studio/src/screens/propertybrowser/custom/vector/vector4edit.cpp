@@ -11,6 +11,7 @@
 
 #include <components/lineedit.h>
 #include <components/layout.h>
+#include <components/label.h>
 
 #include <log.h>
 #include <metatype.h>
@@ -24,14 +25,27 @@ Vector4Edit::Vector4Edit() :
         PropertyEdit(),
         m_type(MetaType::INVALID),
         m_exactValues{} {
+    if(m_editorLayout) {
+        m_editorLayout->setSpacing(0);
+    }
+    if(m_label) {
+        m_label->setMargin(Vector4(0.0f, 4.0f, 0.0f, 0.0f));
+    }
+
     static const Vector4 colors[] = {
         Vector4(0.776f, 0.157f, 0.157f, 1.0f),
         Vector4(0.18f, 0.49f, 0.2f, 1.0f),
         Vector4(0.0f, 0.47f, 0.74f, 1.0f),
         Vector4(1.0f),
     };
+    static const char *names[] = {
+        "VectorX",
+        "VectorY",
+        "VectorZ",
+        "VectorW"
+    };
     for(int i = 0; i < 4; ++i) {
-        LineEdit *value = Widget::createWidget<LineEdit>("VectorValue", this);
+        LineEdit *value = Widget::createWidget<LineEdit>(names[i], this);
         if(value) {
             value->setSize(Vector2(0.0f, 24.0f));
             value->setSelectAllOnFocus(true);
@@ -121,6 +135,16 @@ void Vector4Edit::setComponents(uint32_t type) {
                                  (type == MetaType::VECTOR4 ? 4 : 0));
     for(size_t i = 0; i < m_values.size(); ++i) {
         m_values[i]->setVisible(i < visibleCount);
+    }
+    for(LineEdit *value : m_values) {
+        value->setStyle("border-radius: 0px;");
+    }
+    if(!m_values.empty()) {
+        m_values.front()->setStyle("border-radius: 4px 0px 0px 4px;");
+    }
+    if(visibleCount > 0) {
+        m_values[visibleCount - 1]->setStyle(
+            visibleCount == 1 ? "border-radius: 4px;" : "border-radius: 0px 4px 4px 0px;");
     }
 }
 

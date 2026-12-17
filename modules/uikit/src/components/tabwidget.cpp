@@ -248,6 +248,7 @@ void TabWidget::setTabBar(TabBar *bar) {
     Sets the content \a area associated with TabWidget.
 */
 void TabWidget::setContentArea(Frame *area) {
+    Widget *oldArea = m_contentArea;
     setSubWidget(area);
 
     m_contentArea = area;
@@ -258,6 +259,13 @@ void TabWidget::setContentArea(Frame *area) {
         Layout *contentLayout = new Layout();
         contentLayout->setOrientation(Widget::Vertical);
         m_contentArea->setLayout(contentLayout);
+    }
+
+    if(oldArea && oldArea != m_contentArea && layout()) {
+        const int index = layout()->indexOf(oldArea);
+        layout()->removeWidget(oldArea);
+        layout()->removeWidget(m_contentArea);
+        layout()->insertWidget(index >= 0 ? index : -1, m_contentArea);
     }
 }
 

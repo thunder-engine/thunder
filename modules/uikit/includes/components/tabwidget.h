@@ -87,7 +87,6 @@ private:
     void onTabClicked(int index);
     void onTabMoved(int from, int to);
     void onTabCloseRequested(int index);
-    void updateTabStyles();
 
     std::list<Widget *> m_tabs;
 

@@ -394,7 +394,11 @@ void ListView::updateSelectionVisuals() {
 }
 
 Vector2 ListView::viewportSize() {
-    return size();
+    Vector2 result(size());
+    Vector4 inset(padding() + border());
+    result.x = std::max(0.0f, result.x - inset.w - inset.y);
+    result.y = std::max(0.0f, result.y - inset.x - inset.z);
+    return result;
 }
 
 void ListView::calculateGridParams() {

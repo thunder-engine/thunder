@@ -52,6 +52,7 @@ AbstractButton::AbstractButton() :
         m_highlightedColor(Vector4(0.6f, 0.6f, 0.6f, 1.0f)),
         m_pressedColor(Vector4(0.7f, 0.7f, 0.7f, 1.0f)),
         m_currentColor(m_backgroundColor),
+        m_fadeStartColor(m_backgroundColor),
         m_fadeDuration(0.1f),
         m_currentFade(1.0f),
         m_hovered(false),
@@ -67,13 +68,29 @@ AbstractButton::~AbstractButton() {
     \internal
 */
 void AbstractButton::setHovered(bool hover, bool instant) {
+    if(m_pressed) {
+        m_hovered = hover;
+        return;
+    }
+
     if(m_hovered != hover) {
         if(!hover && instant) {
             updateBackgroundColor(m_checked ? m_pressedColor : m_backgroundColor);
+            m_fadeStartColor = m_currentColor;
+            m_currentFade = 1.0f;
         } else {
+            m_fadeStartColor = m_currentColor;
             m_currentFade = 0.0f;
         }
         m_hovered = hover;
+    }
+}
+
+void AbstractButton::setBackgroundColor(const Vector4 &color) {
+    Frame::setBackgroundColor(color);
+    if(!m_hovered && !m_pressed && m_currentFade >= 1.0f) {
+        m_currentColor = color;
+        m_fadeStartColor = color;
     }
 }
 /*!
@@ -127,6 +144,8 @@ void AbstractButton::setChecked(bool checked) {
     m_checked = checked;
 
     updateBackgroundColor(checked ? m_pressedColor : m_backgroundColor);
+    m_fadeStartColor = m_currentColor;
+    m_currentFade = 1.0f;
 
     checkStateSet();
 
@@ -175,18 +194,17 @@ void AbstractButton::update(const Vector2 &pos) {
     }
 
     Vector4 color(m_checked ? m_pressedColor : m_backgroundColor);
-    if(m_hovered) {
+    if(m_pressed) {
+        color = m_pressedColor;
+    } else if(m_hovered) {
         color = m_highlightedColor;
-        if(m_pressed) {
-            color = m_pressedColor;
-        }
     }
 
     if(m_currentFade < 1.0f) {
         m_currentFade += 1.0f / m_fadeDuration * Timer::deltaTime();
         m_currentFade = CLAMP(m_currentFade, 0.0f, 1.0f);
 
-        updateBackgroundColor(MIX(m_currentColor, color, m_currentFade));
+        updateBackgroundColor(MIX(m_fadeStartColor, color, m_currentFade));
     }
 }
 
@@ -194,6 +212,7 @@ bool AbstractButton::onMouseDown(int x, int y) {
     A_UNUSED(x);
     A_UNUSED(y);
     m_pressed = true;
+    m_fadeStartColor = m_currentColor;
     m_currentFade = 0.0f;
     Widget::setFocusWidget(this);
     if(m_checkable) {
@@ -209,6 +228,7 @@ bool AbstractButton::onMouseUp(int x, int y) {
     const bool wasPressed = m_pressed;
     m_pressed = false;
     if(wasPressed && isHovered(mousePosition())) {
+        m_fadeStartColor = m_currentColor;
         m_currentFade = 0.0f;
         clicked();
     }

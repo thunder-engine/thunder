@@ -32,6 +32,7 @@
 #include <input.h>
 #include <log.h>
 #include <metamethod.h>
+#include <timer.h>
 #include <pugixml.hpp>
 
 #include <algorithm>
@@ -705,7 +706,11 @@ void Canvas::draw(CommandBuffer *buffer) {
 
     Vector2 canvasSize(size());
     if(canvasSize.x > 0.0f && canvasSize.y > 0.0f) {
-        resizeTexture(static_cast<int>(canvasSize.x), static_cast<int>(canvasSize.y));
+        requestResize(static_cast<int>(canvasSize.x), static_cast<int>(canvasSize.y));
+        if(m_resizePending && Timer::time() - m_pendingResizeTime >= 0.1f) {
+            resizeTexture(m_pendingResizeWidth, m_pendingResizeHeight);
+            m_resizePending = false;
+        }
     }
 
     RenderTarget *target = m_buffer->renderTarget();
@@ -842,7 +847,21 @@ void Canvas::restoreCursorOverride(Widget *owner) {
 void Canvas::setSize(int width, int height) {
     if(width != 0 && height != 0) {
         Widget::setSize(Vector2(width, height));
-        resizeTexture(width, height);
+        requestResize(width, height);
+    }
+}
+
+void Canvas::requestResize(int width, int height) {
+    if(m_texture && m_texture->width() == width && m_texture->height() == height) {
+        m_resizePending = false;
+        return;
+    }
+
+    if(!m_resizePending || m_pendingResizeWidth != width || m_pendingResizeHeight != height) {
+        m_pendingResizeWidth = width;
+        m_pendingResizeHeight = height;
+        m_pendingResizeTime = Timer::time();
+        m_resizePending = true;
     }
 }
 

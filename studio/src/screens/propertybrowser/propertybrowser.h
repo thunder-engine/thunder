@@ -26,10 +26,10 @@
 class AbstractScrollArea;
 class AssetEditor;
 class Foldout;
-class Frame;
 class LineEdit;
 class Menu;
 class PropertyEdit;
+class Widget;
 
 class PropertyBrowser : public EditorGadget {
     A_OBJECT(PropertyBrowser, EditorGadget, Editor)
@@ -131,7 +131,7 @@ private:
 private:
     LineEdit *m_search;
     AbstractScrollArea *m_scrollArea;
-    Frame *m_scrollContent;
+    Widget *m_scrollContent;
     Menu *m_contextMenu;
     TString m_appliedFilter;
     TString m_group;

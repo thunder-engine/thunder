@@ -22,12 +22,12 @@
 #include <component.h>
 #include <checkbox.h>
 #include <foldout.h>
-#include <frame.h>
 #include <label.h>
 #include <layout.h>
 #include <lineedit.h>
 #include <canvas.h>
 #include <menu.h>
+#include <widget.h>
 
 #include <editor/propertyedit.h>
 #include <editor/asseteditor.h>
@@ -283,8 +283,8 @@ void PropertyBrowser::composeComponent() {
     m_search->setVerticalPolicy(Widget::Fixed);
     rootLayout->addWidget(m_search);
 
-    m_scrollArea = Widget::createWidget<AbstractScrollArea>("PropertyScrollArea", this);
-    m_scrollContent = Widget::createWidget<Frame>("PropertyContent");
+    m_scrollArea = Widget::createWidget<AbstractScrollArea>("propertyScrollArea", this);
+    m_scrollContent = Widget::createWidget<Widget>("PropertyContent");
     if(!m_scrollArea || !m_scrollContent) {
         aError() << "Unable to create the property scroll area.";
         return;

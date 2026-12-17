@@ -24,6 +24,7 @@
 #include <resources/mesh.h>
 #include <resources/font.h>
 #include <resources/material.h>
+#include <resources/sprite.h>
 
 #ifndef THUNDER_MOBILE
 #include <clipboard.h>
@@ -41,6 +42,7 @@
 namespace {
     const char *gTexture("mainTexture");
     const char *gColor("mainColor");
+    const char *gOverride("mainTexture");
 
     const char *gDefaultFont(".engine/DefaultFont.shader");
     const char *gDefaultSprite(".engine/DefaultSprite.shader");
@@ -61,8 +63,11 @@ LineEdit::LineEdit() :
         m_cursorMaterial(nullptr),
         m_selectionMaterial(nullptr),
         m_fontMaterial(nullptr),
+        m_iconMaterial(nullptr),
         m_font(nullptr),
         m_textMesh(Engine::objectCreate<Mesh>()),
+        m_iconMesh(Engine::objectCreate<Mesh>()),
+        m_iconSize(16.0f),
         m_cursorPosition(0),
         m_selectionAnchor(0),
         m_fontSize(12),
@@ -76,7 +81,8 @@ LineEdit::LineEdit() :
         m_cursorVisible(false),
         m_mouseSelecting(false),
         m_selectAllOnFocus(false),
-        m_textDirty(true) {
+        m_textDirty(true),
+        m_dirtyIcon(true) {
 
     setBackgroundColor(Vector4(0.38f, 0.38f, 0.38f, 1.0f));
     m_textMesh->makeDynamic();
@@ -101,6 +107,13 @@ LineEdit::LineEdit() :
         cursorMaterial->subscribe(&LineEdit::materialUpdated, this);
     }
 
+    Material *spriteMaterial = Engine::loadResource<Material>(gDefaultSprite);
+    if(spriteMaterial) {
+        m_iconMaterial = spriteMaterial->createInstance();
+        m_iconMaterial->setVector4(gColor, &color);
+        spriteMaterial->subscribe(&LineEdit::materialUpdated, this);
+    }
+
     m_cursorTransform.scale(Vector3(2.0f, 16.0f, 1.0f));
 }
 
@@ -117,11 +130,16 @@ LineEdit::~LineEdit() {
     if(m_selectionMaterial) {
         m_selectionMaterial->material()->unsubscribe(this);
     }
+    if(m_iconMaterial) {
+        m_iconMaterial->material()->unsubscribe(this);
+    }
 
     delete m_textMesh;
+    delete m_iconMesh;
     delete m_fontMaterial;
     delete m_cursorMaterial;
     delete m_selectionMaterial;
+    delete m_iconMaterial;
 }
 /*!
     \internal
@@ -130,11 +148,12 @@ void LineEdit::draw() {
     Canvas *canvas = LineEdit::canvas();
     const bool showingPlaceholder = m_text.isEmpty() && !m_placeholderText.isEmpty();
     const TString &displayText = showingPlaceholder ? m_placeholderText : m_text;
+    const float iconInset = icon() ? m_iconSize.x + 4.0f : 0.0f;
 
     if(m_textDirty && m_font && m_fontMaterial) {
         const Vector4 color = showingPlaceholder ? Vector4(0.6f, 0.6f, 0.6f, 1.0f) : m_textColor;
         const Vector4 insets = border() + padding();
-        const Vector2 boundaries(MAX(0.0f, size().x - insets.y - insets.w), size().y);
+        const Vector2 boundaries(MAX(0.0f, size().x - insets.y - insets.w - iconInset), size().y);
         const Font::Settings settings = {m_fontSize, m_alignment, 0, color, boundaries};
         m_font->composeMesh(m_textMesh, displayText, settings);
 
@@ -145,13 +164,38 @@ void LineEdit::draw() {
 
     // Draw background
     Frame::draw();
+
+    if(icon() && m_iconMaterial) {
+        if(m_dirtyIcon) {
+            m_iconMaterial->setTexture(gOverride, icon()->texture());
+            m_dirtyIcon = false;
+        }
+        Mesh *iconMesh = icon()->composeMesh(m_iconMesh, Sprite::Simple, m_iconSize);
+        if(iconMesh) {
+            Vector2 nativeSize(iconMesh->bound().extent.x * 2.0f,
+                               iconMesh->bound().extent.y * 2.0f);
+            Matrix4 transform(worldTransform());
+            transform[12] += border().w + padding().w + m_iconSize.x * 0.5f;
+            transform[13] += size().y * 0.5f;
+            Matrix4 scale;
+            if(nativeSize.x > 0.0f) {
+                scale[0] = m_iconSize.x / nativeSize.x;
+            }
+            if(nativeSize.y > 0.0f) {
+                scale[5] = m_iconSize.y / nativeSize.y;
+            }
+            m_iconMaterial->setTransform(transform * scale, 0, hash());
+            canvas->drawMesh(iconMesh, m_iconMaterial);
+        }
+    }
+
     canvas->setClipRegion(clipRegion());
 
     const Vector4 insets = border() + padding();
-    const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w);
+    const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w - iconInset);
     const float cursorPosition = cursorAt(m_cursorPosition);
     m_textScroll = 0.0f;
-    const float leftInset = insets.w;
+    const float leftInset = insets.w + iconInset;
     const float rightInset = leftInset + contentWidth;
     float cursorX = leftInset + horizontalAlignmentOffset() + cursorPosition;
     if(m_focused && cursorX > rightInset) {
@@ -198,7 +242,7 @@ void LineEdit::draw() {
     // Draw text
     if(m_fontMaterial && !displayText.isEmpty()) {
         Matrix4 m(worldTransform());
-        m[12] += border().w + padding().w + m_textScroll;
+        m[12] += border().w + padding().w + iconInset + m_textScroll;
         m[13] += verticalOffset;
 
         Matrix4 textTransform(canvas ? canvas->snapTextTransform(m) : m);
@@ -325,6 +369,34 @@ void LineEdit::setTextColor(const Vector4 &color) {
     m_textDirty = true;
     repaint();
 }
+
+Vector2 LineEdit::iconSize() const {
+    return m_iconSize;
+}
+
+void LineEdit::setIconSize(const Vector2 &size) {
+    if(m_iconSize != size) {
+        m_iconSize = size;
+        m_dirtyIcon = true;
+        repaint();
+    }
+}
+
+void LineEdit::iconChanged() {
+    m_dirtyIcon = true;
+    Widget::iconChanged();
+}
+
+void LineEdit::applyStyle() {
+    Frame::applyStyle();
+
+    bool pixels;
+    const char *gCssIconSize("icon-size");
+    m_iconSize = styleBlock2Length(gCssIconSize, m_iconSize, pixels);
+    m_dirtyIcon = true;
+    repaint();
+}
+
 /*!
     \brief Called when the component receives focus.
     Emits a signal indicating focus has been gained.
@@ -692,7 +764,8 @@ float LineEdit::cursorAt(int position) const {
     Returns the horizontal offset of the text from the widget's origin.
 */
 float LineEdit::textOffset() const {
-    return border().w + padding().w + horizontalAlignmentOffset() + m_textScroll;
+    const float iconInset = icon() ? m_iconSize.x + 4.0f : 0.0f;
+    return border().w + padding().w + iconInset + horizontalAlignmentOffset() + m_textScroll;
 }
 
 float LineEdit::horizontalAlignmentOffset() const {
@@ -701,7 +774,8 @@ float LineEdit::horizontalAlignmentOffset() const {
     }
 
     const Vector4 insets = border() + padding();
-    const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w);
+    const float iconInset = icon() ? m_iconSize.x + 4.0f : 0.0f;
+    const float contentWidth = MAX(0.0f, size().x - insets.y - insets.w - iconInset);
     const float textWidth = m_font->textWidth(m_text, m_fontSize, 0);
     const float remainingWidth = MAX(0.0f, contentWidth - textWidth);
     return (m_alignment & Alignment::Center) ? remainingWidth * 0.5f : remainingWidth;
@@ -738,8 +812,13 @@ void LineEdit::materialUpdated(int state, void *ptr) {
             delete lineEdit->m_selectionMaterial;
             lineEdit->m_selectionMaterial = nullptr;
         }
+        if(lineEdit->m_iconMaterial && lineEdit->m_iconMaterial->material()->state() == state) {
+            delete lineEdit->m_iconMaterial;
+            lineEdit->m_iconMaterial = nullptr;
+        }
     }
 
     lineEdit->m_textDirty = true;
+    lineEdit->m_dirtyIcon = true;
     lineEdit->repaint();
 }

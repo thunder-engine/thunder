@@ -44,28 +44,24 @@ ReferencePropertyEditor::ReferencePropertyEditor() :
         m_type(MetaType::INVALID),
         m_resource(false) {
 
-    Widget *container = Widget::createWidget<Widget>("ReferenceContainer", this);
+    Frame *container = Widget::createWidget<Frame>("ReferenceContainer", this);
     container->setSize(Vector2(0.0f, 24.0f));
     container->setHorizontalPolicy(Widget::Expanding);
     container->setVerticalPolicy(Widget::Fixed);
     Layout *layout = new Layout;
     layout->setOrientation(Widget::Horizontal);
     layout->setCrossAlignment(Layout::CrossCenter);
+    layout->setSpacing(0);
     container->setLayout(layout);
+    container->setCorners(Vector4(4.0f));
     addEditor(container);
-
-    m_icon = Widget::createWidget<Image>("ReferenceAssetIcon", container);
-    m_icon->setSize(Vector2(20.0f, 20.0f));
-    m_icon->setHorizontalPolicy(Widget::Fixed);
-    m_icon->setVerticalPolicy(Widget::Fixed);
-    m_icon->setVisible(false);
-    layout->addWidget(m_icon);
 
     m_value = Widget::createWidget<LineEdit>("ReferenceValue", container);
     m_value->setSize(Vector2(0.0f, 24.0f));
     m_value->setHorizontalPolicy(Widget::Expanding);
     m_value->setVerticalPolicy(Widget::Fixed);
     m_value->setEnabled(false);
+    m_value->setCorners(Vector4(0.0f));
     layout->addWidget(m_value);
 
     m_select = Widget::createWidget<Button>("SelectReference", container);
@@ -73,6 +69,7 @@ ReferencePropertyEditor::ReferencePropertyEditor() :
     m_select->setSize(Vector2(24.0f, 24.0f));
     m_select->setHorizontalPolicy(Widget::Fixed);
     m_select->setVerticalPolicy(Widget::Fixed);
+    m_select->setCorners(Vector4(0.0f));
     layout->addWidget(m_select);
     connect(m_select, _SIGNAL(clicked()), this, _SLOT(onSelectClicked()));
 }
@@ -82,8 +79,8 @@ ReferencePropertyEditor::~ReferencePropertyEditor() = default;
 void ReferencePropertyEditor::setReferenceType(uint32_t type, bool resource) {
     m_type = type;
     m_resource = resource;
-    if(m_icon) {
-        m_icon->setVisible(m_resource);
+    if(m_value && !m_resource) {
+        m_value->setIcon(nullptr);
     }
     if(type >= MetaType::USERTYPE || type == MetaType::OBJECT) {
         const char *name = MetaType::name(type);
@@ -127,8 +124,8 @@ void ReferencePropertyEditor::setObjects(const Object::ObjectList &objects, cons
     if(factory) {
         m_resource = factory->first->canCastTo("Resource");
     }
-    if(m_icon) {
-        m_icon->setVisible(m_resource);
+    if(m_value && !m_resource) {
+        m_value->setIcon(nullptr);
     }
 }
 
@@ -153,8 +150,8 @@ void ReferencePropertyEditor::setEditorHint(const TString &hint) {
     if(factory && editor != "Asset" && editor != "Component") {
         m_resource = factory->first->canCastTo("Resource");
     }
-    if(m_icon) {
-        m_icon->setVisible(m_resource);
+    if(m_value && !m_resource) {
+        m_value->setIcon(nullptr);
     }
 }
 
@@ -225,11 +222,10 @@ void ReferencePropertyEditor::setTemplateData(const Variant &data) {
 }
 
 void ReferencePropertyEditor::setAssetIcon(Sprite *sprite) {
-    if(!m_icon) {
+    if(!m_value) {
         return;
     }
-    m_icon->setVisible(m_resource);
-    m_icon->setSprite(sprite);
+    m_value->setIcon(m_resource ? sprite : nullptr);
 }
 
 void ReferencePropertyEditor::setMixedValue(bool mixed) {

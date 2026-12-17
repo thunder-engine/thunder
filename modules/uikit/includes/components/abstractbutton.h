@@ -57,6 +57,7 @@ public:
     void setExclusive(bool exclusive);
 
     void setHovered(bool hover, bool instant = false);
+    void setBackgroundColor(const Vector4 &color) override;
 
 public: // signals
     void pressed();
@@ -81,6 +82,7 @@ protected:
     Vector4 m_highlightedColor;
     Vector4 m_pressedColor;
     Vector4 m_currentColor;
+    Vector4 m_fadeStartColor;
 
     float m_fadeDuration;
     float m_currentFade;

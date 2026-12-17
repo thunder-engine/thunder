@@ -125,18 +125,43 @@ Vector4 FloatInput::corners() const {
 void FloatInput::setCorners(Vector4 corners) {
     m_cornerRadius = corners;
 
+    const bool rounded = !m_buttonsVisible;
+    LineEdit *edit = input();
     Button *decreaseBtn = decreaseButton();
     if(decreaseBtn) {
         Vector4 corners = m_cornerRadius;
         corners.y = corners.z = 0.0f;
-        decreaseBtn->setCorners(corners);
+        if(decreaseBtn->corners() != corners) {
+            decreaseBtn->setCorners(corners);
+        }
+        if(edit) {
+            Vector4 border(edit->border());
+            border.y = 0.0f;
+            decreaseBtn->setBorder(border);
+            decreaseBtn->setBorderColor(edit->borderColor());
+        }
     }
 
     Button *increaseBtn = increaseButton();
     if(increaseBtn) {
         Vector4 corners = m_cornerRadius;
         corners.x = corners.w = 0.0f;
-        increaseBtn->setCorners(corners);
+        if(increaseBtn->corners() != corners) {
+            increaseBtn->setCorners(corners);
+        }
+        if(edit) {
+            Vector4 border(edit->border());
+            border.w = 0.0f;
+            increaseBtn->setBorder(border);
+            increaseBtn->setBorderColor(edit->borderColor());
+        }
+    }
+
+    if(edit) {
+        Vector4 corners(rounded ? m_cornerRadius : Vector4(0.0f));
+        if(edit->corners() != corners) {
+            edit->setCorners(corners);
+        }
     }
 }
 /*!
@@ -221,6 +246,12 @@ void FloatInput::update(const Vector2 &pos) {
         const float buttonWidth = visible ? gButtonWidth : 0.0f;
         edit->setMargin(Vector4(0.0f, buttonWidth, 0.0f, buttonWidth));
     }
+    setCorners(m_cornerRadius);
+}
+
+void FloatInput::applyStyle() {
+    Widget::applyStyle();
+    setCorners(m_cornerRadius);
 }
 
 /*!

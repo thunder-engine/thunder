@@ -71,14 +71,20 @@ public:
 
 protected:
     void composeComponent() override;
+    void applyStyle() override;
 
     void childAdded(Widget *widget) override;
     bool onDrop(const TString &mimeType, const TString &data, int x, int y) override;
 
 private:
+    void updateExpandedCorners();
+
     Widget *m_contentArea;
 
     CheckBox *m_header;
+    Vector4 m_headerCorners;
+    Vector4 m_containerCorners;
+    bool m_cornersInitialized = false;
 };
 
 #endif // FOLDOUT_H

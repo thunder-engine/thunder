@@ -41,7 +41,8 @@ Sprite::Sprite() :
         m_mesh(Engine::objectCreate<Mesh>()),
         m_pixelsPerUnit(1.0f),
         m_mode(Complex),
-        m_dirtyMesh(true) {
+        m_dirtyMesh(true),
+        m_meshMode(Complex) {
 
 }
 
@@ -89,10 +90,12 @@ VariantMap Sprite::saveUserData() const {
 Mesh *Sprite::mesh() {
     PROFILE_FUNCTION();
 
-    if(m_dirtyMesh) {
+    if(m_dirtyMesh && m_mode != Complex) {
         recalcMesh();
-        m_dirtyMesh = false;
+    } else if(m_dirtyMesh) {
+        m_meshMode = Complex;
     }
+    m_dirtyMesh = false;
 
     return m_mesh;
 }
@@ -382,15 +385,20 @@ void Sprite::recalcMesh(SpriteMode mode) const {
     m_mesh->setColors(Vector4Vector(m_mesh->vertices().size(), Vector4(1.0f)));
 
     m_mesh->recalcBounds();
+    m_meshMode = mode;
 }
 /*!
     \internal
 */
 Mesh *Sprite::composeMesh(Mesh *mesh, SpriteMode mode, Vector2 &size) {
     if(m_mesh) {
-        if(m_dirtyMesh && m_mode != Complex) {
+        if(m_mode != Complex && (m_dirtyMesh || m_meshMode != mode)) {
             recalcMesh(mode);
             m_dirtyMesh = false;
+        }
+
+        if(mode == Simple || mode == Complex || m_mode == Complex) {
+            return m_mesh;
         }
 
         if(mode == Sliced || mode == Tiled) {

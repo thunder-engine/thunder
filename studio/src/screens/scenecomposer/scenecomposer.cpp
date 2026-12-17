@@ -143,7 +143,7 @@ void SceneComposer::composeComponent() {
         aError() << "Unable to create the SceneComposer toolbar.";
         return;
     }
-    toolbar->setSize(Vector2(800.0f, 26.0f));
+    toolbar->setSize(Vector2(800.0f, 24.0f));
     toolbar->setVerticalPolicy(Widget::Fixed);
     toolbar->setHorizontalPolicy(Widget::Expanding);
     m_toolbarLayout = new Layout;
@@ -988,7 +988,7 @@ std::list<Widget *> SceneComposer::propertiesActionWidgets(Object *object) {
         return result;
     }
     help->setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Question"));
-    help->setSize(Vector2(24.0f));
+    help->setSize(Vector2(20.0f));
     TString url = TString("https://docs.thunderengine.org/en/reference/%1.html")
             .arg(component->typeName().toLower().data());
     help->setProperty("url", url);
@@ -1002,7 +1002,7 @@ std::list<Widget *> SceneComposer::propertiesActionWidgets(Object *object) {
             return result;
         }
         button->setText("...");
-        button->setSize(Vector2(24.0f));
+        button->setSize(Vector2(20.0f));
         Action *remove = createAction(menu, "Remove Component", _SLOT(onRemoveComponentAction()));
         if(remove) {
             m_componentActionTargets[remove] = object;
