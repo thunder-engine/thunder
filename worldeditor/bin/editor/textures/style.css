@@ -1,6 +1,13 @@
-Dialog, Menu {
+Dialog, Menu, LineEdit {
     background-color: #181818;
     border-color: #242424;
+    border-radius: 4px 4px 4px 4px;
+    border-width: 1px 1px 1px 1px;
+}
+
+LineEdit {
+    background-color: #1d1d1d;
+    border-color: #3d3d3d;
     border-radius: 4px 4px 4px 4px;
     border-width: 1px 1px 1px 1px;
 }
@@ -13,11 +20,32 @@ Button:pressed {
     background-color: #414141;
 }
 
+Splitter {
+    background-color: transparent;
+}
+
+AbstractItemView, #PropertyScrollArea {
+    background-color: #1d1d1d;
+    border-color: #3d3d3d;
+    border-radius: 4px 4px 4px 4px;
+    border-width: 1px 1px 1px 1px;
+}
+
+TabWidget > #contentArea {
+    background-color: #303030;
+    padding: 2px;
+    border-radius: 0px 6px 6px 6px;
+}
+
 TabBar > Button {
-    background-color: #525252;
+    background-color: #181818;
     border-radius: 4px 4px 0px 0px;
 }
 
-TabBar > Button:hover, TabBar > Button:pressed {
-    background-color: #757575;
+TabBar > Button:hover {
+    background-color: #1d1d1d;
+}
+
+TabBar > Button:pressed {
+    background-color: #303030;
 }

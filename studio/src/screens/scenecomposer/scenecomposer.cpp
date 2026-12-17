@@ -143,7 +143,7 @@ void SceneComposer::composeComponent() {
         aError() << "Unable to create the SceneComposer toolbar.";
         return;
     }
-    toolbar->setSize(Vector2(800.0f, 26.0f));
+    toolbar->setSize(Vector2(800.0f, 24.0f));
     toolbar->setVerticalPolicy(Widget::Fixed);
     toolbar->setHorizontalPolicy(Widget::Expanding);
     m_toolbarLayout = new Layout;

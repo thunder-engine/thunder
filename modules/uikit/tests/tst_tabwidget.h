@@ -18,11 +18,19 @@
 #include "gtest/gtest.h"
 
 #include <frame.h>
+#include <stylesheet.h>
 #include <tabbar.h>
 #include <tabwidget.h>
 #include <uikit.h>
 
 namespace UikitSuite {
+
+    class StyleSheetTestFrame : public Frame {
+    public:
+        void applyStyles() {
+            applyStyle();
+        }
+    };
 
     class TabWidgetTest : public ::testing::Test {
     };
@@ -62,6 +70,24 @@ namespace UikitSuite {
         EXPECT_EQ(second, tabs->tabContent(tabs->currentIndex()));
         EXPECT_EQ(0, tabs->currentIndex());
         EXPECT_EQ(0, bar->currentIndex());
+    }
+
+    TEST_F(TabWidgetTest, ContentAreaPaddingCanBeSetWithCssSelector) {
+        Engine engine;
+        engine.addModule(new UiKit(&engine));
+
+        TabWidget tabs;
+        tabs.setName("Tabs");
+        StyleSheetTestFrame *contentArea = new StyleSheetTestFrame;
+        contentArea->setName("contentArea");
+        tabs.setContentArea(contentArea);
+
+        StyleSheet styleSheet;
+        styleSheet.setData("TabWidget > #contentArea { padding: 3px 4px 5px 6px; }");
+        styleSheet.resolve(contentArea);
+        contentArea->applyStyles();
+
+        EXPECT_EQ(Vector4(3.0f, 4.0f, 5.0f, 6.0f), contentArea->padding());
     }
 
 }
