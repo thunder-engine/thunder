@@ -28,15 +28,14 @@
 #include <resources/texture.h>
 
 #include <file.h>
-#include <json.h>
 #include <log.h>
 #include <url.h>
-#include <standardpaths.h>
+#include <editor/settings.h>
 
 #include <algorithm>
 
 namespace {
-    const TString kRecentProjectsFile("/recent_projects.json");
+    const char *kProjects("launcher.projects");
 }
 
 WelcomeScreen::WelcomeScreen() :
@@ -122,7 +121,9 @@ WelcomeScreen::WelcomeScreen() :
 WelcomeScreen::~WelcomeScreen() = default;
 
 void WelcomeScreen::addRecentProject(const TString &path) {
-    m_recentProjects.insert(path);
+    m_recentProjects.erase(std::remove(m_recentProjects.begin(), m_recentProjects.end(), path),
+                           m_recentProjects.end());
+    m_recentProjects.insert(m_recentProjects.begin(), path);
     saveRecentProjects();
     refreshRecentProjectButtons();
 }
@@ -211,7 +212,8 @@ void WelcomeScreen::onRecentProjectSelected() {
         return;
     }
     if(!File::exists(path)) {
-        m_recentProjects.erase(path);
+        m_recentProjects.erase(std::remove(m_recentProjects.begin(), m_recentProjects.end(), path),
+                               m_recentProjects.end());
         saveRecentProjects();
         refreshRecentProjectButtons();
         return;
@@ -239,40 +241,21 @@ void WelcomeScreen::refreshRecentProjectButtons() {
 }
 
 void WelcomeScreen::loadRecentProjects() {
-    const TString configDirectory = StandardPaths::appendOrganizationAndApp(
-        StandardPaths::writableLocation(StandardPaths::ConfigLocation),
-        COMPANY_NAME,
-        EDITOR_NAME);
-
-    File file(configDirectory + kRecentProjectsFile);
-    if(file.open(File::Read)) {
-        Variant value = Json::load(TString(file.readAll()));
-        file.close();
-        if(value.isValid()) {
-            for(const Variant &entry : value.toList()) {
-                const TString path = entry.toString();
-                if(!path.isEmpty() && File::exists(path)) {
-                    m_recentProjects.insert(path);
-                }
-            }
+    m_recentProjects.clear();
+    QStringList storedProjects = Settings::qtValue(kProjects).toStringList();
+    for(const QString &project : storedProjects) {
+        const TString path(project.toStdString());
+        if(!path.isEmpty() && File::exists(path) &&
+           std::find(m_recentProjects.begin(), m_recentProjects.end(), path) == m_recentProjects.end()) {
+            m_recentProjects.push_back(path);
         }
     }
 }
 
 void WelcomeScreen::saveRecentProjects() const {
-    const TString configDirectory = StandardPaths::appendOrganizationAndApp(
-        StandardPaths::writableLocation(StandardPaths::ConfigLocation),
-        COMPANY_NAME,
-        EDITOR_NAME);
-
-    File file(configDirectory + kRecentProjectsFile);
-    if(file.open(File::Write)) {
-        VariantList projects;
-        for(const TString &path : m_recentProjects) {
-            projects.push_back(Variant(path));
-        }
-
-        file.write(Json::save(Variant(projects), 0));
-        file.close();
+    QStringList projects;
+    for(const TString &path : m_recentProjects) {
+        projects << QString::fromUtf8(path.data());
     }
+    Settings::setQtValue(kProjects, projects);
 }

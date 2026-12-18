@@ -19,73 +19,23 @@
 
 #include <QApplication>
 #include <QFont>
-#include <QDir>
-#include <QFile>
-#include <QSaveFile>
 
 #include <url.h>
 #include <file.h>
-#include <json.h>
-#include <log.h>
-#include <standardpaths.h>
 #include <editor/settings.h>
 
 #include <algorithm>
 
 const char *gProjects("launcher.projects");
-const char *gRecentProjectsFile("recent_projects.json");
 
 namespace {
-    QString recentProjectsFilePath() {
-        const TString configDirectory = StandardPaths::appendOrganizationAndApp(
-                    StandardPaths::writableLocation(StandardPaths::ConfigLocation),
-                    COMPANY_NAME,
-                    EDITOR_NAME);
-        if(configDirectory.isEmpty()) {
-            aWarning() << "Unable to determine the application configuration directory.";
-            return QString();
-        }
-
-        const QString directory = QString::fromUtf8(configDirectory.data());
-        if(!QDir().mkpath(directory)) {
-            aWarning() << "Unable to create the application configuration directory:" << configDirectory;
-            return QString();
-        }
-        return QDir(directory).filePath(gRecentProjectsFile);
-    }
-
     void appendUnique(StringList &projects, const TString &path) {
         if(!path.isEmpty() && std::find(projects.begin(), projects.end(), path) == projects.end()) {
             projects.push_back(path);
         }
     }
 
-    StringList readRecentProjectsFile(const QString &path) {
-        StringList projects;
-        if(path.isEmpty()) {
-            return projects;
-        }
-
-        QFile recentProjectsFile(path);
-        if(!recentProjectsFile.exists()) {
-            return projects;
-        }
-        if(!recentProjectsFile.open(QIODevice::ReadOnly)) {
-            return projects;
-        }
-        const Variant recentProjects = Json::load(TString(recentProjectsFile.readAll().toStdString()));
-        recentProjectsFile.close();
-        if(!recentProjects.isValid() || recentProjects.type() != MetaType::VARIANTLIST) {
-            return projects;
-        }
-
-        for(const Variant &entry : recentProjects.toList()) {
-            appendUnique(projects, entry.toString());
-        }
-        return projects;
-    }
-
-    StringList readLegacyProjects() {
+    StringList readStoredProjects() {
         StringList projects;
 
         for(const QString &entry : Settings::qtValue(gProjects).toStringList()) {
@@ -94,39 +44,13 @@ namespace {
         return projects;
     }
 
-    bool writeRecentProjectsFile(const QString &path, const StringList &projects) {
-        if(path.isEmpty()) {
-            return false;
-        }
-
-        VariantList serializedProjects;
+    void writeStoredProjects(const StringList &projects) {
+        QStringList storedProjects;
         for(const TString &project : projects) {
-            serializedProjects.push_back(Variant(project));
-        }
-        const TString serialized = Json::save(Variant(serializedProjects), 0);
-        const QByteArray data(serialized.data(), serialized.length());
-
-        QSaveFile output(path);
-        if(!output.open(QIODevice::WriteOnly)) {
-            return false;
-        }
-        if(output.write(data) != data.size()) {
-            output.cancelWriting();
-            return false;
-        }
-        if(!output.commit()) {
-            return false;
-        }
-        return true;
-    }
-
-    void writeLegacyProjects(const StringList &projects) {
-        QStringList legacyProjects;
-        for(const TString &project : projects) {
-            legacyProjects << project.data();
+            storedProjects << project.data();
         }
 
-        Settings::setQtValue(gProjects, legacyProjects);
+        Settings::setQtValue(gProjects, storedProjects);
     }
 }
 
@@ -204,13 +128,7 @@ void ProjectModel::loadProjects() {
     }
     s_loaded = true;
 
-    const QString filePath = recentProjectsFilePath();
-
-    StringList projects = readRecentProjectsFile(filePath);
-    const StringList legacyProjects = readLegacyProjects();
-    for(const TString &project : legacyProjects) {
-        appendUnique(projects, project);
-    }
+    StringList projects = readStoredProjects();
 
     StringList availableProjects;
     for(const TString &project : projects) {
@@ -222,9 +140,8 @@ void ProjectModel::loadProjects() {
     const bool projectsRemoved = (availableProjects.size() != projects.size());
     s_list = availableProjects;
 
-    writeRecentProjectsFile(filePath, s_list);
     if(projectsRemoved) {
-        writeLegacyProjects(s_list);
+        writeStoredProjects(s_list);
     }
 }
 
@@ -238,8 +155,7 @@ void ProjectModel::addProject(const TString &path) {
     s_list.push_front(path);
     s_list = removeDuplicatesManual(s_list);
 
-    writeRecentProjectsFile(recentProjectsFilePath(), s_list);
-    writeLegacyProjects(s_list);
+    writeStoredProjects(s_list);
 }
 
 void ProjectModel::syncRecentProjects() {
