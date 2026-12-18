@@ -22,7 +22,6 @@
 
 #include <utility>
 #include <vector>
-#include <set>
 
 class AbstractScrollArea;
 class Button;
@@ -68,7 +67,7 @@ private:
 
 private:
     std::vector<std::pair<Button *, TString>> m_recentProjectButtons;
-    std::set<TString> m_recentProjects;
+    std::vector<TString> m_recentProjects;
 
     Dialog *m_backdrop;
 
