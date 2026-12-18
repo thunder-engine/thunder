@@ -42,6 +42,7 @@ class ContentBrowser : public Widget {
         A_SIGNAL(ContentBrowser::openEditor),
         A_SLOT(ContentBrowser::onDirectoryChanged),
         A_SLOT(ContentBrowser::onFilterButtonClicked),
+        A_SLOT(ContentBrowser::onFilterMenuAboutToShow),
         A_SLOT(ContentBrowser::onNewMenuTriggered),
         A_SLOT(ContentBrowser::onActionMenuTriggered),
         A_SLOT(ContentBrowser::onImportSettingsUpdated),
@@ -76,6 +77,7 @@ protected:
 private:
     void onDirectoryChanged(const TString &path);
     void onFilterButtonClicked();
+    void onFilterMenuAboutToShow();
     void onNewMenuTriggered(int index);
     void onActionMenuTriggered(int index);
     void onImportSettingsUpdated();
