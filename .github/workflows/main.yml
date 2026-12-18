@@ -154,7 +154,7 @@ jobs:
 
   osx:
     name: MacOS
-    runs-on: macos-latest
+    runs-on: macos-15
     needs: version
 
     steps:
@@ -192,7 +192,7 @@ jobs:
 
   ios:
     name: iOS
-    runs-on: macos-latest
+    runs-on: macos-15
     needs: version
 
     steps:
@@ -224,7 +224,7 @@ jobs:
     
   tvos:
     name: tvOS
-    runs-on: macos-latest
+    runs-on: macos-15
     needs: version
 
     steps:
