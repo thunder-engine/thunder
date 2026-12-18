@@ -226,15 +226,7 @@ void ContentBrowser::composeComponent() {
 
     m_filterMenu = Widget::createWidget<Menu>("ContentFilterMenu", m_filterButton);
     m_filterButton->setSubWidget(m_filterMenu);
-    if(Editor::assets()) {
-        for(const TString &type : Editor::assets()->labels()) {
-            if(!type.isEmpty()) {
-                m_filterLabels.push_back(type);
-                m_filterMenu->addAction(type);
-                m_filterMenu->setItemState(static_cast<int>(m_filterLabels.size()) - 1, true, true, false);
-            }
-        }
-    }
+    connect(m_filterMenu, _SIGNAL(aboutToShow()), this, _SLOT(onFilterMenuAboutToShow()));
     connect(m_filterMenu, _SIGNAL(triggered(int)), this, _SLOT(onFilterMenuTriggered(int)));
 
     m_search = Widget::createWidget<LineEdit>("ContentSearch", toolbar);
@@ -374,6 +366,25 @@ void ContentBrowser::onDirectoryChanged(const TString &path) {
 void ContentBrowser::onFilterButtonClicked() {
     if(m_filterMenu) {
         m_filterMenu->show(Vector2());
+    }
+}
+
+void ContentBrowser::onFilterMenuAboutToShow() {
+    if(!m_filterMenu) {
+        return;
+    }
+
+    m_filterMenu->clear();
+    m_filterLabels.clear();
+    if(Editor::assets()) {
+        for(const TString &type : Editor::assets()->labels()) {
+            if(!type.isEmpty()) {
+                m_filterLabels.push_back(type);
+                m_filterMenu->addAction(type);
+                m_filterMenu->setItemState(static_cast<int>(m_filterLabels.size()) - 1, true, true,
+                                           m_listProxy->hasContentType(type));
+            }
+        }
     }
 }
 
