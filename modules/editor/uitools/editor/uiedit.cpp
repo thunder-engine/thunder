@@ -29,6 +29,7 @@
 #include <gizmos.h>
 #include <input.h>
 #include <log.h>
+#include <resources/material.h>
 
 #include <editor/editorgadget.h>
 
@@ -82,6 +83,7 @@ public:
     explicit UiEditPreview(UiEdit *editor) :
             m_editor(editor),
             m_widgetTool(new WidgetTool(this)),
+            m_gridMaterial(nullptr),
             m_panOffset(0.0f),
             m_panPosition(0.0f),
             m_zoom(1.0f),
@@ -89,11 +91,35 @@ public:
             m_dragging(false),
             m_panning(false) {
         m_widgetTool->setUIKitView(this);
+
+        Material *material = Engine::loadResource<Material>(".editor/grid.shader");
+        if(material) {
+            m_gridMaterial = material->createInstance();
+
+            const int32_t ortho = 1;
+            const int32_t orientation = 1;
+            const int32_t yOnly = 0;
+            const int32_t gridMode = 1;
+
+            Vector4 gridColor(0.4f, 0.4f, 0.4f, 0.8f);
+            m_gridMaterial->setVector4("mainColor", &gridColor);
+            gridColor.w = MIN(gridColor.w * 1.25f, 1.0f);
+            m_gridMaterial->setVector4("gridColor", &gridColor);
+
+            m_gridMaterial->setInteger("ortho", &ortho);
+            m_gridMaterial->setInteger("yOnly", &yOnly);
+            m_gridMaterial->setInteger("orientation", &orientation);
+            m_gridMaterial->setInteger("gridMode", &gridMode);
+        }
+        if(!m_gridMaterial) {
+            aWarning() << "Unable to load the UI editor grid material.";
+        }
     }
 
     ~UiEditPreview() override {
         resetCursor();
         delete m_widgetTool;
+        delete m_gridMaterial;
     }
 
     void resetView() {
@@ -237,6 +263,19 @@ protected:
             return;
         }
 
+        if(m_gridMaterial && size().x > 0.0f && size().y > 0.0f) {
+            const float gridScale = 10.0f * m_zoom;
+            const Vector3 gridOrigin = worldTransform() * Vector3(size() * 0.5f, 0.0f);
+            const Vector2 gridOffset(-gridOrigin.x - m_panOffset.x * m_zoom,
+                                     -gridOrigin.y - m_panOffset.y * m_zoom);
+            const float lineWidth = 1.0f / MAX(contentScale(), EPSILON);
+
+            m_gridMaterial->setFloat("scale", &gridScale);
+            m_gridMaterial->setVector2("gridOffset", &gridOffset);
+            m_gridMaterial->setFloat("width", &lineWidth);
+            drawRect(m_gridMaterial, this);
+        }
+
         Gizmos::init();
         Gizmos::clear();
         if(widget) {
@@ -252,6 +291,7 @@ protected:
 private:
     UiEdit *m_editor;
     WidgetTool *m_widgetTool;
+    MaterialInstance *m_gridMaterial;
     TString m_dragBefore;
     Vector2 m_panOffset;
     Vector2 m_panPosition;
