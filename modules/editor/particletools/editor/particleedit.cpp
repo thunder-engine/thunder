@@ -87,6 +87,7 @@ ParticleEdit::ParticleEdit() :
 
     m_graphView = new GraphView;
     m_graphView->setParent(m_splitter);
+    m_graphView->setEditor(this);
     m_graphView->setUndoStack(m_undoRedo);
     m_graphView->initialize();
     m_graphView->setHorizontalPolicy(Widget::Expanding);
@@ -122,6 +123,7 @@ TString ParticleEdit::assetType() const {
 }
 
 void ParticleEdit::onActivated() {
+    AssetEditor::onActivated();
     if(m_graphView) {
         m_graphView->selectionChanged();
     }

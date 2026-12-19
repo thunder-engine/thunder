@@ -137,7 +137,6 @@ void HierarchyBrowser::setCurrentEditor(AssetEditor *editor) {
     }
     if(m_addMenu) {
         m_addMenu->hide();
-        delete m_addMenu;
         m_addMenu = nullptr;
     }
     if(m_contextMenu && m_contextMenu->isVisible()) {

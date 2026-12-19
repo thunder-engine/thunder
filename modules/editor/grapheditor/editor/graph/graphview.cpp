@@ -10,6 +10,7 @@
 #include <resources/material.h>
 #include <systems/rendersystem.h>
 
+#include <editor/asseteditor.h>
 #include <editor/editorsettings.h>
 
 #include <graph/graphcontroller.h>
@@ -166,7 +167,8 @@ GraphView::GraphView() :
         m_creationPosition(0.0f),
         m_portLabelsVisible(true),
         m_initialized(false),
-        m_updateLinks(false) {
+        m_updateLinks(false),
+        m_editor(nullptr) {
 
     m_graphController->setView(this);
     registerGraphWidgets();
@@ -641,6 +643,9 @@ Vector2 GraphView::graphPositionAtMouse() const {
 
 void GraphView::update(const Vector2 &position) {
     Widget::update(position);
+    if(!m_editor || !m_editor->isActive()) {
+        return;
+    }
     Canvas *uiCanvas = canvas();
     if(m_graph && m_graphController && (!uiCanvas || !uiCanvas->isPopupInputCaptured()) &&
        ((isHovered(position) && Widget::focusWidget() == this) ||

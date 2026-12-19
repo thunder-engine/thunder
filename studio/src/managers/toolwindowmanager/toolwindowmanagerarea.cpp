@@ -82,6 +82,7 @@ void ToolWindowManagerArea::composeComponent() {
         connect(m_tabBar, _SIGNAL(currentChanged(int)), this, _SLOT(onCurrentIndexChanged(int)));
     }
     connect(m_tabWidget, _SIGNAL(tabCloseRequested(int)), this, _SLOT(onTabCloseRequested(int)));
+    connect(m_tabWidget, _SIGNAL(currentChanged(int)), this, _SLOT(onCurrentIndexChanged(int)));
 }
 
 std::vector<Widget *> ToolWindowManagerArea::toolWindows() const {

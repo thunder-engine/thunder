@@ -41,6 +41,8 @@ public:
     TString assetType() const override;
     Object::ObjectList selected() const override;
 
+    void onActivated() override;
+
     void onUpdateTemplate();
 
 protected:
