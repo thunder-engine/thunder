@@ -176,7 +176,13 @@ AssetEditor *Editor::currentEditor() {
 }
 
 void Editor::setCurrentEditor(AssetEditor *editor) {
+    AssetEditor *previous = s_currentEditor;
     s_currentEditor = editor;
+    
+    if(previous && previous != editor) {
+        previous->setActive(false);
+    }
+    
     if(s_documentModel) {
         s_documentModel->setCurrentEditor(editor);
     }

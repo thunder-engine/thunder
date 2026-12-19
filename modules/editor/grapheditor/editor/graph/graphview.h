@@ -14,6 +14,7 @@ class Menu;
 class NodeWidget;
 class GraphController;
 class GraphViewProxy;
+class AssetEditor;
 
 class NODEGRAPH_EXPORT GraphView : public Widget {
     A_OBJECT(GraphView, Widget, Editor)
@@ -35,6 +36,8 @@ public:
     void setGraph(AbstractNodeGraph *graph);
     void setPortLabelsVisible(bool visible);
     AbstractNodeGraph *graph() const;
+    void setEditor(AssetEditor *editor) { m_editor = editor; }
+    AssetEditor *editor() const { return m_editor; }
     void draw() override;
 
     void notifySelectionChanged();
@@ -95,6 +98,7 @@ private:
     bool m_portLabelsVisible;
     bool m_initialized;
     bool m_updateLinks;
+    AssetEditor *m_editor;
 };
 
 #endif // GRAPHVIEW_H

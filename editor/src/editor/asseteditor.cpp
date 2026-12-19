@@ -25,12 +25,21 @@
 #include <editor/projectsettings.h>
 
 AssetEditor::AssetEditor() :
-        m_undoRedo(new UndoStack) {
+        m_undoRedo(new UndoStack),
+        m_active(false) {
 }
 
 AssetEditor::~AssetEditor() {
     editorClosing();
     delete m_undoRedo;
+}
+
+bool AssetEditor::isActive() const {
+    return m_active;
+}
+
+void AssetEditor::setActive(bool active) {
+    m_active = active;
 }
 
 StringList AssetEditor::componentGroups() const {
@@ -60,6 +69,7 @@ void AssetEditor::restore() {
 }
 
 void AssetEditor::onActivated() {
+    m_active = true;
 }
 
 void AssetEditor::onNewAsset() {

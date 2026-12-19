@@ -394,6 +394,7 @@ void MainWindow::initProjectUI() {
     for(auto it : Editor::gadgets()) {
         m_toolWindowManager->addToolWindow(it, ToolWindowManager::NoArea);
     }
+    connect(m_toolWindowManager, _SIGNAL(currentToolWindowChanged(Widget *)), this, _SLOT(onCurrentToolWindowChanged(Widget *)));
 
     // Scene composer
     SceneComposer *composer = Widget::createWidget<SceneComposer>("Viewport", m_toolWindowManager);
@@ -417,7 +418,6 @@ void MainWindow::initProjectUI() {
     m_hierarchyBrowser = Widget::createWidget<HierarchyBrowser>("Hierarchy", m_toolWindowManager);
     if(m_hierarchyBrowser && composer) {
         m_toolWindowManager->addToolWindow(m_hierarchyBrowser, ToolWindowManager::ReferenceRightOf, m_toolWindowManager->areaFor(composer));
-        connect(m_toolWindowManager, _SIGNAL(currentToolWindowChanged(Widget*)), this, _SLOT(onCurrentToolWindowChanged(Widget*)));
     }
 
     // Properties
@@ -704,6 +704,7 @@ void MainWindow::onCurrentToolWindowChanged(Widget *toolWindow) {
     if(AssetEditor *editor = dynamic_cast<AssetEditor *>(toolWindow)) {
         m_currentAssetEditor = editor;
         Editor::setCurrentEditor(editor);
+        editor->onActivated();
         if(m_hierarchyBrowser) {
             m_hierarchyBrowser->setCurrentEditor(editor);
         }

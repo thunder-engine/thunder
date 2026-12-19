@@ -37,6 +37,7 @@ class UIKIT_EXPORT TabWidget : public Widget {
         A_SLOT(TabWidget::setCurrentIndex),
         A_SLOT(TabWidget::onObjectNameChanged),
         A_SIGNAL(TabWidget::tabCloseRequested),
+        A_SIGNAL(TabWidget::currentChanged),
         A_SLOT(TabWidget::onTabCloseRequested),
         A_SLOT(TabWidget::onTabMoved)
     )
@@ -74,6 +75,7 @@ public:
 
 public: // signals
     void tabCloseRequested(int index);
+    void currentChanged(int index);
 
 protected:
     void composeComponent() override;

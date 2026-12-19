@@ -169,6 +169,7 @@ SpriteEdit::SpriteEdit() :
 
     setName("Sprite Edit");
 
+    m_controller->setEditor(this);
     m_controller->setUndoStack(m_undoRedo);
     static_cast<SpritePreview *>(m_preview)->setController(m_controller);
 
@@ -202,6 +203,10 @@ TString SpriteEdit::assetType() const {
 
 Object::ObjectList SpriteEdit::selected() const {
     return m_controller->selected();
+}
+
+void SpriteEdit::onActivated() {
+    AssetEditor::onActivated();
 }
 
 bool SpriteEdit::isModified() const {

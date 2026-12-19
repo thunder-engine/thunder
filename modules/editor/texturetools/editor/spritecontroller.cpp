@@ -15,6 +15,7 @@
 
 #include <components/canvas.h>
 #include <components/widget.h>
+#include <editor/asseteditor.h>
 #include <editor/undostack.h>
 #include <gizmos.h>
 #include <input.h>
@@ -25,6 +26,7 @@
 SpriteController::SpriteController() :
         m_spriteTool(new SpriteTool(this)),
         m_view(nullptr),
+        m_editor(nullptr),
         m_settings(nullptr),
         m_width(0),
         m_height(0),
@@ -99,6 +101,10 @@ Vector2 SpriteController::pointerPosition() {
 }
 
 void SpriteController::update(const Vector2 &position) {
+    if(!m_editor || !m_editor->isActive()) {
+        return;
+    }
+
     if(!m_view) {
         m_spriteTool->resetUIKitCursor();
         return;

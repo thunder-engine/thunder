@@ -25,6 +25,7 @@
 class Widget;
 class SpriteTool;
 class CommandBuffer;
+class AssetEditor;
 
 class SpriteController : public Object, public SpriteControllerInterface {
     A_OBJECT(SpriteController, Object, Editor)
@@ -43,6 +44,9 @@ public:
     void update(const Vector2 &position);
     void updateViewGeometry();
     void drawGizmos(CommandBuffer *buffer, float displayScale);
+
+    void setEditor(AssetEditor *editor) { m_editor = editor; }
+    AssetEditor *editor() const { return m_editor; }
 
     void setUndoStack(UndoStack *undoRedo) { m_undoRedo = undoRedo; }
     void setWorld(const Vector3 &world) { m_world = world; }
@@ -72,6 +76,7 @@ private:
 private:
     SpriteTool *m_spriteTool;
     Widget *m_view;
+    AssetEditor *m_editor;
     TString m_key;
     TextureImportSettings *m_settings;
     uint32_t m_width;

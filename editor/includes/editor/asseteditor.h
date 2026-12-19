@@ -56,6 +56,9 @@ public:
     AssetEditor();
     ~AssetEditor() override;
 
+    bool isActive() const;
+    void setActive(bool active);
+
     virtual void loadAsset(AssetConverterSettings *settings);
     virtual StringList suffixes() const { return StringList(); }
     virtual TString assetType() const { return TString(); }
@@ -117,6 +120,7 @@ protected:
 
     std::list<AssetConverterSettings *> m_settings;
     UndoStack *m_undoRedo;
+    bool m_active;
 };
 
 #endif // ASSETEDITOR_H

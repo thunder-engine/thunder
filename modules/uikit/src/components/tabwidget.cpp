@@ -175,6 +175,7 @@ void TabWidget::setCurrentIndex(int index) {
     m_tabBar->setCurrentIndex(m_currentIndex);
     m_tabBar->blockSignals(false);
 
+    currentChanged(m_currentIndex);
     repaint();
 }
 /*!
@@ -423,4 +424,12 @@ void TabWidget::onObjectNameChanged(const TString &objectName) {
             idx++;
         }
     }
+}
+
+/*!
+    This signal is emitted when the current tab changes.
+    The new current has the given \a index, or -1 if there isn't a new one
+*/
+void TabWidget::currentChanged(int index) {
+    emitSignal(_SIGNAL(currentChanged(int)), index);
 }

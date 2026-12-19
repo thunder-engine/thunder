@@ -901,8 +901,8 @@ ToolWindowManagerArea *ToolWindowManager::createAndSetupArea() {
     area->setMinimumSize(Vector2(kMinimumToolWindowAreaSize));
     area->setManager(this);
     m_areas.push_back(area);
-    connect(area, _SIGNAL(currentToolWindowChanged(Widget*)),
-            this, _SLOT(onCurrentToolWindowChanged(Widget*)));
+    connect(area, _SIGNAL(currentToolWindowChanged(Widget *)),
+            this, _SLOT(onCurrentToolWindowChanged(Widget *)));
     return area;
 }
 
