@@ -36,7 +36,10 @@ class UiEdit : public AssetEditor {
         A_SLOT(UiEdit::onWidgetDelete),
         A_SLOT(UiEdit::onCutAction),
         A_SLOT(UiEdit::onCopyAction),
-        A_SLOT(UiEdit::onPasteAction)
+        A_SLOT(UiEdit::onPasteAction),
+        A_SLOT(UiEdit::onCreateWidgetAction),
+        A_SLOT(UiEdit::onCloseWidgetMenu),
+        A_SLOT(UiEdit::onWidgetMenuDestroyed)
     )
     A_NOENUMS()
     A_NOPROPERTIES()
@@ -50,6 +53,7 @@ public:
     TString assetType() const override;
     Object::ObjectList selected() const override;
     Menu *hierarchyContextMenu(Object *object) override;
+    Menu *hierarchyMenu() override;
     bool isCopyActionAvailable() const;
     bool isPasteActionAvailable() const;
 
@@ -58,6 +62,9 @@ public:
     void onPasteAction() override;
     void onWidgetDuplicate();
     void onWidgetDelete();
+    void onCreateWidgetAction();
+    void onCloseWidgetMenu();
+    void onWidgetMenuDestroyed();
 
 protected:
     bool isModified() const override;
@@ -88,6 +95,7 @@ private:
     Canvas *m_canvas;
     Widget *m_documentRoot;
     Menu *m_widgetMenu;
+    Menu *m_addMenu;
     uint32_t m_selected;
     Variant m_copyData;
     TString m_source;

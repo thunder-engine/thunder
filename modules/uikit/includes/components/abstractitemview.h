@@ -25,7 +25,7 @@ class LineEdit;
 class ItemViewDelegate;
 
 class UIKIT_EXPORT AbstractItemView : public AbstractScrollArea {
-    A_OBJECT(AbstractItemView, AbstractScrollArea, UI)
+    A_OBJECT(AbstractItemView, AbstractScrollArea, General)
 
     A_PROPERTIES(
         A_PROPERTYEX(int, selectionMode, AbstractItemView::selectionMode, AbstractItemView::setSelectionMode, "editor=SelectionMode")

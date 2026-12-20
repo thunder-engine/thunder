@@ -23,7 +23,7 @@
 class Sprite;
 
 class UIKIT_EXPORT Action : public Object {
-    A_OBJECT(Action, Object, UI)
+    A_OBJECT(Action, Object, General)
 
     A_PROPERTIES(
         A_PROPERTY(TString, text, Action::text, Action::setText),

@@ -26,7 +26,7 @@ class Mesh;
 class Material;
 
 class UIKIT_EXPORT Menu : public TopMost {
-    A_OBJECT(Menu, TopMost, UI)
+    A_OBJECT(Menu, TopMost, General)
 
     A_PROPERTIES(
         A_PROPERTYEX(Font *, font, Menu::font, Menu::setFont, "editor=Asset")
