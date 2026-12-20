@@ -67,11 +67,28 @@ void GuiLayer::setInput(int index, Texture *source) {
     m_outputs.front().second = source;
 }
 
+namespace {
+bool isWidgetVisibleInHierarchy(Widget *widget) {
+    for(; widget; widget = widget->parentWidget()) {
+        if(!widget->isEnabled() || !widget->isVisible()) {
+            return false;
+        }
+    }
+    return true;
+}
+}
+
 void GuiLayer::collectCanvases(Object *object, std::stack<Canvas *> &canvases, int width, int height, const Vector4 &position) {
+    if(Widget *widget = dynamic_cast<Widget *>(object)) {
+        if(!isWidgetVisibleInHierarchy(widget)) {
+            return;
+        }
+    }
+
     Object::ObjectList children = object->getChildren();
 
     Canvas *canvas = dynamic_cast<Canvas *>(object);
-    if(canvas && canvas->isEnabled()) {
+    if(canvas && isWidgetVisibleInHierarchy(canvas)) {
         if(!canvas->parentWidget()) {
             canvas->setSize(width, height);
         }
