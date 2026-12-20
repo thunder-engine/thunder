@@ -147,6 +147,18 @@ MainWindow::~MainWindow() {
     setMenuBar(nullptr);
 }
 
+bool MainWindow::closeRequested() {
+    for(AssetEditor *editor : Editor::documents()) {
+        if(editor && !editor->checkSave()) {
+            return false;
+        }
+    }
+    if(m_sceneComposer && !m_sceneComposer->checkSave()) {
+        return false;
+    }
+    return true;
+}
+
 bool MainWindow::create() {
     if(!Engine::init()) {
         return false;

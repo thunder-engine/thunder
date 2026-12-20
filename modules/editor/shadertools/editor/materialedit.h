@@ -65,6 +65,7 @@ protected:
     void onObjectsChanged(const TString &property, const Variant &value) override;
     void loadAsset(AssetConverterSettings *settings) override;
     void saveAsset(const TString &path = TString()) override;
+    void discardChanges() override;
 
 private:
     void changeMesh(Mesh *mesh);

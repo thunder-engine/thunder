@@ -69,6 +69,7 @@ private:
     void onBuildStandardError();
 
     void beforeRender() override;
+    bool closeRequested() override;
 
     bool initCanvas();
 

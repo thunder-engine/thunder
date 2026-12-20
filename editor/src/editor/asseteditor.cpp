@@ -208,12 +208,16 @@ bool AssetEditor::checkSave() {
         return !isModified();
     }
 
-    cleanModified();
+    discardChanges();
     return true;
 }
 
 void AssetEditor::cleanModified() const {
     m_undoRedo->setClean();
+}
+
+void AssetEditor::discardChanges() {
+    cleanModified();
 }
 
 void AssetEditor::saveAsset(const TString &path) {
