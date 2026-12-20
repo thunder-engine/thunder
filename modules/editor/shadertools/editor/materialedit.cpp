@@ -251,6 +251,16 @@ void MaterialEdit::saveAsset(const TString &path) {
     }
 }
 
+void MaterialEdit::discardChanges() {
+    if(m_settings.empty() || !m_settings.front()) {
+        return;
+    }
+
+    m_graph->load(m_settings.front()->source());
+    m_graphView->setGraph(m_graph);
+    m_undoRedo->clear();
+}
+
 void MaterialEdit::onGraphUpdated() {
     if(m_graph->buildGraph()) {
         VariantMap data = m_graph->data(true);

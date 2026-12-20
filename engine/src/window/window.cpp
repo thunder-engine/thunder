@@ -177,6 +177,7 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     }
 
     glfwSetWindowUserPointer(m_handle, this);
+    glfwSetWindowCloseCallback(m_handle, closeCallback);
     glfwSetWindowSizeCallback(m_handle, sizeCallback);
     glfwSetDropCallback(m_handle, fileDropCallback);
     glfwSetWindowFocusCallback(m_handle, DesktopAdaptor::windowFocusCallback);
@@ -205,6 +206,16 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     Engine::platformAdaptor()->setWindow(this);
 
     return true;
+}
+
+bool Window::closeRequested() {
+    return true;
+}
+
+void Window::closeCallback(GLFWwindow *handle) {
+    if(Window *window = fromHandle(handle)) {
+        glfwSetWindowShouldClose(handle, window->closeRequested() ? GLFW_TRUE : GLFW_FALSE);
+    }
 }
 
 void Window::sizeCallback(GLFWwindow *handle, int width, int height) {

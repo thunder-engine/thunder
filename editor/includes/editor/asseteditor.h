@@ -116,6 +116,7 @@ public: // signals
 protected:
     virtual bool isModified() const;
     virtual void cleanModified() const;
+    virtual void discardChanges();
     virtual void saveAsset(const TString &path = TString());
 
     std::list<AssetConverterSettings *> m_settings;

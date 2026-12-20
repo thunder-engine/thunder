@@ -89,6 +89,7 @@ public:
 
 protected:
     virtual void beforeRender();
+    virtual bool closeRequested();
 
 protected:
     PipelineContext *m_context;
@@ -97,6 +98,7 @@ protected:
 private:
     using KeyCallback = void (*)(GLFWwindow *, int, int, int, int);
 
+    static void closeCallback(GLFWwindow *handle);
     static void sizeCallback(GLFWwindow *handle, int width, int height);
     static void fileDropCallback(GLFWwindow *handle, int count, const char **paths);
     static void menuKeyCallback(GLFWwindow *handle, int key, int scancode, int action, int mods);

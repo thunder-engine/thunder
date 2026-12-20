@@ -19,6 +19,8 @@
 
 #include "toolwindowmanager.h"
 
+#include <editor.h>
+#include <editor/asseteditor.h>
 #include <layout.h>
 #include <tabbar.h>
 #include <tabwidget.h>
@@ -197,6 +199,11 @@ void ToolWindowManagerArea::onCurrentIndexChanged(int index) {
 void ToolWindowManagerArea::onTabCloseRequested(int index) {
     if(m_tabWidget && m_manager) {
         if(Widget *toolWindow = m_tabWidget->tabContent(index)) {
+            if(AssetEditor *editor = dynamic_cast<AssetEditor *>(toolWindow)) {
+                if(!Editor::closeEditor(editor)) {
+                    return;
+                }
+            }
             m_manager->hideToolWindow(toolWindow);
         }
     }

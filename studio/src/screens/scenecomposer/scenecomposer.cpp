@@ -725,7 +725,7 @@ void SceneComposer::restore() {
 bool SceneComposer::isModified() const {
     Prefab *prefab = m_controller->isolatedPrefab();
     if(prefab) {
-        return prefab->isModified();
+        return prefab->isModified() || AssetEditor::isModified();
     }
 
     bool result = false;
@@ -736,7 +736,7 @@ bool SceneComposer::isModified() const {
         }
     }
 
-    return result;
+    return result || AssetEditor::isModified();
 }
 
 void SceneComposer::cleanModified() const {
@@ -751,6 +751,7 @@ void SceneComposer::cleanModified() const {
             }
         }
     }
+    AssetEditor::cleanModified();
 }
 
 StringList SceneComposer::suffixes() const {
@@ -1229,6 +1230,7 @@ void SceneComposer::saveScene(const TString &path, Scene *scene) {
             file.write(data);
             file.close();
             scene->setModified(false);
+            AssetEditor::cleanModified();
 
             takeScreenshot();
         } else {
@@ -1327,6 +1329,7 @@ void SceneComposer::saveIsolated(Prefab *prefab) {
                     file.close();
 
                     prefab->setModified(false);
+                    AssetEditor::cleanModified();
                 }
             }
             actor->setParent(m_isolationScene);
