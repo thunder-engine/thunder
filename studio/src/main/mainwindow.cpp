@@ -156,6 +156,7 @@ bool MainWindow::closeRequested() {
     if(m_sceneComposer && !m_sceneComposer->checkSave()) {
         return false;
     }
+    saveSession();
     return true;
 }
 
@@ -350,6 +351,113 @@ void MainWindow::onImportFinished() {
     }
 }
 
+void MainWindow::saveSession() {
+    if(!Editor::project()) {
+        return;
+    }
+
+    const TString projectId = Editor::project()->projectId();
+    if(projectId.isEmpty()) {
+        return;
+    }
+
+    VariantList editors;
+    for(AssetEditor *editor : Editor::documents()) {
+        if(!editor) {
+            continue;
+        }
+
+        VariantList documents;
+        for(AssetConverterSettings *document : editor->openedDocuments()) {
+            if(document) {
+                documents.push_back(VariantList({document->source()}));
+            }
+        }
+
+        if(!documents.empty()) {
+            editors.push_back(VariantList({documents, editor->saveState()}));
+        }
+    }
+
+    Settings::setProjectValue(projectId.data(), Variant(editors));
+}
+
+void MainWindow::showAssetEditor(AssetEditor *editor) {
+    if(!editor || !m_toolWindowManager) {
+        return;
+    }
+    if(!m_toolWindowManager->areaFor(editor)) {
+        Widget *primaryEditor = m_toolWindowManager->primaryToolWindow();
+        ToolWindowManagerArea *primaryArea = m_toolWindowManager->areaFor(primaryEditor);
+        const std::vector<Widget *> toolWindows = m_toolWindowManager->toolWindows();
+        const bool isManaged = std::find(toolWindows.begin(), toolWindows.end(), editor) !=
+                               toolWindows.end();
+        if(primaryArea) {
+            if(isManaged) {
+                m_toolWindowManager->moveToolWindow(
+                        editor, ToolWindowManager::ReferenceAddTo, primaryArea);
+            } else {
+                m_toolWindowManager->addToolWindow(
+                        editor, ToolWindowManager::ReferenceAddTo, primaryArea);
+            }
+        } else if(isManaged) {
+            m_toolWindowManager->moveToolWindow(editor, ToolWindowManager::LastUsedArea);
+        } else {
+            m_toolWindowManager->addToolWindow(editor, ToolWindowManager::LastUsedArea);
+        }
+    }
+    m_toolWindowManager->activateToolWindow(editor);
+}
+
+void MainWindow::restoreSession() {
+    if(!Editor::project()) {
+        return;
+    }
+
+    const TString projectId = Editor::project()->projectId();
+    if(projectId.isEmpty()) {
+        return;
+    }
+
+    bool restored = false;
+    const Variant savedEditors = Settings::projectValue(projectId.data());
+    if(savedEditors.type() == MetaType::VARIANTLIST) {
+        for(const Variant &entry : savedEditors.toList()) {
+            const VariantList params = entry.toList();
+            if(params.size() != 2) {
+                continue;
+            }
+
+            AssetEditor *editor = nullptr;
+            for(const Variant &document : params.front().toList()) {
+                const VariantList documentParams = document.toList();
+                if(documentParams.empty()) {
+                    continue;
+                }
+                AssetEditor *opened = Editor::openAssetFile(documentParams.front().toString());
+                if(opened) {
+                    editor = opened;
+                }
+            }
+            if(editor) {
+                showAssetEditor(editor);
+                editor->restoreState(params.back().toMap());
+                restored = true;
+            }
+        }
+    }
+
+    if(!restored && (!m_sceneComposer || m_sceneComposer->openedDocuments().empty())) {
+        const TString firstMap = Editor::assets()->uuidToPath(Editor::project()->firstMap());
+        AssetEditor *editor = firstMap.isEmpty() ? nullptr : Editor::openAssetFile(firstMap);
+        if(editor) {
+            showAssetEditor(editor);
+        } else if(m_sceneComposer) {
+            m_sceneComposer->onNewAsset();
+        }
+    }
+}
+
 void MainWindow::initUI() {
     if(!initCanvas()) {
         return;
@@ -539,6 +647,8 @@ void MainWindow::initProjectUI() {
             m_windowMenuItems.emplace_back(toolWindow, index);
         }
     }
+
+    restoreSession();
 }
 
 void MainWindow::createMenus() {
@@ -728,34 +838,7 @@ void MainWindow::onCurrentToolWindowChanged(Widget *toolWindow) {
 
 void MainWindow::onContentBrowserOpen(const TString &path) {
     AssetEditor *target = Editor::openAssetFile(path);
-    if(!target) {
-        return;
-    }
-    if(m_toolWindowManager) {
-        if(!m_toolWindowManager->areaFor(target)) {
-            Widget *primaryEditor = m_toolWindowManager->primaryToolWindow();
-            ToolWindowManagerArea *primaryArea = m_toolWindowManager->areaFor(primaryEditor);
-            const std::vector<Widget *> toolWindows = m_toolWindowManager->toolWindows();
-            const bool isManaged = std::find(toolWindows.begin(), toolWindows.end(), target) !=
-                                   toolWindows.end();
-            if(primaryArea) {
-                if(isManaged) {
-                    m_toolWindowManager->moveToolWindow(
-                            target, ToolWindowManager::ReferenceAddTo, primaryArea);
-                } else {
-                    m_toolWindowManager->addToolWindow(
-                            target, ToolWindowManager::ReferenceAddTo, primaryArea);
-                }
-            } else {
-                if(isManaged) {
-                    m_toolWindowManager->moveToolWindow(target, ToolWindowManager::LastUsedArea);
-                } else {
-                    m_toolWindowManager->addToolWindow(target, ToolWindowManager::LastUsedArea);
-                }
-            }
-        }
-        m_toolWindowManager->activateToolWindow(target);
-    }
+    showAssetEditor(target);
 }
 
 void MainWindow::onProjectSettingsChanged(const TString &property, Variant value) {
