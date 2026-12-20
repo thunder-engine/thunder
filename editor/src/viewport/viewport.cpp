@@ -170,7 +170,8 @@ void Viewport::draw(CommandBuffer *buffer) {
         return;
     }
     m_frameInProgress = true;
-    m_frameInProgress = true;
+
+    RenderTarget *previousTarget = buffer->renderTarget();
 
     if(m_world && m_pipelineContext && !m_rendering) {
         Widget *rect = this;
@@ -216,7 +217,9 @@ void Viewport::draw(CommandBuffer *buffer) {
                 } else {
                     m_resizePending = false;
                 }
+
                 m_pipelineContext->draw(camera, buffer);
+
                 Camera::setCurrent(previousCamera);
                 buffer->setCameraProperties(previousCamera);
 
@@ -226,6 +229,9 @@ void Viewport::draw(CommandBuffer *buffer) {
     }
 
     Canvas::draw(buffer);
+    if(buffer->renderTarget() != previousTarget) {
+        buffer->setRenderTarget(previousTarget);
+    }
     if(m_screenInProgress) {
         Texture *output = texture();
         if(output && output->width() > 0 && output->height() > 0) {
