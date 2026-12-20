@@ -60,6 +60,9 @@ private:
     void onToolWindowVisibilityChanged(Widget *toolWindow);
     void onCurrentToolWindowChanged(Widget *toolWindow);
     void onContentBrowserOpen(const TString &path);
+    void showAssetEditor(AssetEditor *editor);
+    void saveSession();
+    void restoreSession();
     void onProjectSettingsChanged(const TString &property, Variant value);
     void onCreateProject();
     void onImportProject();
