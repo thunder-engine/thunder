@@ -21,7 +21,7 @@
 #include <components/topmost.h>
 
 class UIKIT_EXPORT Dialog : public TopMost {
-    A_OBJECT(Dialog, TopMost, UI)
+    A_OBJECT(Dialog, TopMost, General)
     A_NOMETHODS()
     A_NOENUMS()
     A_NOPROPERTIES()

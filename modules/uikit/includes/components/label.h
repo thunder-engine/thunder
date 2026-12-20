@@ -27,7 +27,7 @@ class Material;
 class MaterialInstance;
 
 class UIKIT_EXPORT Label : public Widget {
-    A_OBJECT(Label, Widget, Components/UI)
+    A_OBJECT(Label, Widget, UI)
 
     A_PROPERTIES(
         A_PROPERTY(TString, text, Label::text, Label::setText),

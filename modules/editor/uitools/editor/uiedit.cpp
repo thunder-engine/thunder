@@ -330,6 +330,7 @@ UiEdit::UiEdit() :
         m_canvas(nullptr),
         m_documentRoot(nullptr),
         m_widgetMenu(Widget::createWidget<Menu>("WidgetMenu", this)),
+        m_addMenu(nullptr),
         m_selected(0) {
     setName("UI Editor");
 
@@ -348,7 +349,8 @@ UiEdit::UiEdit() :
     }
 
     for(const auto &factory : Engine::factories()) {
-        if(factory.second.indexOf("Components/UI") == -1) {
+        if(factory.second.indexOf("thor://UI/") == -1 &&
+           factory.second.indexOf("thor://Components/UI/") == -1) {
             continue;
         }
 
@@ -388,6 +390,33 @@ Menu *UiEdit::hierarchyContextMenu(Object *object) {
     return m_widgetMenu;
 }
 
+Menu *UiEdit::hierarchyMenu() {
+    if(m_addMenu) {
+        return m_addMenu;
+    }
+
+    m_addMenu = Widget::createWidget<Menu>("AddWidgetMenu", nullptr);
+    if(!m_addMenu) {
+        return nullptr;
+    }
+
+    for(const auto &factory : Engine::factories()) {
+        if(factory.second.indexOf("thor://UI/") == -1 &&
+           factory.second.indexOf("thor://Components/UI/") == -1) {
+            continue;
+        }
+
+        Action *action = m_addMenu->addAction(factory.first);
+        if(action) {
+            connect(action, _SIGNAL(triggered()), this, _SLOT(onCreateWidgetAction()));
+            connect(action, _SIGNAL(triggered()), this, _SLOT(onCloseWidgetMenu()));
+        }
+    }
+    m_addMenu->setAnchors(Vector2(0.0f), Vector2(0.0f));
+    connect(m_addMenu, _SIGNAL(destroyed()), this, _SLOT(onWidgetMenuDestroyed()));
+    return m_addMenu;
+}
+
 bool UiEdit::isCopyActionAvailable() const {
     return m_selected != 0 && m_canvas && m_selected != m_canvas->uuid() &&
            (!m_documentRoot || m_selected != m_documentRoot->uuid());
@@ -406,6 +435,25 @@ void UiEdit::onActivated() {
         objectsHierarchyChanged(m_documentRoot);
     }
     selectionChanged();
+}
+
+void UiEdit::onCreateWidgetAction() {
+    Action *action = dynamic_cast<Action *>(sender());
+    if(action) {
+        onObjectCreate(action->text());
+    }
+}
+
+void UiEdit::onCloseWidgetMenu() {
+    Object *action = sender();
+    Menu *menu = action ? dynamic_cast<Menu *>(action->parent()) : nullptr;
+    if(menu) {
+        menu->hide();
+    }
+}
+
+void UiEdit::onWidgetMenuDestroyed() {
+    m_addMenu = nullptr;
 }
 
 void UiEdit::onObjectCreate(const TString &type) {

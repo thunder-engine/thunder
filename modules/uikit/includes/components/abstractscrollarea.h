@@ -22,7 +22,7 @@
 #include <scrollbar.h>
 
 class UIKIT_EXPORT AbstractScrollArea : public Frame {
-    A_OBJECT(AbstractScrollArea, Frame, UI)
+    A_OBJECT(AbstractScrollArea, Frame, General)
 
     A_PROPERTIES(
         A_PROPERTYEX(ScrollBar *, verticalScrollBar, AbstractScrollArea::verticalScrollBar, AbstractScrollArea::setVerticalScrollBar, "editor=Component"),

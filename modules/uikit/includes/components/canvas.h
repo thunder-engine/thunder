@@ -38,7 +38,7 @@ class Action;
 class TopMost;
 
 class UIKIT_EXPORT Canvas : public Widget {
-    A_OBJECT(Canvas, Widget, UI)
+    A_OBJECT(Canvas, Widget, General)
 
     A_PROPERTIES(
         A_PROPERTYEX(UiDocument *, document, Canvas::document, Canvas::setDocument, "editor=Asset"),

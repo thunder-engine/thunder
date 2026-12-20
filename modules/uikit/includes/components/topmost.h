@@ -22,7 +22,7 @@
 #include <components/frame.h>
 
 class UIKIT_EXPORT TopMost : public Frame {
-    A_OBJECT(TopMost, Frame, UI)
+    A_OBJECT(TopMost, Frame, General)
     A_PROPERTIES(
         A_PROPERTYEX(int, level, TopMost::level, TopMost::setLevel, "enum=Level")
     )
