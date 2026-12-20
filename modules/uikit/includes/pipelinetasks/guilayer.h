@@ -25,6 +25,7 @@
 #include "pipelinetask.h"
 
 class Canvas;
+class Widget;
 
 class GuiLayer : public PipelineTask {
     A_OBJECT(GuiLayer, PipelineTask, Pipeline)
@@ -41,6 +42,8 @@ private:
 
 protected:
     static void collectCanvases(Object *object, std::stack<Canvas *> &canvases, int width, int height, const Vector4 &position);
+
+    static bool isWidgetVisibleInHierarchy(Widget *widget);
 
 private:
     std::stack<Canvas *> m_canvas;
