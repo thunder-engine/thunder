@@ -38,7 +38,7 @@ file(GLOB MOC_HEADERS
 )
 
 set( RESOURCES
-    pipeline.qrc
+    # pipeline.qrc  # TODO: file not found
 )
 
 QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})

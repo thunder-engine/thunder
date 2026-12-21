@@ -11,6 +11,7 @@ set(${PROJECT_NAME}_incPaths
     "../engine/includes/resources"
     "../modules/uikit/includes"
     "../modules/uikit/includes/components"
+    "../modules/uikit/includes/resources"
     "../thirdparty/next/inc"
     "../thirdparty/next/inc/math"
     "../thirdparty/next/inc/core"
@@ -18,6 +19,8 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/next/inc/os"
     "../thirdparty/assimp/include"
     "../thirdparty/pugixml/src"
+    "../thirdparty/glsl"
+    "../thirdparty/spirvcross/src"
 )
 
 add_definitions (
@@ -53,6 +56,7 @@ if(desktop)
         "src/coverters/*.cpp"
         "src/editor/*.cpp"
         "src/*.cpp"
+        "generated/*.cpp"
     )
 
     QT_WRAP_CPP(MOC_SRCS
@@ -75,6 +79,8 @@ if(desktop)
         engine-editor
         uikit-editor
         zlib-editor
+        glsl
+        spirvcross
         Qt::Core
         Qt::Gui
         Qt::Widgets
@@ -102,6 +108,7 @@ if(desktop)
     file(GLOB ${PROJECT_NAME}_editorFiles
         "src/editor/*.cpp"
         "src/converters/*.cpp"
+        "src/converters/shaderbuilder/*.cpp"
         "src/viewport/*.cpp"
     )
 

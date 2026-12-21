@@ -6,7 +6,7 @@
 #include <editor/pluginmanager.h>
 #include <editor/legacyasseteditor.h>
 
-#include "../converter/shaderbuilder.h"
+#include <converters/shaderbuilder/shaderbuilder.h>
 
 ShaderCodeDialog::ShaderCodeDialog(QWidget *parent) :
         QDialog(parent),

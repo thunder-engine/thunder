@@ -1,11 +1,11 @@
-#ifndef SHADERTOOLS_H
-#define SHADERTOOLS_H
+#ifndef SHADERGRAPHPLUGIN_H
+#define SHADERGRAPHPLUGIN_H
 
 #include <module.h>
 
-class ShaderTools : public Module {
+class ShaderGraphPlugin : public Module {
 public:
-    ShaderTools(Engine *engine);
+    ShaderGraphPlugin(Engine *engine);
 
     const char *metaInfo() const override;
 
@@ -17,4 +17,4 @@ extern "C" {
     MODULE_EXPORT Module *moduleCreate(Engine *engine);
 }
 
-#endif // SHADERTOOLS_H
+#endif // SHADERGRAPHPLUGIN_H

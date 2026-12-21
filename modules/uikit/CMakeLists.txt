@@ -93,10 +93,10 @@ if(desktop)
 
     install(FILES
         "includes/components/abstractbutton.h"
-		"includes/components/abstractitemview.h"
-		"includes/components/abstractscrollarea.h"
+        "includes/components/abstractitemview.h"
+        "includes/components/abstractscrollarea.h"
         "includes/components/abstractslider.h"
-		"includes/components/action.h"
+        "includes/components/action.h"
         "includes/components/button.h"
         "includes/components/canvas.h"
         "includes/components/checkbox.h"
@@ -106,20 +106,20 @@ if(desktop)
         "includes/components/foldout.h"
         "includes/components/frame.h"
         "includes/components/image.h"
-		"includes/components/itemviewdelegate.h"
+        "includes/components/itemviewdelegate.h"
         "includes/components/label.h"
         "includes/components/layout.h"
         "includes/components/lineedit.h"
-		"includes/components/listview.h"
+        "includes/components/listview.h"
         "includes/components/menu.h"
         "includes/components/progressbar.h"
-		"includes/components/scrollbar.h"
+        "includes/components/scrollbar.h"
         "includes/components/slider.h"
         "includes/components/spacer.h"
-		"includes/components/splitter.h"
+        "includes/components/splitter.h"
         "includes/components/switch.h"
-		"includes/components/tabbar.h"
-		"includes/components/tabwidget.h"
+        "includes/components/tabbar.h"
+        "includes/components/tabwidget.h"
         "includes/components/topmost.h"
         "includes/components/treeview.h"
         "includes/components/widget.h"
@@ -132,7 +132,7 @@ if(desktop)
         DESTINATION "${INC_PATH}/engine"
     )
 
-    add_subdirectory(formeditor)
+    # add_subdirectory(formeditor)  # TODO: directory not found
 
 endif()
 

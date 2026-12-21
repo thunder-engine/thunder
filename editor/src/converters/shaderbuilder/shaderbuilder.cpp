@@ -19,6 +19,7 @@
 #include <editor/nativecodebuilder.h>
 
 #include "../../config.h"
+#include "../../utils/spirvconverter.h"
 
 #include <QFile>
 
@@ -35,6 +36,12 @@ enum ShaderFlags {
     Static = (1<<1),
     Skinned = (1<<2),
     Particle = (1<<3)
+};
+
+enum OldBlendType {
+    Opaque,
+    Additive,
+    Translucent
 };
 
 namespace  {
@@ -392,11 +399,11 @@ Actor *ShaderBuilder::createActor(const AssetConverterSettings *settings, const 
 }
 
 TString ShaderBuilder::templatePath() const {
-    return ":/templates/Material.mtl";
+    return "";
 }
 
 StringList ShaderBuilder::suffixes() const {
-    return {"mtl", "shader", "compute"};
+    return {"shader", "compute"};
 }
 
 AssetConverter::ReturnCode ShaderBuilder::convertFile(AssetConverterSettings *settings) {
@@ -412,22 +419,9 @@ AssetConverter::ReturnCode ShaderBuilder::convertFile(AssetConverterSettings *se
     VariantMap materialData;
     bool hasMaterialData = false;
 
-    ShaderGraph nodeGraph;
-    if(info.suffix() == "mtl") {
-        nodeGraph.load(builderSettings->source());
-        if(!nodeGraph.buildGraph()) {
-            return InternalError;
-        }
-        if(builderSettings->currentVersion() != builderSettings->version()) {
-            nodeGraph.save(builderSettings->source());
-        }
-    }
-
     for(const auto &rhi : rhis) {
         VariantMap data;
-        if(info.suffix() == "mtl") {
-            data = nodeGraph.dataForRhi(static_cast<int32_t>(rhi.second));
-        } else if(info.suffix() == "shader") {
+        if(info.suffix() == "shader") {
             if(!parseShaderFormat(rhi.second, builderSettings->source(), data)) {
                 return InternalError;
             }
@@ -541,7 +535,107 @@ bool ShaderBuilder::compileData(ShaderBuilderSettings::Rhi rhi, VariantMap &data
     return true;
 }
 
-Variant ShaderBuilder::compile(ShaderBuilderSettings::Rhi rhi, const TString &buff, VariantMap &data, EShLanguage stage) {
+bool ShaderBuilder::compileDataForAllRhis(VariantMap &data) {
+    static const RhiMap rhis = {
+        {"RenderGL", ShaderBuilderSettings::Rhi::OpenGL},
+        {"RenderVK", ShaderBuilderSettings::Rhi::Vulkan},
+        {"RenderMT", ShaderBuilderSettings::Rhi::Metal},
+    };
+    
+    VariantMap shaderDataByRhi;
+    
+    for(const auto &rhi : rhis) {
+        VariantMap rhiData = data;
+        
+        // Добавляем RHI defines к GLSL коду
+        TString rhiDefine = rhiDefines(rhi.second);
+        
+        auto addRhiDefine = [&rhiDefine, &rhiData](const char *key) {
+            auto it = rhiData.find(key);
+            if(it != rhiData.end() && it->second.isValid()) {
+                it->second = Variant(rhiDefine + it->second.toString());
+            }
+        };
+        
+        addRhiDefine(FRAGMENT);
+        addRhiDefine(VISIBILITY);
+        addRhiDefine(STATIC);
+        addRhiDefine(SKINNED);
+        addRhiDefine(PARTICLE);
+        
+        if(!compileData(rhi.second, rhiData)) {
+            aError() << "Failed to compile shader variant for " << rhi.first << ".";
+            return false;
+        }
+        
+        normalizeTextureReferences(rhiData);
+        if(!packShaderData(rhiData, rhi.second)) {
+            return false;
+        }
+        
+        for(const auto &rhiDataEntry : rhiData["Data"].toMap()) {
+            shaderDataByRhi[rhiDataEntry.first] = rhiDataEntry.second;
+        }
+    }
+    
+    data["Data"] = shaderDataByRhi;
+    return true;
+}
+
+bool ShaderBuilder::createMaterialFromShaderBody(const TString &destination, const VariantMap &shaderBody) {
+    // Извлекаем функциональное тело шейдера из графа
+    TString vertexCode = shaderBody.at("vertex").toString();
+    TString fragmentCode = shaderBody.at("fragment").toString();
+    TString uniforms = shaderBody.at("uniforms").toString();
+    TString vertexFunctions = shaderBody.at("vertexFunctions").toString();
+    TString fragmentFunctions = shaderBody.at("fragmentFunctions").toString();
+    
+    // Создаём pragma map из функционального тела шейдера
+    PragmaMap pragmas;
+    pragmas["vertex"] = vertexCode;
+    pragmas["fragment"] = fragmentCode;
+    pragmas["uniforms"] = uniforms;
+    pragmas["vertexFunctions"] = vertexFunctions;
+    pragmas["fragmentFunctions"] = fragmentFunctions;
+    
+    // Загружаем обертки с подстановкой функционального тела шейдера
+    VariantMap data;
+    
+    TString define;
+    
+    // Фрагментный шейдер
+    TString fragmentShader = loadIncludes("Shader.frag", define, pragmas);
+    if(!fragmentShader.isEmpty()) {
+        data[FRAGMENT] = fragmentShader;
+    }
+    
+    // Вершинный шейдер
+    TString vertexShader = loadIncludes("Static.vert", define, pragmas);
+    if(!vertexShader.isEmpty()) {
+        data[STATIC] = vertexShader;
+    }
+    
+    // Компилируем данные под все RHI
+    if(!compileDataForAllRhis(data)) {
+        return false;
+    }
+    
+    // Создаём Material
+    Material *material = Engine::loadResource<Material>(destination);
+    if(material == nullptr) {
+        material = Engine::objectCreate<Material>(destination);
+    }
+    if(material == nullptr) {
+        return false;
+    }
+    
+    // Загружаем данные в Material
+    ResourceSystem::loadResourceData(material, data);
+    
+    return true;
+}
+
+Variant ShaderBuilder::compile(ShaderBuilderSettings::Rhi rhi, const TString &buff, VariantMap &data, int stage) {
     SpirVConverter::Inputs inputs;
 
     VariantList result;
@@ -549,7 +643,7 @@ Variant ShaderBuilder::compile(ShaderBuilderSettings::Rhi rhi, const TString &bu
     if(!spv.empty()) {
         switch(rhi) {
             case ShaderBuilderSettings::Rhi::OpenGL: result.push_back(Variant(SpirVConverter::spvToGlsl(spv))); break;
-            case ShaderBuilderSettings::Rhi::Metal: result.push_back(Variant(SpirVConverter::spvToMetal(spv, inputs, stage))); break;
+            case ShaderBuilderSettings::Rhi::Metal: result.push_back(Variant(SpirVConverter::spvToMetal(spv, inputs, static_cast<EShLanguage>(stage)))); break;
             //case ShaderBuilderSettings::Rhi::DirectX: result.push_back(Variant(SpirVConverter::spvToHlsl(spv))); break;
             default: {
                 ByteArray array;
@@ -820,12 +914,12 @@ bool ShaderBuilder::saveShaderFormat(const TString &path, const std::map<TString
             int32_t flags = field->toInt();
 
             TString type(gTexture2D);
-            if(flags & ShaderRootNode::Cube) {
+            if(flags & TextureFlags::Cube) {
                 type = gTextureCubemap;
             }
             property.append_attribute("type") = type.data();
 
-            if(flags & ShaderRootNode::Target) {
+            if(flags & TextureFlags::Target) {
                 property.append_attribute("target") = true;
             }
         }
@@ -954,10 +1048,10 @@ bool ShaderBuilder::parseProperties(const pugi::xml_node &parent, VariantMap &us
 
             int flags = 0;
             if(property.attribute("target").as_bool()) {
-                flags |= ShaderRootNode::Target;
+                flags |= TextureFlags::Target;
             }
             if(type.toLower() == gTextureCubemap) {
-                flags |= ShaderRootNode::Cube;
+                flags |= TextureFlags::Cube;
             }
 
             int localBinding = binding;
@@ -966,7 +1060,7 @@ bool ShaderBuilder::parseProperties(const pugi::xml_node &parent, VariantMap &us
                 localBinding = UNIFORM_BIND + binding.toInt();
             }
 
-            TString path((flags & ShaderRootNode::Target) ? "" : property.attribute("path").as_string());
+            TString path((flags & TextureFlags::Target) ? "" : property.attribute("path").as_string());
             textures.push_back(materialTexture(path, name, localBinding, flags));
         } else { // Uniform
             uint32_t size = 0;

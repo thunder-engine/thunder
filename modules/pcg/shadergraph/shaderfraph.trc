@@ -1,15 +1,6 @@
 <TRC>
 	<group prefix="/">
-        <file>templates/Material.mtl</file>
-        <file>shaders/BRDF.h</file>
-        <file>shaders/ShaderLayout.h</file>
-        <file>shaders/Default.frag</file>
-        <file>shaders/Static.vert</file>
-        <file>shaders/Functions.h</file>
-        <file>shaders/Fullscreen.vert</file>
-        <file>shaders/Billboard.vert</file>
-        <file>shaders/Skinned.vert</file>
-        <file>shaders/Shader.frag</file>
+        <file>shaders/Material.mtl</file>
         <file>shaders/functions/hsvToRgb.mtlf</file>
         <file>shaders/functions/gammaToLinear.mtlf</file>
         <file>shaders/functions/linearToGamma.mtlf</file>

@@ -1,9 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>shaders/BRDF.h</file>
-        <file>shaders/ShaderLayout.h</file>
-        <file>shaders/Default.frag</file>
-        <file>templates/Material.mtl</file>
+        <file>shaders/Material.mtl</file>
         <file>shaders/functions/hsvToRgb.mtlf</file>
         <file>shaders/functions/gammaToLinear.mtlf</file>
         <file>shaders/functions/linearToGamma.mtlf</file>
@@ -29,13 +26,7 @@
         <file>shaders/functions/rectangle.mtlf</file>
         <file>shaders/functions/roundedRectangle.mtlf</file>
         <file>shaders/functions/simpleNoise.mtlf</file>
-        <file>shaders/Static.vert</file>
-        <file>shaders/Functions.h</file>
-        <file>shaders/Fullscreen.vert</file>
-        <file>shaders/Billboard.vert</file>
-        <file>shaders/Skinned.vert</file>
-        <file>shaders/Shader.frag</file>
-        <file>icons/material.png</file>
         <file>shaders/functions/gradientNoise.mtlf</file>
+        <file>icons/material.png</file>
     </qresource>
 </RCC>

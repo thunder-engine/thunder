@@ -11,6 +11,7 @@ file(GLOB ${PROJECT_NAME}_srcFiles
     "src/filters/*.cpp"
     "src/pipelinetasks/*.cpp"
     "src/utils/*.cpp"
+    "src/window/*.cpp"
     "src/adapters/platform*.cpp"
     "src/adapters/handlers/*.cpp"
 )
@@ -132,6 +133,7 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/next/inc/math"
     "../thirdparty/next/inc/core"
     "../thirdparty/next/inc/anim"
+    "../thirdparty/next/inc/os"
     "../thirdparty/physfs/src"
     "../thirdparty/glfw/include"
     "../thirdparty/glfw/src"
@@ -205,13 +207,13 @@ if(desktop)
     )
 
     if(WIN32)
-		target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_WIN32)
-		target_link_libraries(${PROJECT_NAME}-editor PRIVATE Shell32 Advapi32 Gdi32 User32)
-	elseif (UNIX AND NOT APPLE)
-		target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_X11)
-		target_link_libraries(${PROJECT_NAME}-editor PRIVATE X11 Xrandr Xi Xxf86vm Xcursor Xinerama)
+        target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_WIN32)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE Shell32 Advapi32 Gdi32 User32)
+    elseif (UNIX AND NOT APPLE)
+        target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_X11)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE X11 Xrandr Xi Xxf86vm Xcursor Xinerama)
     elseif(APPLE)
-		target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_COCOA)
+        target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_COCOA)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework IOKit" "-framework Foundation" "-framework CoreFoundation" "-framework AppKit" "-framework CoreVideo")
     endif()
 
@@ -260,11 +262,11 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 )
 
 if(WIN32)
-	target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_WIN32)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_WIN32)
 elseif(UNIX AND NOT APPLE)
-	target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_X11)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_X11)
 elseif(APPLE)
-	target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_COCOA)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_COCOA)
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
@@ -277,7 +279,7 @@ if(NOT desktop)
     target_sources(${PROJECT_NAME} PRIVATE
         "src/adapters/mobileadaptor.cpp"
     )
-	
+
     if(EMSCRIPTEN)
         target_sources(${PROJECT_NAME} PRIVATE
             "src/adapters/emscriptenplatform.cpp"
