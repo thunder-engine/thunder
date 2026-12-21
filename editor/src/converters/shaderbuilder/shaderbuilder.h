@@ -3,9 +3,8 @@
 
 #include <editor/assetconverter.h>
 
-#include "shadergraph.h"
-
-#include "spirvconverter.h"
+#include <material.h>
+#include <editor.h>
 
 #define FRAGMENT   "Default"
 #define VISIBILITY "Visibility"
@@ -24,7 +23,17 @@
 #define DEPTHSTATE "DepthState"
 #define STENCILSTATE "StencilState"
 
-class ShaderBuilderSettings : public AssetConverterSettings {
+// Флаги текстур (копия из ShaderGraph для независимости)
+enum TextureFlags {
+    Cube   = (1<<0),
+    Target = (1<<1)
+};
+
+namespace pugi {
+    class xml_node;
+}
+
+class EDITOR_EXPORT ShaderBuilderSettings : public AssetConverterSettings {
     A_OBJECT(ShaderBuilderSettings, AssetConverterSettings, Editor)
 
 public:
@@ -54,7 +63,7 @@ struct Uniform {
 
 };
 
-class ShaderBuilder : public AssetConverter {
+class EDITOR_EXPORT ShaderBuilder : public AssetConverter {
 public:
     typedef std::map<TString, TString> PragmaMap;
 
@@ -116,9 +125,13 @@ public:
     static void saveStencilState(const Material::StencilState &state, pugi::xml_node &parent);
 
     static bool compileData(ShaderBuilderSettings::Rhi rhi, VariantMap &data);
+    
+    // Создаёт материал из функционального тела шейдера
+    static bool createMaterialFromShaderBody(const TString &destination, const VariantMap &shaderBody);
 
 private:
     static Uniform uniformFromVariant(const Variant &variant);
+    static bool compileDataForAllRhis(VariantMap &data);
 
     TString templatePath() const override;
 
@@ -129,7 +142,7 @@ private:
 
     Actor *createActor(const AssetConverterSettings *settings, const TString &guid) const override;
 
-    static Variant compile(ShaderBuilderSettings::Rhi rhi, const TString &buff, VariantMap &data, EShLanguage stage);
+    static Variant compile(ShaderBuilderSettings::Rhi rhi, const TString &buff, VariantMap &data, int stage);
 
     bool parseShaderFormat(ShaderBuilderSettings::Rhi rhi, const TString &path, VariantMap &data, int flags = false);
     bool saveShaderFormat(const TString &path, const std::map<TString, TString> &shaders, const VariantMap &user);

@@ -7,7 +7,6 @@ Project {
         "particletools",
         "pipelinetools",
         "buildtools",
-        "shadertools",
         "spineimporter",
         "texturetools",
         "texteditor",

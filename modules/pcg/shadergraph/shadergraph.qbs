@@ -1,21 +1,24 @@
 import qbs
 
 Project {
-    id: shadertools
+    id: shadergraph
     property stringList srcFiles: [
         "*.cpp",
-        "generated/*.cpp",
         "converter/*.cpp",
+        "converter/functions/*.cpp",
         "editor/**/*.cpp",
         "editor/**/*.ui",
         "*.qrc",
+        "*.trc",
+        "generated/*.cpp",
         "*.h",
         "converter/**/*.h",
-        "converter/**/*.cpp",
         "editor/**/*.h"
     ]
 
     property stringList incPaths: [
+        "converter",
+        "editor",
         "../../../engine/includes",
         "../../../engine/includes/components",
         "../../../engine/includes/resources",
@@ -29,13 +32,14 @@ Project {
         "../../../modules/editor/grapheditor/editor",
         "../../../modules/uikit/includes",
         "../../../modules/uikit/includes/components",
-        "../../../modules/uikit/includes/resources"
+        "../../../modules/uikit/includes/resources",
+        "../../../editor/src"
     ]
 
     DynamicLibrary {
-        name: "shadertools"
-        condition: shadertools.desktop
-        files: shadertools.srcFiles
+        name: "shadergraph"
+        condition: shadergraph.desktop
+        files: shadergraph.srcFiles
         Depends { name: "cpp" }
         Depends { name: "bundle" }
         Depends { name: "next-editor" }
@@ -49,14 +53,14 @@ Project {
         bundle.isBundle: false
 
         cpp.defines: {
-            var result = shadertools.defines
+            var result = shadergraph.defines
             result.push("SHARED_DEFINE")
             return result
         }
-        cpp.includePaths: shadertools.incPaths
-        cpp.cxxLanguageVersion: shadertools.languageVersion
-        cpp.cxxStandardLibrary: shadertools.standardLibrary
-        cpp.minimumMacosVersion: shadertools.osxVersion
+        cpp.includePaths: shadergraph.incPaths
+        cpp.cxxLanguageVersion: shadergraph.languageVersion
+        cpp.cxxStandardLibrary: shadergraph.standardLibrary
+        cpp.minimumMacosVersion: shadergraph.osxVersion
 
         Properties {
             condition: qbs.targetOS.contains("linux")
@@ -72,8 +76,8 @@ Project {
             name: "Install Plugin"
             fileTagsFilter: ["dynamiclibrary", "dynamiclibrary_import"]
             qbs.install: true
-            qbs.installDir: shadertools.PLUGINS_PATH
-            qbs.installPrefix: shadertools.PREFIX
+            qbs.installDir: shadergraph.PLUGINS_PATH
+            qbs.installPrefix: shadergraph.PREFIX
         }
     }
 }

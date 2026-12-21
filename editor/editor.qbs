@@ -4,7 +4,9 @@ Project {
     id: editor
     property stringList srcFiles: [
         "src/**/*.cpp",
-        "src/*.h"
+        "src/*.h",
+        "editor.qrc",
+        "generated/*.cpp"
     ]
 
     property stringList incPaths: [
@@ -23,7 +25,10 @@ Project {
         "../thirdparty/next/inc/anim",
         "../thirdparty/next/inc/os",
         "../thirdparty/assimp/include",
-        "../thirdparty/pugixml/src"
+        "../thirdparty/pugixml/src",
+        "../thirdparty/spirvcross/src",
+        "../thirdparty/glsl",
+        "src/utils"
     ]
 
     DynamicLibrary {
@@ -37,6 +42,8 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "zlib-editor" }
+        Depends { name: "glsl" }
+        Depends { name: "spirvcross" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets", "svg"]; }
         bundle.isBundle: false
 

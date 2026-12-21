@@ -32,7 +32,7 @@
 #include "functions/vectoroperator.h"
 #include "functions/customfunction.h"
 
-#include "shaderbuilder.h"
+#include <converters/shaderbuilder/shaderbuilder.h>
 
 std::map<uint32_t, Vector4> ShaderNode::m_portColors = {
     { MetaType::INVALID, Vector4(0.6f, 0.6f, 0.6f, 1.0f) },
@@ -239,9 +239,17 @@ ShaderGraph::~ShaderGraph() {
 }
 
 void ShaderGraph::scanForCustomFunctions() {
+    // Очищаем кэш перед пересканированием
+    m_exposedFunctions.clear();
+    m_nodeTypes.clear();
+
     if(!File::handler() || !scanForCustomFunctionsNoQt()) {
         scanForCustomFunctionsQt();
     }
+}
+
+void ShaderGraph::rescanCustomFunctions() {
+    scanForCustomFunctions();
 }
 
 bool ShaderGraph::scanForCustomFunctionsNoQt() {
@@ -263,8 +271,11 @@ bool ShaderGraph::scanForCustomFunctionsNoQt() {
         }
     }
 
-    TString contentPath = Editor::project()->contentPath();
-    if(File::isDir(contentPath)) {
+    TString contentPath;
+    if(Editor::project()) {
+        contentPath = Editor::project()->contentPath();
+    }
+    if(!contentPath.isEmpty() && File::isDir(contentPath)) {
         StringList contentFiles = File::list(contentPath, true);
         files.insert(files.end(), contentFiles.begin(), contentFiles.end());
     }
@@ -295,9 +306,16 @@ void ShaderGraph::scanForCustomFunctionsQt() {
     QStringList filter({"*.mtlf"});
 
     QStringList paths = {
-        ":/shaders/functions",
-        Editor::project()->contentPath().data()
+        ":/shaders/functions"
     };
+
+    // Добавляем contentPath только если проект открыт
+    if(Editor::project()) {
+        TString contentPath = Editor::project()->contentPath();
+        if(!contentPath.isEmpty()) {
+            paths.append(contentPath.data());
+        }
+    }
 
     for(auto &path : paths) {
 
@@ -474,6 +492,25 @@ bool ShaderGraph::buildGraph(GraphNode *node) {
 
 VariantMap ShaderGraph::data(bool editor, ShaderRootNode *root) {
     return dataForRhi(static_cast<int32_t>(ShaderBuilder::currentRhi()), editor, root);
+}
+
+VariantMap ShaderGraph::shaderBody() {
+    // Возвращает функциональное тело шейдера, сформированное при обходе графа
+    // Это вершинный и фрагментный куски кода, которые вставляются в обертки
+    VariantMap result;
+    
+    if(m_rootNode == nullptr) {
+        return result;
+    }
+    
+    // Возвращаем данные из pragma map, сформированные при buildGraph()
+    result["vertex"] = getPragma("vertex");
+    result["fragment"] = getPragma("fragment");
+    result["uniforms"] = getPragma("uniforms");
+    result["vertexFunctions"] = getPragma("vertexFunctions");
+    result["fragmentFunctions"] = getPragma("fragmentFunctions");
+    
+    return result;
 }
 
 VariantMap ShaderGraph::dataForRhi(int32_t rhi, bool editor, ShaderRootNode *root) {
@@ -726,6 +763,11 @@ void ShaderGraph::cleanup() {
 
 void ShaderGraph::setPragma(const TString &key, const TString &value) {
     m_pragmas[key] = value;
+}
+
+TString ShaderGraph::getPragma(const TString &key) const {
+    auto it = m_pragmas.find(key);
+    return it != m_pragmas.end() ? it->second : TString();
 }
 
 void ShaderGraph::onNodeUpdated() {

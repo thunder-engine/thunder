@@ -96,6 +96,7 @@ Project {
         "engine/engine.qbs",
         "editor/editor.qbs",
         "modules/modules.qbs",
+        "modules/pcg/pcg.qbs",
         "worldeditor/worldeditor.qbs",
         "builder/builder.qbs",
         "build/install.qbs",

@@ -20,6 +20,7 @@
 #include <commandbuffer.h>
 #include <engine.h>
 #include <global.h>
+#include <log.h>
 #include <pipelinetask.h>
 
 #include <actor.h>
@@ -42,7 +43,8 @@
 
 #include <pipelinecontext.h>
 
-#include "../converter/shaderbuilder.h"
+#include <converters/shaderbuilder/shaderbuilder.h>
+#include "../converter/shadergraph.h"
 
 namespace {
 const char *gMeshRender("MeshRender");

@@ -22,6 +22,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/pugixml/src"
     "../../../modules/uikit/includes"
     "../../../modules/uikit/includes/components"
+    "../../../modules/uikit/includes/resources"
 )
 
 # This path is only needed on the BSDs

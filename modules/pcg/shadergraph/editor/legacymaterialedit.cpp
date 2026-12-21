@@ -22,7 +22,8 @@
 
 #include <global.h>
 
-#include "../converter/shaderbuilder.h"
+#include <converters/shaderbuilder/shaderbuilder.h>
+#include "../converter/shadergraph.h"
 
 namespace {
     const char *gMeshRender("MeshRender");

@@ -1,15 +1,18 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(shadertools)
+project(shadergraph)
 
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
     "converter/functions/*.cpp"
     "editor/*.cpp"
+    "generated/*.cpp"
 )
 
 set(${PROJECT_NAME}_incPaths
+    "converter"
+    "editor"
     "../../../engine/includes"
     "../../../engine/includes/resources"
     "../../../engine/includes/components"
@@ -22,6 +25,9 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/glsl"
     "../../../modules/editor/grapheditor/editor"
     "../../../modules/uikit/includes"
+    "../../../modules/uikit/includes/components"
+    "../../../modules/uikit/includes/resources"
+    "../../../editor/src"
 )
 
 # This path is only needed on the BSDs
@@ -44,7 +50,7 @@ file(GLOB MOC_HEADERS
 )
 
 set( RESOURCES
-    shadertools.qrc
+    shadergraph.qrc
 )
 
 QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
@@ -82,26 +88,26 @@ if (desktop)
     set_target_properties(${PROJECT_NAME} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
-        FOLDER "modules/editor"
+        FOLDER "modules/pcg"
     )
 
     install(TARGETS ${PROJECT_NAME} DESTINATION "${PLUGINS_PATH}")
 
-endif()
+    if (desktop AND UNIX AND NOT APPLE)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            INSTALL_RPATH "$ORIGIN/../../lib"
+        )
 
-if (desktop AND UNIX AND NOT APPLE)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        INSTALL_RPATH "$ORIGIN/../../lib"
-    )
-
-    # Solve build error using Clang on BSDs
-    if (NOT LINUX)
-        target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
+        # Solve build error using Clang on BSDs
+        if (NOT LINUX)
+            target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
+        endif()
     endif()
-endif()
 
-if (desktop AND APPLE)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        INSTALL_NAME_DIR "@executable_path"
-    )
+    if (desktop AND APPLE)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            INSTALL_NAME_DIR "@executable_path"
+        )
+    endif()
+
 endif()

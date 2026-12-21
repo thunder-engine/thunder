@@ -218,8 +218,6 @@ bool MainWindow::create() {
         setPosition(m_normalWindowX, m_normalWindowY);
     }
 
-    Editor::initDocumentSystem(false);
-
     initUI();
     Editor::plugins()->initSystems();
 
@@ -248,6 +246,11 @@ void MainWindow::onOpenProject(const TString &path) {
     // Read settings early for converters
     Editor::settings()->registerValue(TString("ToolWindowState"), Variant(VariantMap()));
     Editor::settings()->loadSettings();
+    
+    // Инициализируем систему документов после открытия проекта
+    // (редакторы будут созданы с учётом кастомных функций проекта)
+    Editor::initDocumentSystem(false);
+    
     initProjectUI();
 
     // Rescan project directory

@@ -11,12 +11,6 @@
 class RenderTarget;
 class CommandBuffer;
 
-enum OldBlendType {
-    Opaque,
-    Additive,
-    Translucent
-};
-
 class ShaderGraph : public AbstractNodeGraph {
     enum Stage {
         Fragment,
@@ -29,6 +23,9 @@ public:
 
     VariantMap data(bool editor = false, ShaderRootNode *root = nullptr);
     VariantMap dataForRhi(int32_t rhi, bool editor = false, ShaderRootNode *root = nullptr);
+    
+    // Возвращает только функциональное тело шейдера (GLSL код) без оберток
+    VariantMap shaderBody();
 
     bool buildGraph(GraphNode *node = nullptr);
 
@@ -68,10 +65,15 @@ private:
     void cleanup();
 
     void setPragma(const TString &key, const TString &value);
+    TString getPragma(const TString &key) const;
 
     void scanForCustomFunctions();
     bool scanForCustomFunctionsNoQt();
     void scanForCustomFunctionsQt();
+
+public:
+    // Пересканировать кастомные функции (вызывается при открытии проекта)
+    void rescanCustomFunctions();
 
 private:
     struct MaterialInput {
