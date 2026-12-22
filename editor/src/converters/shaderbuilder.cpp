@@ -261,7 +261,7 @@ TString uniformDataHelper(const Uniform &uniform, int &offset, int &sub) {
         offset++;
 
         return data;
-    } break;
+    }
     default: break;
     }
 
