@@ -62,18 +62,18 @@ LineEdit {
     border-color: #ffffff;
 }
 
-Button {
+AbstractButton {
     background-color: #545454;
     border-color: transparent;
     border-radius: 4px 4px 4px 4px;
     border-width: 1px 1px 1px 1px;
 }
 
-Button:hover {
+AbstractButton:hover {
     background-color: #656565;
 }
 
-Button:pressed {
+AbstractButton:pressed {
     background-color: #414141;
 }
 
@@ -122,4 +122,10 @@ TabBar > Button:hover {
 
 TabBar > Button:pressed {
     background-color: #303030;
+}
+
+WelcomeScreen Button {
+    background-color: transparent;
+    height: 18px;
+    text-align: left;
 }

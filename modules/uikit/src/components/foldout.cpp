@@ -105,6 +105,8 @@ void Foldout::applyStyle() {
     if(m_header && container) {
         m_headerCorners = m_header->corners();
         m_containerCorners = container->corners();
+        m_headerBorders = m_header->border();
+        m_containerBorders = container->border();
         m_cornersInitialized = true;
         updateExpandedCorners();
     }
@@ -122,7 +124,9 @@ void Foldout::updateExpandedCorners() {
 
     if(!m_cornersInitialized) {
         m_headerCorners = m_header->corners();
+        m_headerBorders = m_header->border();
         m_containerCorners = container->corners();
+        m_containerBorders = container->border();
         m_cornersInitialized = true;
     }
 
@@ -131,14 +135,22 @@ void Foldout::updateExpandedCorners() {
         headerCorners.z = 0.0f;
         headerCorners.w = 0.0f;
         m_header->setCorners(headerCorners);
+        Vector4 headerBorders(m_headerBorders);
+        headerBorders.z = 0.0f;
+        m_header->setBorder(headerBorders);
 
         Vector4 containerCorners(m_containerCorners);
         containerCorners.x = 0.0f;
         containerCorners.y = 0.0f;
         container->setCorners(containerCorners);
+        Vector4 containerBorders(m_containerBorders);
+        containerBorders.x = 0.0f;
+        container->setBorder(containerBorders);
     } else {
         m_header->setCorners(m_headerCorners);
+        m_header->setBorder(m_headerBorders);
         container->setCorners(m_containerCorners);
+        container->setBorder(m_containerBorders);
     }
 }
 /*!
@@ -283,8 +295,9 @@ void Foldout::composeComponent() {
     CheckBox *header = Widget::createWidget<CheckBox>(gHeader, this);
 
     header->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Arrow"));
-    header->setIndicatorSize(Vector2(16.0f, 8.0f));
+    header->setIndicatorSize(Vector2(12.0f));
     header->setFoldMode(true);
+    header->setFoldOffset(5.0f);
     setHeader(header);
 
     Object::connect(header, _SIGNAL(clicked()), this, _SLOT(onExpand()));

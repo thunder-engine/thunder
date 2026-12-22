@@ -56,6 +56,7 @@ CheckBox::CheckBox() :
         m_iconMaterial(nullptr),
         m_frameMaterial(nullptr),
         m_iconOffset(0.0f),
+        m_foldOffset(0.0f),
         m_foldMode(false),
         m_switchMode(false),
         m_dirtyIcon(true) {
@@ -148,9 +149,20 @@ void CheckBox::setIndicatorSize(const Vector2 &size) {
 void CheckBox::setFoldMode(bool fold) {
     m_foldMode = fold;
     if(m_foldMode) {
-        m_iconOffset = size().x * 0.5f;
+        m_iconOffset = size().x * 0.5f + m_foldOffset;
     } else {
         m_iconOffset = 0.0f;
+    }
+    repaint();
+}
+/*!
+    \internal
+    Changes horizontal fold icon offset.
+*/
+void CheckBox::setFoldOffset(float offset) {
+    m_foldOffset = offset;
+    if(m_foldMode) {
+        m_iconOffset = (size().x - m_knobSize.x) * -0.5f + m_foldOffset;
     }
     repaint();
 }
@@ -243,6 +255,9 @@ void CheckBox::composeComponent() {
 
     blockSignals(true);
     setSize(Vector2(16.0f));
+    if(!m_switchMode && !icon()) {
+        setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Check"));
+    }
     blockSignals(false);
 }
 /*!
@@ -254,7 +269,7 @@ void CheckBox::boundChanged(const Vector2 &size) {
     AbstractButton::boundChanged(size);
 
     if(m_foldMode) {
-        m_iconOffset = (size.x - m_knobSize.x) *-0.5f;
+        m_iconOffset = (size.x - m_knobSize.x) *-0.5f + m_foldOffset;
         repaint();
     }
 }

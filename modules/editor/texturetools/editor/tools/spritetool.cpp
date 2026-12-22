@@ -719,7 +719,7 @@ void SpriteTool::update(bool pivot, bool local, bool snap) {
 }
 
 TString SpriteTool::icon() const {
-    return ".editor/composer.png/Transform";
+    return ".editor/editor.png/Transform";
 }
 
 TString SpriteTool::image() const {

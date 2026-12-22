@@ -35,7 +35,7 @@ EditorSettingsBrowser::EditorSettingsBrowser() :
         m_propertyBrowser(nullptr),
         m_settings(nullptr) {
 
-    setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Eqalizer"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Eqalizer"));
 }
 
 void EditorSettingsBrowser::composeComponent() {

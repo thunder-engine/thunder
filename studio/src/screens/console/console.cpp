@@ -193,6 +193,7 @@ void ConsoleLogModel::clear() {
 Console::Console() :
         m_list(nullptr) {
     ConsoleLogQueue::instance();
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Console"));
 }
 
 void Console::composeComponent() {

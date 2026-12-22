@@ -139,7 +139,7 @@ PropertyBrowser::PropertyBrowser() :
 
     PropertyBrowser::registerBuiltinPropertyEditors();
 
-    setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Properties"));
 }
 
 PropertyBrowser::~PropertyBrowser() {
@@ -281,6 +281,7 @@ void PropertyBrowser::composeComponent() {
     m_search->setSize(Vector2(120.0f, 24.0f));
     m_search->setHorizontalPolicy(Widget::Expanding);
     m_search->setVerticalPolicy(Widget::Fixed);
+    m_search->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Search"));
     rootLayout->addWidget(m_search);
 
     m_scrollArea = Widget::createWidget<AbstractScrollArea>("propertyScrollArea", this);

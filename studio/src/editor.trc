@@ -50,13 +50,9 @@
         <file>../../worldeditor/bin/editor/meshes/cone.fbx</file>
         <file>../../worldeditor/bin/editor/meshes/navicube.fbx</file>
         <file>../../worldeditor/bin/editor/meshes/sphere.fbx</file>
-        <file>../../worldeditor/bin/editor/textures/composer.png</file>
-        <file>../../worldeditor/bin/editor/textures/content.png</file>
         <file>../../worldeditor/bin/editor/textures/documents.png</file>
-        <file>../../worldeditor/bin/editor/textures/generic.png</file>
-        <file>../../worldeditor/bin/editor/textures/hierarchy.png</file>
         <file>../../worldeditor/bin/editor/textures/navicube.png</file>
-        <file>../../worldeditor/bin/editor/textures/properties.png</file>
+        <file>../../worldeditor/bin/editor/textures/editor.png</file>
         <file>../../worldeditor/bin/editor/textures/style.css</file>
         <file>../../worldeditor/bin/editor/textures/welcome.png</file>
     </group>

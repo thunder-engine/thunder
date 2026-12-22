@@ -919,14 +919,14 @@ void Menu::composeComponent() {
     Frame::composeComponent();
 
     setFont(Engine::loadResource<Font>(".engine/Roboto.ttf"));
-    m_checkSprite = Engine::loadResource<Sprite>(".editor/generic.png/Check");
+    m_checkSprite = Engine::loadResource<Sprite>(".engine/ui.png/Check");
     if(m_checkSprite) {
         m_checkSprite->subscribe(&Menu::checkSpriteUpdated, this);
         if(m_checkMaterial) {
             m_checkMaterial->setTexture(gTexture, m_checkSprite->texture());
         }
     }
-    m_arrowSprite = Engine::loadResource<Sprite>(".editor/generic.png/Menu");
+    m_arrowSprite = Engine::loadResource<Sprite>(".engine/ui.png/Menu");
     if(m_arrowSprite) {
         m_arrowSprite->subscribe(&Menu::arrowSpriteUpdated, this);
         if(m_arrowMaterial) {

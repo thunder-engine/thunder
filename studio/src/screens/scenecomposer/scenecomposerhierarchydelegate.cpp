@@ -25,10 +25,10 @@
 
 SceneComposerHierarchyDelegate::SceneComposerHierarchyDelegate() :
         m_connectedView(nullptr),
-        m_selectableSprite(Engine::loadResource<Sprite>(".editor/hierarchy.png/Selection")),
-        m_unselectableSprite(Engine::loadResource<Sprite>(".editor/hierarchy.png/DisableSelection")),
-        m_visibleSprite(Engine::loadResource<Sprite>(".editor/hierarchy.png/EyeOpen")),
-        m_hiddenSprite(Engine::loadResource<Sprite>(".editor/hierarchy.png/EyeClose")) {
+        m_selectableSprite(Engine::loadResource<Sprite>(".editor/editor.png/Selection")),
+        m_unselectableSprite(Engine::loadResource<Sprite>(".editor/editor.png/DisableSelection")),
+        m_visibleSprite(Engine::loadResource<Sprite>(".editor/editor.png/EyeOpen")),
+        m_hiddenSprite(Engine::loadResource<Sprite>(".editor/editor.png/EyeClosed")) {
 }
 
 void SceneComposerHierarchyDelegate::setView(AbstractItemView *view) {

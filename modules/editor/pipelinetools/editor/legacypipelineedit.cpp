@@ -89,7 +89,7 @@ LegacyPipelineEdit::~LegacyPipelineEdit() {
 }
 
 void LegacyPipelineEdit::readSettings() {
-    QVariant value = Settings::qtValue("pipeline.geometry");
+    QVariant value = Settings::qtValue("pipeline.geometry", QVariant());
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }

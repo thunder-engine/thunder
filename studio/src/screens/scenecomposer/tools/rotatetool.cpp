@@ -112,7 +112,7 @@ void RotateTool::beginControl() {
 }
 
 TString RotateTool::icon() const {
-    return ".editor/composer.png/Rotate";
+    return ".editor/editor.png/Rotate";
 }
 
 TString RotateTool::name() const {

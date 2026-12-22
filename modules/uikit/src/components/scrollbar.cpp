@@ -276,14 +276,14 @@ void ScrollBar::composeComponent() {
     // Add back arrow
     Widget *backActor = Widget::createWidget<Button>(gBackArrow, this);
     Button *back = dynamic_cast<Button *>(backActor);
-    back->setIconSize(Vector2(16.0f, 8.0f));
+    back->setIconSize(Vector2(12.0f));
     back->setIcon(Engine::loadResource<Sprite>(gSpriteArrow));
     setBackArrow(back);
 
     // Add front arrow
     Widget *frontActor = Widget::createWidget<Button>(gFrontArrow, this);
     Button *front = dynamic_cast<Button *>(frontActor);
-    front->setIconSize(Vector2(16.0f, 8.0f));
+    front->setIconSize(Vector2(12.0f));
     front->setIcon(Engine::loadResource<Sprite>(gSpriteArrow));
     setFrontArrow(front);
 

@@ -132,7 +132,7 @@ void LegacyParticleEdit::timerEvent(QTimerEvent *) {
 }
 
 void LegacyParticleEdit::readSettings() {
-    QVariant value = Settings::qtValue("effects.geometry");
+    QVariant value = Settings::qtValue("effects.geometry", QVariant());
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }

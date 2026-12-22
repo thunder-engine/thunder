@@ -22,7 +22,7 @@
 
 #include <global.h>
 
-#include <converters/shaderbuilder/shaderbuilder.h>
+#include <converters/shaderbuilder.h>
 #include "../converter/shadergraph.h"
 
 namespace {
@@ -146,7 +146,7 @@ LegacyMaterialEdit::~LegacyMaterialEdit() {
 }
 
 void LegacyMaterialEdit::readSettings() {
-    QVariant value = Settings::qtValue("material.geometry");
+    QVariant value = Settings::qtValue("material.geometry", QVariant());
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }

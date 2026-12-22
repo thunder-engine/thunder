@@ -5,7 +5,7 @@
 
 #include <editor/projectsettings.h>
 
-#include <converters/shaderbuilder/shaderbuilder.h>
+#include <converters/shaderbuilder.h>
 
 #include "shadergraph.h"
 

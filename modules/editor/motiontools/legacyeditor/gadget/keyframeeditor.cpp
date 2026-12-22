@@ -148,7 +148,7 @@ KeyFrameEditor::~KeyFrameEditor() {
 }
 
 void KeyFrameEditor::readSettings() {
-    QVariant value = Settings::qtValue("timeline.splitter");
+    QVariant value = Settings::qtValue("timeline.splitter", QVariant());
     if(value.isValid()) {
         m_splitter->restoreState(value.toByteArray());
     }

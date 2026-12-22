@@ -2,65 +2,41 @@
 
 #include <QByteArray>
 #include <QDataStream>
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
 #include <QGuiApplication>
+#include <QIODevice>
 #include <QMetaType>
 #include <QRect>
-#include <QSaveFile>
 #include <QSettings>
 #include <QScreen>
 #include <QStringList>
 
+#include <file.h>
 #include <json.h>
 #include <log.h>
 #include <standardpaths.h>
+#include <url.h>
 
 namespace {
     const TString gType("type");
     const TString gValue("value");
 
-    QString settingsDirectoryPath() {
+    TString settingsDirectoryPath() {
         const TString directory = StandardPaths::appendOrganizationAndApp(
                     StandardPaths::writableLocation(StandardPaths::ConfigLocation),
                     COMPANY_NAME,
                     EDITOR_NAME);
-        return QString::fromUtf8(directory.data(), directory.length());
+        return directory;
     }
 
-    QString settingsFilePath() {
-        return QDir(settingsDirectoryPath()).filePath("settings.json");
+    TString settingsFilePath() {
+        return settingsDirectoryPath() + "/settings.json";
     }
 
-    bool isProjectId(const QString &projectId) {
-        if(projectId.size() != 38 || projectId.at(0) != '{' || projectId.at(37) != '}') {
-            return false;
+    TString projectSettingsFilePath(const TString &projectId) {
+        if(projectId.isEmpty()) {
+            return TString();
         }
-
-        for(int i = 1; i < 37; ++i) {
-            if(i == 9 || i == 14 || i == 19 || i == 24) {
-                if(projectId.at(i) != '-') {
-                    return false;
-                }
-            } else {
-                const QChar character = projectId.at(i);
-                const bool isHexDigit = (character >= '0' && character <= '9') ||
-                                        (character >= 'a' && character <= 'f') ||
-                                        (character >= 'A' && character <= 'F');
-                if(!isHexDigit) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    QString projectSettingsFilePath(const QString &projectId) {
-        if(!isProjectId(projectId)) {
-            return QString();
-        }
-        return QDir(settingsDirectoryPath()).filePath(projectId + ".json");
+        return settingsDirectoryPath() + "/" + projectId + ".json";
     }
 
     QString toQString(const TString &value) {
@@ -307,6 +283,122 @@ namespace {
         return true;
     }
 
+    bool encodeNextValue(const Variant &source, Variant &encoded) {
+        TString type;
+        Variant payload;
+
+        switch(source.type()) {
+            case MetaType::INVALID:
+                return false;
+            case MetaType::BOOLEAN:
+                type = "bool";
+                payload = source.toBool();
+                break;
+            case MetaType::INTEGER:
+                type = "int";
+                payload = source.toInt();
+                break;
+            case MetaType::FLOAT: {
+                type = "double";
+                payload = toTString(QString::number(source.toFloat(), 'g', 9));
+            } break;
+            case MetaType::STRING:
+                type = "string";
+                payload = source.toString();
+                break;
+            case MetaType::VARIANTLIST: {
+                type = "list";
+                VariantList list;
+                for(const Variant &entry : source.toList()) {
+                    Variant item;
+                    if(!encodeNextValue(entry, item)) {
+                        return false;
+                    }
+                    list.push_back(item);
+                }
+                payload = list;
+            } break;
+            case MetaType::VARIANTMAP: {
+                type = "map";
+                VariantMap map;
+                for(const auto &entry : source.toMap()) {
+                    Variant item;
+                    if(!encodeNextValue(entry.second, item)) {
+                        return false;
+                    }
+                    map[entry.first] = item;
+                }
+                payload = map;
+            } break;
+            case MetaType::BYTEARRAY:
+                type = "byteArray";
+                payload = TString::fromByteArray(source.toByteArray());
+                break;
+            default:
+                return false;
+        }
+
+        VariantMap result;
+        result[gType] = type;
+        result[gValue] = payload;
+        encoded = result;
+        return true;
+    }
+
+    bool decodeNextValue(const Variant &encoded, Variant &value) {
+        const VariantMap object = encoded.toMap();
+        auto type = object.find(gType);
+        auto payload = object.find(gValue);
+        if(type == object.end() || payload == object.end()) {
+            return false;
+        }
+
+        const TString typeName = type->second.toString();
+        if(typeName == "byteArray") {
+            value = payload->second.toString().toByteArray();
+        } else if(typeName == "string") {
+            value = payload->second.toString();
+        } else if(typeName == "stringList") {
+            VariantList list;
+            for(const Variant &entry : payload->second.toList()) {
+                list.push_back(Variant(entry.toString()));
+            }
+            value = list;
+        } else if(typeName == "bool") {
+            value = payload->second.toBool();
+        } else if(typeName == "int" || typeName == "uint" ||
+                  typeName == "longLong" || typeName == "ulongLong") {
+            value = payload->second.toInt();
+        } else if(typeName == "double") {
+            value = payload->second.toString().toFloat();
+        } else if(typeName == "list") {
+            VariantList list;
+            for(const Variant &entry : payload->second.toList()) {
+                Variant item;
+                if(!decodeNextValue(entry, item)) {
+                    return false;
+                }
+                list.push_back(item);
+            }
+            value = list;
+        } else if(typeName == "map") {
+            VariantMap map;
+            for(const auto &entry : payload->second.toMap()) {
+                Variant item;
+                if(!decodeNextValue(entry.second, item)) {
+                    return false;
+                }
+                map[entry.first] = item;
+            }
+            value = map;
+        } else if(typeName == "windowGeometry") {
+            value = payload->second;
+        } else {
+            return false;
+        }
+        return true;
+    }
+
     enum class SettingsFileState {
         Missing,
         Loaded,
@@ -314,18 +406,19 @@ namespace {
     };
 
     SettingsFileState readSettingsFile(VariantMap &settings) {
-        const QString path = settingsFilePath();
-        QFile file(path);
-        if(!file.exists()) {
+        const TString path = settingsFilePath();
+        if(!File::exists(path)) {
             settings.clear();
             return SettingsFileState::Missing;
         }
-        if(!file.open(QIODevice::ReadOnly)) {
+
+        File file(path);
+        if(!file.open(File::Read)) {
             aWarning() << "Unable to read settings file:" << path.toStdString();
             return SettingsFileState::Error;
         }
 
-        const Variant parsed = Json::load(TString(file.readAll().toStdString()));
+        const Variant parsed = Json::load(TString(file.readAll()));
         if(parsed.type() != MetaType::VARIANTMAP) {
             aWarning() << "Unable to parse settings file:" << path.toStdString();
             return SettingsFileState::Error;
@@ -334,27 +427,25 @@ namespace {
         return SettingsFileState::Loaded;
     }
 
-    bool writeJsonFile(const QString &path, const Variant &value, const char *description) {
+    bool writeJsonFile(const TString &path, const Variant &value, const char *description) {
         if(!value.isValid()) {
             aWarning() << "Unable to serialize invalid" << description << "data.";
             return false;
         }
-        const QString directory = QFileInfo(path).absolutePath();
-        if(!QDir().mkpath(directory)) {
-            aWarning() << "Unable to create" << description << "directory:"
-                       << directory.toStdString();
+        const TString directory = Url(path).absoluteDir();
+        if(!File::isDir(directory) && !File::mkPath(directory)) {
+            aWarning() << "Unable to create" << description << "directory:" << directory.toStdString();
             return false;
         }
 
-        QSaveFile file(path);
-        if(!file.open(QIODevice::WriteOnly)) {
+        File file(path);
+        if(!file.open(File::Write)) {
             aWarning() << "Unable to write" << description << "file:" << path.toStdString();
             return false;
         }
         const Variant encoded = transformJsonStrings(value, true);
         const TString serialized = Json::save(encoded, 0);
-        const QByteArray data(serialized.data(), serialized.length());
-        if(file.write(data) != data.size() || !file.commit()) {
+        if(file.write(serialized) != serialized.length()) {
             aWarning() << "Unable to save" << description << "file:" << path.toStdString();
             return false;
         }
@@ -365,8 +456,8 @@ namespace {
         return writeJsonFile(settingsFilePath(), Variant(settings), "settings");
     }
 
-    bool writeProjectSettingsFile(const QString &projectId, const Variant &value) {
-        const QString path = projectSettingsFilePath(projectId);
+    bool writeProjectSettingsFile(const TString &projectId, const Variant &value) {
+        const TString path = projectSettingsFilePath(projectId);
         if(path.isEmpty()) {
             aWarning() << "Unable to save project settings for invalid project ID:"
                        << projectId.toStdString();
@@ -375,17 +466,17 @@ namespace {
         return writeJsonFile(path, value, "project settings");
     }
 
-    Variant readProjectSettingsFile(const QString &path, bool &exists) {
-        QFile file(path);
-        exists = file.exists();
+    Variant readProjectSettingsFile(const TString &path, bool &exists) {
+        exists = File::exists(path);
         if(!exists) {
             return Variant();
         }
-        if(!file.open(QIODevice::ReadOnly)) {
+        File file(path);
+        if(!file.open(File::Read)) {
             aWarning() << "Unable to read project settings file:" << path.toStdString();
             return Variant();
         }
-        const Variant parsed = Json::load(TString(file.readAll().toStdString()));
+        const Variant parsed = Json::load(TString(file.readAll()));
         const Variant value = transformJsonStrings(parsed, false);
         if(value.type() != MetaType::VARIANTLIST && value.type() != MetaType::VARIANTMAP) {
             aWarning() << "Unable to parse project settings file:" << path.toStdString();
@@ -545,13 +636,14 @@ namespace {
         QSettings legacy(COMPANY_NAME, EDITOR_NAME);
         for(const QString &key : legacy.allKeys()) {
             const QVariant value = legacy.value(key);
-            const QString projectPath = projectSettingsFilePath(key);
+            const TString projectId = toTString(key);
+            const TString projectPath = projectSettingsFilePath(projectId);
             if(!projectPath.isEmpty() && value.typeId() == QMetaType::QString) {
                 const Variant projectData = Json::load(toTString(value.toString()));
                 if(projectData.type() == MetaType::VARIANTLIST ||
                    projectData.type() == MetaType::VARIANTMAP) {
-                    if(!QFile::exists(projectPath) &&
-                       !writeProjectSettingsFile(key, projectData)) {
+                    if(!File::exists(projectPath) &&
+                       !writeProjectSettingsFile(projectId, projectData)) {
                         return false;
                     }
                     continue;
@@ -573,18 +665,18 @@ namespace {
         return writeSettingsFile(settings);
     }
 
-    void removeStoredProjectValue(const QString &projectId) {
+    void removeStoredProjectValue(const TString &projectId) {
         VariantMap settings;
         if(readSettingsFile(settings) != SettingsFileState::Loaded) {
             return;
         }
-        if(settings.erase(toTString(projectId)) > 0) {
+        if(settings.erase(projectId) > 0) {
             writeSettingsFile(settings);
         }
     }
 }
 
-QVariant Settings::qtValue(const QString &key) {
+QVariant Settings::qtValue(const QString &key, const QVariant &defaultValue) {
     VariantMap data;
     SettingsFileState fileState = readSettingsFile(data);
     if(fileState == SettingsFileState::Missing) {
@@ -594,10 +686,10 @@ QVariant Settings::qtValue(const QString &key) {
             if(legacy.status() != QSettings::NoError) {
                 aWarning() << "Unable to read legacy QSettings value:" << key.toStdString();
             }
-            return value;
+            return value.isValid() ? value : defaultValue;
         }
     } else if(fileState == SettingsFileState::Error) {
-        return QVariant();
+        return defaultValue;
     }
 
     auto it = data.find(toTString(key));
@@ -605,7 +697,7 @@ QVariant Settings::qtValue(const QString &key) {
         const VariantMap encoded = it->second.toMap();
         auto type = encoded.find(gType);
         if(type != encoded.end() && type->second.toString() == "deleted") {
-            return QVariant();
+            return defaultValue;
         }
 
         WindowGeometry geometry;
@@ -615,22 +707,17 @@ QVariant Settings::qtValue(const QString &key) {
                 return qtGeometry;
             }
             aWarning() << "Unable to encode Qt window geometry setting:" << key.toStdString();
-            return QVariant();
+            return defaultValue;
         }
 
         QVariant value;
         if(decodeValue(it->second, value)) {
-            return value;
+            return value.isValid() ? value : defaultValue;
         }
         aWarning() << "Unable to decode setting:" << key.toStdString();
     }
 
-    return QVariant();
-}
-
-QVariant Settings::qtValue(const QString &key, const QVariant &defaultValue) {
-    const QVariant value = qtValue(key);
-    return value.isValid() ? value : defaultValue;
+    return defaultValue;
 }
 
 void Settings::setQtValue(const QString &key, const QVariant &value) {
@@ -659,7 +746,61 @@ void Settings::setQtValue(const QString &key, const QVariant &value) {
     writeSettingsFile(data);
 }
 
-void Settings::setQtWindowGeometry(const QString &key, const WindowGeometry &geometry) {
+Variant Settings::value(const TString &key, const Variant &defaultValue) {
+    VariantMap data;
+    const SettingsFileState fileState = readSettingsFile(data);
+    if(fileState == SettingsFileState::Missing) {
+        if(!migrateQSettings(data)) {
+            return defaultValue;
+        }
+    } else if(fileState == SettingsFileState::Error) {
+        return defaultValue;
+    }
+
+    auto it = data.find(key);
+    if(it != data.end()) {
+        const VariantMap encoded = it->second.toMap();
+        auto type = encoded.find(gType);
+        if(type != encoded.end() && type->second.toString() == "deleted") {
+            return defaultValue;
+        }
+
+        Variant value;
+        if(decodeNextValue(it->second, value)) {
+            return value;
+        }
+        aWarning() << "Unable to decode setting:" << key.toStdString();
+    }
+
+    return defaultValue;
+}
+
+void Settings::setValue(const TString &key, const Variant &value) {
+    VariantMap data;
+    const SettingsFileState fileState = readSettingsFile(data);
+    if(fileState == SettingsFileState::Error) {
+        return;
+    }
+    if(fileState == SettingsFileState::Missing && !migrateQSettings(data)) {
+        return;
+    }
+
+    if(!value.isValid()) {
+        VariantMap encoded;
+        encoded[gType] = "deleted";
+        data[key] = encoded;
+    } else {
+        Variant encoded;
+        if(!encodeNextValue(value, encoded)) {
+            aWarning() << "Unsupported Next setting value type for key:" << key.toStdString();
+            return;
+        }
+        data[key] = encoded;
+    }
+    writeSettingsFile(data);
+}
+
+void Settings::setWindowGeometry(const TString &key, const WindowGeometry &geometry) {
     if(geometry.width <= 0 || geometry.height <= 0) {
         aWarning() << "Unable to save invalid window geometry for key:" << key.toStdString();
         return;
@@ -674,11 +815,11 @@ void Settings::setQtWindowGeometry(const QString &key, const WindowGeometry &geo
         return;
     }
 
-    data[toTString(key)] = encodeWindowGeometryRecord(geometry);
+    data[key] = encodeWindowGeometryRecord(geometry);
     writeSettingsFile(data);
 }
 
-bool Settings::qtWindowGeometry(const QString &key, WindowGeometry &geometry) {
+bool Settings::windowGeometry(const TString &key, WindowGeometry &geometry) {
     VariantMap data;
     const SettingsFileState fileState = readSettingsFile(data);
     if(fileState == SettingsFileState::Missing) {
@@ -688,12 +829,12 @@ bool Settings::qtWindowGeometry(const QString &key, WindowGeometry &geometry) {
         return false;
     }
 
-    auto it = data.find(toTString(key));
+    auto it = data.find(key);
     if(it != data.end() && decodeWindowGeometryRecord(it->second, geometry)) {
         return true;
     }
 
-    const QVariant value = qtValue(key);
+    const QVariant value = qtValue(toQString(key), QVariant());
     if(value.typeId() != QMetaType::QByteArray) {
         return false;
     }
@@ -701,12 +842,12 @@ bool Settings::qtWindowGeometry(const QString &key, WindowGeometry &geometry) {
         aWarning() << "Unable to decode Qt window geometry setting:" << key.toStdString();
         return false;
     }
-    setQtWindowGeometry(key, geometry);
+    setWindowGeometry(key, geometry);
     return true;
 }
 
-Variant Settings::projectValue(const QString &projectId) {
-    const QString path = projectSettingsFilePath(projectId);
+Variant Settings::projectValue(const TString &projectId) {
+    const TString path = projectSettingsFilePath(projectId);
     if(path.isEmpty()) {
         aWarning() << "Unable to read project settings for invalid project ID:"
                    << projectId.toStdString();
@@ -719,14 +860,14 @@ Variant Settings::projectValue(const QString &projectId) {
         return value;
     }
 
-    QVariant legacyValue = qtValue(projectId);
+    QVariant legacyValue = qtValue(toQString(projectId), QVariant());
     value = readProjectSettingsFile(path, exists);
     if(exists) {
         return value;
     }
     if(legacyValue.typeId() != QMetaType::QString) {
         QSettings legacy(COMPANY_NAME, EDITOR_NAME);
-        legacyValue = legacy.value(projectId);
+        legacyValue = legacy.value(toQString(projectId));
         if(legacy.status() != QSettings::NoError) {
             aWarning() << "Unable to read legacy project settings for ID:"
                        << projectId.toStdString();
@@ -748,7 +889,7 @@ Variant Settings::projectValue(const QString &projectId) {
     return value;
 }
 
-void Settings::setProjectValue(const QString &projectId, const Variant &value) {
+void Settings::setProjectValue(const TString &projectId, const Variant &value) {
     if(value.type() != MetaType::VARIANTLIST && value.type() != MetaType::VARIANTMAP) {
         aWarning() << "Unable to save project settings with unsupported JSON type for ID:"
                    << projectId.toStdString();

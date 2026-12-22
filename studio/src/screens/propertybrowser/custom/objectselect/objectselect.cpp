@@ -65,7 +65,7 @@ ReferencePropertyEditor::ReferencePropertyEditor() :
     layout->addWidget(m_value);
 
     m_select = Widget::createWidget<Button>("SelectReference", container);
-    m_select->setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Target"));
+    m_select->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Target"));
     m_select->setSize(Vector2(24.0f, 24.0f));
     m_select->setHorizontalPolicy(Widget::Fixed);
     m_select->setVerticalPolicy(Widget::Fixed);

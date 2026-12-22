@@ -138,7 +138,7 @@ TString SelectTool::image() const {
 }
 
 TString SelectTool::icon() const {
-    return ".editor/composer.png/Select";
+    return ".editor/editor.png/Select";
 }
 
 TString SelectTool::name() const {

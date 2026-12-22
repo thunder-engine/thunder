@@ -83,7 +83,9 @@ private:
 
     CheckBox *m_header;
     Vector4 m_headerCorners;
+    Vector4 m_headerBorders;
     Vector4 m_containerCorners;
+    Vector4 m_containerBorders;
     bool m_cornersInitialized = false;
 };
 

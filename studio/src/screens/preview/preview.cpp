@@ -32,7 +32,7 @@ Preview::Preview() :
         m_renderMode(nullptr),
         m_renderMenu(nullptr),
         m_viewport(nullptr) {
-    setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Show"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Gamepad"));
 }
 
 void Preview::composeComponent() {
@@ -62,7 +62,7 @@ void Preview::composeComponent() {
         aError() << "Unable to create the Preview render menu button.";
         return;
     }
-    m_renderMode->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Show"));
+    m_renderMode->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Show"));
     m_renderMode->setSize(Vector2(24.0f, 24.0f));
     toolbarLayout->addWidget(m_renderMode);
     connect(m_renderMode, _SIGNAL(clicked()), this, _SLOT(onRenderModeClicked()));

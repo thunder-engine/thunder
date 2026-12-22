@@ -96,7 +96,7 @@ SceneComposer::SceneComposer() :
         m_activeToolPanel(nullptr),
         m_menuScene(nullptr) {
 
-    setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Viewport"));
 
     Actor *actor = Engine::composeActor<DirectLight>("SceneLight", m_isolationScene);
     if(actor) {
@@ -155,7 +155,7 @@ void SceneComposer::composeComponent() {
     std::map<EditorTool *, Button *> toolButtons;
     m_isolationBack = Widget::createWidget<Button>("Scene", toolbarWidget);
     if(m_isolationBack) {
-        m_isolationBack->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Home"));
+        m_isolationBack->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Home"));
         m_isolationBack->setVisible(false);
         m_isolationBack->setSize(Vector2(56.0f, 24.0f));
         m_toolbarLayout->addWidget(m_isolationBack);
@@ -202,7 +202,7 @@ void SceneComposer::composeComponent() {
 
     m_localButton = Widget::createWidget<Button>("LocalSpace", toolbarWidget);
     if(m_localButton) {
-        m_localButton->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Local"));
+        m_localButton->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Local"));
         m_localButton->setCheckable(true);
         m_localButton->setSize(Vector2(24.0f, 24.0f));
         m_toolbarLayout->addWidget(m_localButton);
@@ -211,7 +211,7 @@ void SceneComposer::composeComponent() {
 
     m_snapButton = Widget::createWidget<Button>("Snap", toolbarWidget);
     if(m_snapButton) {
-        m_snapButton->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Ruler"));
+        m_snapButton->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Ruler"));
         m_snapButton->setSize(Vector2(24.0f, 24.0f));
         m_toolbarLayout->addWidget(m_snapButton);
         connect(m_snapButton, _SIGNAL(clicked()), this, _SLOT(onSnapButtonClicked()));
@@ -265,7 +265,7 @@ void SceneComposer::composeComponent() {
 
     m_camera2DButton = Widget::createWidget<Button>("Camera2D", toolbarWidget);
     if(m_camera2DButton) {
-        m_camera2DButton->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/2D"));
+        m_camera2DButton->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/2D"));
         m_camera2DButton->setCheckable(true);
         m_camera2DButton->setSize(Vector2(24.0f, 24.0f));
         m_toolbarLayout->addWidget(m_camera2DButton);
@@ -274,7 +274,7 @@ void SceneComposer::composeComponent() {
 
     m_renderMode = Widget::createWidget<Button>("Render", toolbarWidget);
     if(m_renderMode) {
-        m_renderMode->setIcon(Engine::loadResource<Sprite>(".editor/composer.png/Show"));
+        m_renderMode->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Show"));
         m_renderMode->setSize(Vector2(24.0f, 24.0f));
         m_toolbarLayout->addWidget(m_renderMode);
         connect(m_renderMode, _SIGNAL(clicked()), this, _SLOT(onPopupMenuClicked()));
@@ -988,7 +988,7 @@ std::list<Widget *> SceneComposer::propertiesActionWidgets(Object *object) {
     if(!help) {
         return result;
     }
-    help->setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Question"));
+    help->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Question"));
     help->setSize(Vector2(20.0f));
     TString url = TString("https://docs.thunderengine.org/en/reference/%1.html")
             .arg(component->typeName().toLower().data());

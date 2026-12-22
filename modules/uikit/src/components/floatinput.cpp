@@ -281,7 +281,7 @@ void FloatInput::composeComponent() {
     if(decreaseBtn) {
         connect(decreaseBtn, _SIGNAL(clicked()), this, _SLOT(onDecrease()));
 
-        decreaseBtn->setIconSize(Vector2(16.0f, 8.0f));
+        decreaseBtn->setIconSize(Vector2(12.0f));
         setDecreaseButton(decreaseBtn);
 
         decreaseBtn->setIcon(arrow);
@@ -296,7 +296,7 @@ void FloatInput::composeComponent() {
     if(increaseBtn) {
         connect(increaseBtn, _SIGNAL(clicked()), this, _SLOT(onIncrease()));
 
-        increaseBtn->setIconSize(Vector2(16.0f, 8.0f));
+        increaseBtn->setIconSize(Vector2(16.0f));
         setIncreaseButton(increaseBtn);
 
         increaseBtn->setIcon(arrow);
