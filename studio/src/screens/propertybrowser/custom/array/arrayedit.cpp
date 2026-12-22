@@ -38,8 +38,9 @@ ArrayPropertyEditor::ArrayPropertyEditor() : PropertyEdit() {
     }
     m_addButton = Widget::createWidget<Button>("AddArrayItem", this);
     if(m_addButton) {
-        m_addButton->setText("+");
-        m_addButton->setSize(Vector2(24.0f, 24.0f));
+        m_addButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Plus"));
+        m_addButton->setIconSize(Vector2(12.0f));
+        m_addButton->setSize(Vector2(24.0f));
         m_addButton->setHorizontalPolicy(Widget::Fixed);
         m_addButton->setVerticalPolicy(Widget::Fixed);
         editorLayout()->addWidget(m_addButton);
@@ -222,8 +223,9 @@ void ArrayPropertyEditor::addItem(const Variant &value) {
     connect(control, _SIGNAL(editFinished()), this, _SLOT(onItemFinished()));
     m_items.push_back(control);
 
-    remove->setText("-");
-    remove->setSize(Vector2(24.0f, 24.0f));
+    remove->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Minus"));
+    remove->setIconSize(Vector2(12.0f));
+    remove->setSize(Vector2(24.0f));
     remove->setHorizontalPolicy(Widget::Fixed);
     remove->setVerticalPolicy(Widget::Fixed);
     layout->addWidget(remove);

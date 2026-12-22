@@ -47,6 +47,7 @@
 #include "converters/translatorconverter.h"
 #include "converters/mapconverter.h"
 #include "converters/controlschemeconverter.h"
+#include "converters/shaderbuilder.h"
 
 /*!
     \class AssetManager
@@ -103,6 +104,7 @@ void AssetManager::init() {
     registerConverter(new TranslatorConverter);
     registerConverter(new MapConverter);
     registerConverter(new ControlSchemeConverter);
+    registerConverter(new ShaderBuilder);
 
     for(auto &it : Editor::plugins()->extensions("converter")) {
         AssetConverter *converter = reinterpret_cast<AssetConverter *>(Editor::plugins()->getPluginObject(it));

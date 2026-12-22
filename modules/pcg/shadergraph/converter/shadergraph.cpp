@@ -32,7 +32,7 @@
 #include "functions/vectoroperator.h"
 #include "functions/customfunction.h"
 
-#include <converters/shaderbuilder/shaderbuilder.h>
+#include <converters/shaderbuilder.h>
 
 std::map<uint32_t, Vector4> ShaderNode::m_portColors = {
     { MetaType::INVALID, Vector4(0.6f, 0.6f, 0.6f, 1.0f) },

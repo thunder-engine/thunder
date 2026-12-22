@@ -446,7 +446,7 @@ void TabBar::composeComponent() {
     if(m_frontButton) {
         setSubWidget(m_frontButton);
         m_frontButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Arrow"));
-        m_frontButton->setIconSize(Vector2(16.0f, 8.0f));
+        m_frontButton->setIconSize(Vector2(12.0f));
         m_frontButton->setIconRotation(90.0f);
         m_frontButton->setVisible(false);
         m_frontButton->setSize(Vector2(16));
@@ -460,7 +460,7 @@ void TabBar::composeComponent() {
     if(m_backButton) {
         setSubWidget(m_backButton);
         m_backButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Arrow"));
-        m_backButton->setIconSize(Vector2(16.0f, 8.0f));
+        m_backButton->setIconSize(Vector2(12.0f));
         m_backButton->setIconRotation(-90.0f);
         m_backButton->setVisible(false);
         m_backButton->setSize(Vector2(16));
@@ -523,7 +523,7 @@ void TabBar::createCloseButton(Widget *parent) {
         closeBtn->setPivot(Vector2(1.0f, 0.5f));
         closeBtn->setPosition(Vector3(-4.0f, 0.0f, 0.0f));
         closeBtn->setSize(Vector2(16));
-        closeBtn->setIcon(Engine::loadResource<Sprite>(".editor/generic.png/Close"));
+        closeBtn->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Close"));
         closeBtn->blockSignals(false);
         repaint();
 

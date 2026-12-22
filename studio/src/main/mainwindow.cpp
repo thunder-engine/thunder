@@ -55,7 +55,7 @@
 #include <cctype>
 
 namespace {
-    const char *kWindowGeometry = "main.geometry";
+    const TString kWindowGeometry("main.geometry");
 
     const float kStatusBarHeight = 24.0f;
     const float kMenuBarHeight = 28.0f;
@@ -137,7 +137,7 @@ MainWindow::~MainWindow() {
         geometry.height = m_normalWindowHeight;
         geometry.maximized = maximized;
         geometry.fullScreen = !windowed;
-        Settings::setQtWindowGeometry(kWindowGeometry, geometry);
+        Settings::setWindowGeometry(kWindowGeometry, geometry);
     }
 
     setFileDropTarget(nullptr);
@@ -186,7 +186,7 @@ bool MainWindow::create() {
     title += TString(REVISION).left(7);
 
     Settings::WindowGeometry geometry;
-    const bool hasSavedGeometry = Settings::qtWindowGeometry(kWindowGeometry, geometry);
+    const bool hasSavedGeometry = Settings::windowGeometry(kWindowGeometry, geometry);
     if(hasSavedGeometry) {
         m_normalWindowX = geometry.x;
         m_normalWindowY = geometry.y;
@@ -423,7 +423,7 @@ void MainWindow::restoreSession() {
     }
 
     bool restored = false;
-    const Variant savedEditors = Settings::projectValue(projectId.data());
+    const Variant savedEditors = Settings::projectValue(projectId);
     if(savedEditors.type() == MetaType::VARIANTLIST) {
         for(const Variant &entry : savedEditors.toList()) {
             const VariantList params = entry.toList();
@@ -553,7 +553,7 @@ void MainWindow::initProjectUI() {
     // Project Settings
     m_projectSettingsBrowser = Widget::createWidget<PropertyBrowser>("Project Settings", m_toolWindowManager);
     if(m_projectSettingsBrowser) {
-        m_projectSettingsBrowser->setIcon(Engine::loadResource<Sprite>(".editor/properties.png/Gear"));
+        m_projectSettingsBrowser->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Gear"));
         m_projectSettingsBrowser->setObject(Editor::project());
         m_toolWindowManager->addToolWindow(m_projectSettingsBrowser, ToolWindowManager::NoArea);
         connect(m_projectSettingsBrowser, _SIGNAL(objectsChanged(TString,Variant)),

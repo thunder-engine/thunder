@@ -394,7 +394,7 @@ void WidgetTool::drawAnchors(const Vector3 &center, const Vector3 &size,
 }
 
 TString WidgetTool::icon() const {
-    return ".embedded/composer.png/Transform";
+    return ".embedded/editor.png/Transform";
 }
 
 TString WidgetTool::image() const {

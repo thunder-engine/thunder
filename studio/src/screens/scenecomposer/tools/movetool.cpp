@@ -80,7 +80,7 @@ void MoveTool::update(bool center, bool local, bool snap) {
 }
 
 TString MoveTool::icon() const {
-    return ".editor/composer.png/Move";
+    return ".editor/editor.png/Move";
 }
 
 TString MoveTool::name() const {

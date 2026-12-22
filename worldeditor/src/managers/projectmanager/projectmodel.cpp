@@ -38,7 +38,7 @@ namespace {
     StringList readStoredProjects() {
         StringList projects;
 
-        for(const QString &entry : Settings::qtValue(gProjects).toStringList()) {
+        for(const QString &entry : Settings::qtValue(gProjects, QVariant()).toStringList()) {
             appendUnique(projects, TString(entry.toStdString()));
         }
         return projects;

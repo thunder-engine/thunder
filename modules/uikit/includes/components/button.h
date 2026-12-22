@@ -30,7 +30,8 @@ class UIKIT_EXPORT Button : public AbstractButton {
         A_PROPERTYEX(Font *, font, Button::font, Button::setFont, "editor=Asset"),
         A_PROPERTYEX(int, fontSize, Button::fontSize, Button::setFontSize, "css=font-size"),
         A_PROPERTYEX(Vector4, textColor, Button::textColor, Button::setTextColor, "editor=Color, css=color"),
-        A_PROPERTYEX(Vector2, iconSize, Button::iconSize, Button::setIconSize, "css=icon-size")
+        A_PROPERTYEX(Vector2, iconSize, Button::iconSize, Button::setIconSize, "css=icon-size"),
+        A_PROPERTYEX(int, alignment, Button::alignment, Button::setAlignment, "editor=Alignment, css=text-align")
     )
     A_NOMETHODS()
     A_NOENUMS()
@@ -53,6 +54,9 @@ public:
 
     Vector2 iconSize() const;
     void setIconSize(const Vector2 &size);
+
+    int alignment() const;
+    void setAlignment(int alignment);
 
     void setIconRotation(float angle);
 
@@ -92,6 +96,7 @@ protected:
     bool m_translated;
     bool m_dirtyIcon;
     bool m_dirtyText;
+    int m_alignment;
 
 };
 

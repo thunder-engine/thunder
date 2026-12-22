@@ -295,7 +295,7 @@ ContentBrowser::~ContentBrowser() {
 }
 
 void ContentBrowser::readSettings() {
-    QVariant value = Settings::qtValue("content.geometry");
+    QVariant value = Settings::qtValue("content.geometry", QVariant());
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }

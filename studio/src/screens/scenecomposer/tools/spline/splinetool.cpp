@@ -203,7 +203,7 @@ void SplineTool::cancelControl() {
 }
 
 TString SplineTool::icon() const {
-    return ".editor/composer.png/Spline";
+    return ".editor/editor.png/Spline";
 }
 
 TString SplineTool::name() const {

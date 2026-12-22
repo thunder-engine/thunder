@@ -41,6 +41,7 @@ public:
     void setIndicatorSize(const Vector2 &size);
 
     void setFoldMode(bool fold);
+    void setFoldOffset(float offset);
 
 protected:
     void composeComponent() override;
@@ -64,6 +65,7 @@ protected:
     MaterialInstance *m_frameMaterial;
 
     float m_iconOffset;
+    float m_foldOffset;
 
     bool m_foldMode;
     bool m_switchMode;

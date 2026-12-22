@@ -133,7 +133,7 @@ LegacyAnimationControllerEdit::~LegacyAnimationControllerEdit() {
 }
 
 void LegacyAnimationControllerEdit::readSettings() {
-    QVariant value = Settings::qtValue("animation.geometry");
+    QVariant value = Settings::qtValue("animation.geometry", QVariant());
     if(value.isValid()) {
         ui->splitter->restoreState(value.toByteArray());
     }

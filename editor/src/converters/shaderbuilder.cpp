@@ -1,4 +1,4 @@
-#include "shaderbuilder.h"
+#include "converters/shaderbuilder.h"
 
 #include <resources/texture.h>
 
@@ -19,7 +19,7 @@
 #include <editor/nativecodebuilder.h>
 
 #include "../../config.h"
-#include "../../utils/spirvconverter.h"
+#include "../utils/spirvconverter.h"
 
 #include <QFile>
 
@@ -261,7 +261,7 @@ TString uniformDataHelper(const Uniform &uniform, int &offset, int &sub) {
         offset++;
 
         return data;
-    } break;
+    }
     default: break;
     }
 

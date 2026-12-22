@@ -108,7 +108,7 @@ void TransformTool::update(bool center, bool local, bool snap) {
 }
 
 TString TransformTool::icon() const {
-    return ".editor/composer.png/Transform";
+    return ".editor/editor.png/Transform";
 }
 
 TString TransformTool::name() const {

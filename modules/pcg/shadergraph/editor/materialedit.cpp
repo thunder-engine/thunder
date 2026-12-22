@@ -43,7 +43,7 @@
 
 #include <pipelinecontext.h>
 
-#include <converters/shaderbuilder/shaderbuilder.h>
+#include <converters/shaderbuilder.h>
 #include "../converter/shadergraph.h"
 
 namespace {

@@ -35,7 +35,7 @@
 #include <algorithm>
 
 namespace {
-    const char *kProjects("launcher.projects");
+    const TString kProjects("launcher.projects");
 }
 
 WelcomeScreen::WelcomeScreen() :
@@ -78,11 +78,11 @@ WelcomeScreen::WelcomeScreen() :
     panel->setHorizontalPolicy(Widget::Expanding);
     panel->setVerticalPolicy(Widget::Expanding);
     panel->setParent(this);
-    panel->setMargin(10.0f);
+    panel->setMargin(Vector4(10.0f, 30.0f, 10.0f, 30.0f));
 
     Layout *horizontal = new Layout;
     horizontal->setOrientation(Widget::Horizontal);
-    horizontal->setSpacing(5);
+    horizontal->setSpacing(20);
     panel->setLayout(horizontal);
 
     m_left = new Widget;
@@ -92,6 +92,7 @@ WelcomeScreen::WelcomeScreen() :
 
     Layout *leftLayout = new Layout;
     leftLayout->setOrientation(Widget::Vertical);
+    leftLayout->setSpacing(2);
     m_left->setLayout(leftLayout);
 
     m_right = new Widget;
@@ -101,7 +102,9 @@ WelcomeScreen::WelcomeScreen() :
 
     Layout *rightLayout = new Layout;
     rightLayout->setOrientation(Widget::Vertical);
+    rightLayout->setSpacing(2);
     m_right->setLayout(rightLayout);
+
 
     Label *newProjectTitle = Widget::createWidget<Label>("NewProjectsLabel", m_left);
     newProjectTitle->setHorizontalPolicy(Widget::Expanding);
@@ -109,6 +112,7 @@ WelcomeScreen::WelcomeScreen() :
     newProjectTitle->setSize(Vector2(0.0f, 16.0f));
     newProjectTitle->setMargin(Vector4(20.0f, 0.0f, 0.0f, 0.0f));
     newProjectTitle->setText("New Project");
+    newProjectTitle->setAlign(Alignment::Left);
 
     Label *recentTitle = Widget::createWidget<Label>("RecentProjectsLabel", m_right);
     recentTitle->setHorizontalPolicy(Widget::Expanding);
@@ -116,6 +120,7 @@ WelcomeScreen::WelcomeScreen() :
     recentTitle->setSize(Vector2(0.0f, 16.0f));
     recentTitle->setMargin(Vector4(20.0f, 0.0f, 0.0f, 0.0f));
     recentTitle->setText("Recent Projects");
+    recentTitle->setAlign(Alignment::Left);
 }
 
 WelcomeScreen::~WelcomeScreen() = default;
@@ -176,6 +181,8 @@ void WelcomeScreen::composeComponent() {
     emptyProject->setText("Empty");
     emptyProject->setHorizontalPolicy(Widget::Expanding);
     emptyProject->setVerticalPolicy(Widget::Fixed);
+    emptyProject->setSize(Vector2(emptyProject->size().x, 20.0f));
+    emptyProject->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Document"));
     connect(emptyProject, _SIGNAL(clicked()), this, _SLOT(onCreateProject()));
 
     Spacer *spacer = new Spacer;
@@ -185,6 +192,8 @@ void WelcomeScreen::composeComponent() {
     importProject->setText("Import");
     importProject->setHorizontalPolicy(Widget::Expanding);
     importProject->setVerticalPolicy(Widget::Fixed);
+    importProject->setSize(Vector2(importProject->size().x, 20.0f));
+    importProject->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Content"));
     connect(importProject, _SIGNAL(clicked()), this, _SLOT(onImportProject()));
 }
 
@@ -234,6 +243,8 @@ void WelcomeScreen::refreshRecentProjectButtons() {
         button->setText(Url(path).baseName());
         button->setHorizontalPolicy(Widget::Expanding);
         button->setVerticalPolicy(Widget::Fixed);
+        button->setSize(Vector2(button->size().x, 20.0f));
+        button->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Thunder"));
         connect(button, _SIGNAL(clicked()), this, _SLOT(onRecentProjectSelected()));
         m_recentProjectButtons.emplace_back(button, path);
         ++index;
@@ -242,9 +253,9 @@ void WelcomeScreen::refreshRecentProjectButtons() {
 
 void WelcomeScreen::loadRecentProjects() {
     m_recentProjects.clear();
-    QStringList storedProjects = Settings::qtValue(kProjects).toStringList();
-    for(const QString &project : storedProjects) {
-        const TString path(project.toStdString());
+    const Variant storedProjects = Settings::value(kProjects);
+    for(const Variant &project : storedProjects.toList()) {
+        const TString path(project.toString());
         if(!path.isEmpty() && File::exists(path) &&
            std::find(m_recentProjects.begin(), m_recentProjects.end(), path) == m_recentProjects.end()) {
             m_recentProjects.push_back(path);
@@ -253,9 +264,9 @@ void WelcomeScreen::loadRecentProjects() {
 }
 
 void WelcomeScreen::saveRecentProjects() const {
-    QStringList projects;
+    VariantList projects;
     for(const TString &path : m_recentProjects) {
-        projects << QString::fromUtf8(path.data());
+        projects.push_back(path);
     }
-    Settings::setQtValue(kProjects, projects);
+    Settings::setValue(kProjects, projects);
 }

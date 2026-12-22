@@ -116,7 +116,7 @@ void ScaleTool::beginControl() {
 }
 
 TString ScaleTool::icon() const {
-    return ".editor/composer.png/Scale";
+    return ".editor/editor.png/Scale";
 }
 
 TString ScaleTool::name() const {

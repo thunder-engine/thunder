@@ -359,7 +359,7 @@ void MainWindow::onImportFinished() {
     m_currentWorkspace = Settings::qtValue(gWorkspace, m_currentWorkspace).toString();
     ui->toolPanel->setVisible(true);
     ui->toolWidget->setVisible(true);
-    QVariant windows = Settings::qtValue(gWindows);
+    QVariant windows = Settings::qtValue(gWindows, QVariant());
     if(!windows.isValid() || !ui->toolWidget->restoreState(windows)) {
         on_actionReset_Workspace_triggered();
     } else {
@@ -371,7 +371,7 @@ void MainWindow::onImportFinished() {
         }
     }
     // Open the same editors with documents from the last session
-    const Variant savedEditors = Settings::projectValue(Editor::project()->projectId().data());
+    const Variant savedEditors = Settings::projectValue(Editor::project()->projectId());
     if(savedEditors.type() == MetaType::VARIANTLIST) {
         VariantList editors = savedEditors.toList();
         if(!editors.empty()) {
@@ -515,7 +515,7 @@ void MainWindow::findWorkspaces(const QString &dir) {
 }
 
 void MainWindow::resetGeometry() {
-    restoreGeometry(Settings::qtValue(gGeometry).toByteArray());
+    restoreGeometry(Settings::qtValue(gGeometry, QVariant()).toByteArray());
 }
 
 void MainWindow::onBuildProject() {

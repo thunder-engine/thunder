@@ -44,7 +44,7 @@ ParticleEdit::ParticleEdit() :
         m_splitter(nullptr) {
 
     setName("Effect Editor");
-    setIcon(Engine::loadResource<Sprite>(".editor/effect.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/particle.png/Icon"));
 
     m_previewController->blockMovement(true);
     m_previewController->setFree(false);
@@ -180,7 +180,7 @@ std::list<Widget *> ParticleEdit::propertiesActionWidgets(Object *object) {
     if(dynamic_cast<EffectModule *>(object)) {
         Button *button = new Button();
         button->setProperty(gFunction, Variant::fromValue(object));
-        button->setIcon(Engine::loadResource<Sprite>(".editor/generic.png/Close"));
+        button->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Close"));
         connect(button, _SIGNAL(clicked()), this, _SLOT(onDeleteModule()));
 
         result.push_back(button);

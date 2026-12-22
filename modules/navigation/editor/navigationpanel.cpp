@@ -66,14 +66,16 @@ NavigationPanel::NavigationPanel() :
     m_typeButton->setVerticalPolicy(Widget::Fixed);
 
     m_addButton = Widget::createWidget<Button>("AddAgentType", typeRow);
-    m_addButton->setText("+");
-    m_addButton->setSize(Vector2(24.0f, 24.0f));
+    m_addButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Plus"));
+    m_addButton->setIconSize(Vector2(12.0f));
+    m_addButton->setSize(Vector2(24.0f));
     m_addButton->setHorizontalPolicy(Widget::Preferred);
     m_addButton->setVerticalPolicy(Widget::Fixed);
 
     m_removeButton = Widget::createWidget<Button>("RemoveAgentType", typeRow);
-    m_removeButton->setText("-");
-    m_removeButton->setSize(Vector2(24.0f, 24.0f));
+    m_removeButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Minus"));
+    m_removeButton->setIconSize(Vector2(12.0f));
+    m_removeButton->setSize(Vector2(24.0f));
     m_removeButton->setHorizontalPolicy(Widget::Preferred);
     m_removeButton->setVerticalPolicy(Widget::Fixed);
 

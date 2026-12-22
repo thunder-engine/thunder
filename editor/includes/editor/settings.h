@@ -37,15 +37,16 @@ public:
         bool fullScreen = false;
     };
 
-    static QVariant qtValue(const QString &key);
     static QVariant qtValue(const QString &key, const QVariant &defaultValue);
     static void setQtValue(const QString &key, const QVariant &value);
-    /*! Reads and writes JSON state in a file named after the project GUID. */
-    static Variant projectValue(const QString &projectId);
-    static void setProjectValue(const QString &projectId, const Variant &value);
-    static void setQtWindowGeometry(const QString &key, const WindowGeometry &geometry);
-    /*! Reads portable geometry or adapts a QWidget::saveGeometry value. */
-    static bool qtWindowGeometry(const QString &key, WindowGeometry &geometry);
+    static Variant value(const TString &key, const Variant &defaultValue = Variant());
+    static void setValue(const TString &key, const Variant &value);
+
+    static Variant projectValue(const TString &projectId);
+    static void setProjectValue(const TString &projectId, const Variant &value);
+
+    static void setWindowGeometry(const TString &key, const WindowGeometry &geometry);
+    static bool windowGeometry(const TString &key, WindowGeometry &geometry);
 };
 
 #endif // SETTINGS_H

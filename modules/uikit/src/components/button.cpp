@@ -36,6 +36,9 @@ namespace {
     const char *gCssColor("color");
     const char *gCssIconSize("icon-size");
     const char *gCssFontSize("font-size");
+
+    constexpr float kLeftContentInset = 4.0f;
+    constexpr float kIconTextSpacing = 4.0f;
 }
 
 /*!
@@ -60,7 +63,8 @@ Button::Button() :
         m_rotation(0.0f),
         m_translated(false),
         m_dirtyIcon(true),
-        m_dirtyText(true) {
+        m_dirtyText(true),
+        m_alignment(Alignment::Center | Alignment::Middle) {
 
     m_textMesh->makeDynamic();
 
@@ -189,6 +193,19 @@ void Button::setTextColor(const Vector4 &color) {
 Vector2 Button::iconSize() const {
     return m_iconSize;
 }
+
+int Button::alignment() const {
+    return m_alignment;
+}
+
+void Button::setAlignment(int alignment) {
+    if(m_alignment != alignment) {
+        m_alignment = alignment;
+        m_dirtyText = true;
+        repaint();
+    }
+}
+
 /*!
     Sets the \a size of the icon.
 */
@@ -244,6 +261,7 @@ void Button::draw() {
     Vector2 scl(worldScale());
     mat[12] += size.x * 0.5f * scl.x;
     mat[13] += size.y * 0.5f * scl.y;
+    Matrix4 baseMat(mat);
 
     uint32_t hash = Button::hash();
     Mathf::hashCombine(hash, mat[12]);
@@ -254,7 +272,7 @@ void Button::draw() {
     if(m_fontMaterial && !m_text.isEmpty()) {
         if(m_dirtyText && m_font) {
             m_textMesh->setName(name());
-            Font::Settings settings = {m_fontSize, Alignment::Center | Alignment::Middle, 0, m_textColor};
+            Font::Settings settings = {m_fontSize, m_alignment, 0, m_textColor};
             settings.offset = m_textOffset;
             m_font->composeMesh(m_textMesh, m_translated ? Engine::translate(m_text) : m_text, settings);
 
@@ -265,7 +283,14 @@ void Button::draw() {
 
         auto &vertices = m_textMesh->vertices();
         if(!vertices.empty()) {
-            offset = vertices.front().x - m_iconSize.x;
+            offset = icon() ? vertices.front().x - m_iconSize.x : 0.0f;
+            if(m_alignment & Alignment::Left) {
+                mat[12] += -size.x * 0.5f + padding().w + border().w +
+                           kLeftContentInset + kIconTextSpacing +
+                           (icon() ? m_iconSize.x : 0.0f);
+            } else if(m_alignment & Alignment::Right) {
+                mat[12] += size.x * 0.5f - padding().y - border().y;
+            }
         }
         Matrix4 textTransform(canvas ? canvas->snapTextTransform(mat) : mat);
         uint32_t textHash = hash;
@@ -282,10 +307,18 @@ void Button::draw() {
         }
 
         Mesh *iconMesh = icon()->composeMesh(m_iconMesh, Sprite::Simple, m_iconSize);
+        Matrix4 iconMat(mat);
+        if(m_alignment & Alignment::Left) {
+            iconMat = baseMat;
+            iconMat[12] += (-size.x * 0.5f + padding().w + border().w +
+                            kLeftContentInset + m_iconSize.x * 0.5f) * scl.x;
+            mat = iconMat;
+        } else {
+            mat[12] += offset * scl.x;
+        }
         Matrix3 rot;
         rot.rotate(Vector3(0.0f, 0.0f, 1.0f), m_rotation);
 
-        mat[12] += offset * scl.x;
         Mathf::hashCombine(hash, offset);
         Mathf::hashCombine(hash, m_rotation);
 
@@ -301,7 +334,7 @@ void Button::draw() {
 
             Mathf::hashCombine(hash, scale[0]);
             Mathf::hashCombine(hash, scale[5]);
-            m_iconMaterial->setTransform(mat * rot * scale, 0, hash);
+            m_iconMaterial->setTransform((m_alignment & Alignment::Left ? iconMat : mat) * rot * scale, 0, hash);
             canvas->drawMesh(iconMesh, m_iconMaterial);
         }
     }
@@ -315,6 +348,15 @@ void Button::applyStyle() {
 
     bool pixels;
     setIconSize(styleBlock2Length(gCssIconSize, m_iconSize, pixels));
+
+    const TString alignment = styleValue("text-align").trimmed().toLower();
+    if(alignment == "left") {
+        setAlignment(Alignment::Left | Alignment::Middle);
+    } else if(alignment == "right") {
+        setAlignment(Alignment::Right | Alignment::Middle);
+    } else if(alignment == "center") {
+        setAlignment(Alignment::Center | Alignment::Middle);
+    }
 
     TString value = styleValue(gCssColor);
     if(!value.isEmpty()) {

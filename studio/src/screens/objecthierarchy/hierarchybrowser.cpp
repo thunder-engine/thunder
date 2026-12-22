@@ -93,7 +93,7 @@ HierarchyBrowser::HierarchyBrowser() :
 
     m_filter->setSourceModel(m_model);
     m_filter->setFilterCaseSensitivity(SortFilterProxyModel::CaseInsensitive);
-    setIcon(Engine::loadResource<Sprite>(".editor/hierarchy.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Hierarchy"));
 }
 
 HierarchyBrowser::~HierarchyBrowser() {
@@ -186,7 +186,7 @@ void HierarchyBrowser::composeComponent() {
 
     m_addButton = Widget::createWidget<Button>("AddObject", searchBar);
     if(m_addButton) {
-        m_addButton->setIcon(Engine::loadResource<Sprite>(".editor/generic.png/Plus"));
+        m_addButton->setIcon(Engine::loadResource<Sprite>(".engine/ui.png/Plus"));
         m_addButton->setSize(Vector2(24.0f, 24.0f));
         m_addButton->setHorizontalPolicy(Widget::Fixed);
         m_addButton->setVerticalPolicy(Widget::Fixed);
@@ -202,6 +202,7 @@ void HierarchyBrowser::composeComponent() {
     m_search->setSize(Vector2(120.0f, 24.0f));
     m_search->setHorizontalPolicy(Widget::Expanding);
     m_search->setVerticalPolicy(Widget::Fixed);
+    m_search->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Search"));
     searchBarLayout->addWidget(m_search);
 
     m_treeView = Widget::createWidget<TreeView>("HierarchyTree", this);

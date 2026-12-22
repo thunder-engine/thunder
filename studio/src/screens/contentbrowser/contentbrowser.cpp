@@ -79,7 +79,7 @@ ContentBrowser::ContentBrowser() :
     m_treeProxy->setFilterFixedString(m_appliedFilter);
     m_currentDirectory = m_model->contentPath();
     m_listProxy->refresh();
-    setIcon(Engine::loadResource<Sprite>(".editor/content.png/Icon"));
+    setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Content"));
 }
 
 ContentBrowser::~ContentBrowser() {
@@ -218,7 +218,7 @@ void ContentBrowser::composeComponent() {
     layout->addWidget(toolbar);
 
     m_filterButton = Widget::createWidget<Button>("ContentFilterButton", toolbar);
-    m_filterButton->setIcon(Engine::loadResource<Sprite>(".editor/content.png/Filter"));
+    m_filterButton->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Filter"));
     m_filterButton->setSize(Vector2(24.0f));
     m_filterButton->setHorizontalPolicy(Widget::Fixed);
     m_filterButton->setVerticalPolicy(Widget::Fixed);
@@ -234,6 +234,7 @@ void ContentBrowser::composeComponent() {
     m_search->setSize(Vector2(120.0f, 24.0f));
     m_search->setHorizontalPolicy(Widget::Expanding);
     m_search->setVerticalPolicy(Widget::Fixed);
+    m_search->setIcon(Engine::loadResource<Sprite>(".editor/editor.png/Search"));
     toolbarLayout->addWidget(m_search);
     toolbarLayout->addWidget(m_filterButton);
 
