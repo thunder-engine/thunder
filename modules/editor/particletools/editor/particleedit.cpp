@@ -3,6 +3,8 @@
 #include <global.h>
 #include <log.h>
 
+#include <algorithm>
+
 #include <viewport/cameracontroller.h>
 #include <editor/editorgadget.h>
 
