@@ -1,9 +1,6 @@
 #include "deletemodule.h"
 
-#include "modules/custommodule.h"
 #include "effectrootnode.h"
-
-#include "../legacyparticleedit.h"
 
 DeleteModule::DeleteModule(EffectModule *module, EffectGraph *graph, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
