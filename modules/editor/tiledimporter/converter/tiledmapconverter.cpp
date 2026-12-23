@@ -14,7 +14,6 @@
 #include <resources/prefab.h>
 
 #include <editor/projectsettings.h>
-#include <QByteArray>
 
 #define FORMAT_VERSION 1
 

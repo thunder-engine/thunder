@@ -18,7 +18,8 @@ Project {
         "../../../thirdparty/pugixml/src",
         "../../../thirdparty/next/inc",
         "../../../thirdparty/next/inc/math",
-        "../../../thirdparty/next/inc/core"
+        "../../../thirdparty/next/inc/core",
+        "../../../thirdparty/zlib/src"
     ]
 
     DynamicLibrary {
@@ -30,6 +31,7 @@ Project {
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
+        Depends { name: "zlib" }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]
