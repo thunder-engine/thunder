@@ -19,7 +19,7 @@
 #define SELECTTOOL_H
 
 #include "editor/editortool.h"
-
+#include <QList>
 class ObjectController;
 
 class QLineEdit;
