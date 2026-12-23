@@ -2,13 +2,10 @@
 
 #include <amath.h>
 #include <engine.h>
-#include <editor/legacypropertyedit.h>
 
 #include <cstring>
 
 #include "converter/effectbuilder.h"
-
-#include "editor/legacyparticleedit.h"
 
 #include "editor/particleedit.h"
 
@@ -20,7 +17,6 @@ static const char *meta = \
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"EffectBuilder\": \"converter\","
-"       \"LegacyParticleEdit\": \"legacyeditor\","
 "       \"ParticleEdit\": \"editor\""
 "   }"
 "}";
@@ -41,8 +37,6 @@ const char *ParticleTools::metaInfo() const {
 void *ParticleTools::getObject(const char *name) {
     if(strcmp(name, "EffectBuilder") == 0) {
         return new EffectBuilder;
-    } else if(strcmp(name, "LegacyParticleEdit") == 0) {
-        return new LegacyParticleEdit;
     } else if(strcmp(name, "ParticleEdit") == 0) {
         return new ParticleEdit;
     }

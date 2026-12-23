@@ -3,8 +3,6 @@
 #include "effectrootnode.h"
 #include "modules/effectmodule.h"
 
-#include "../legacyparticleedit.h"
-
 CreateModule::CreateModule(const TString &module, EffectGraph *graph, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
         m_moduleName(module),

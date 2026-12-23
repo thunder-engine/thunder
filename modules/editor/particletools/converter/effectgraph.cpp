@@ -1,7 +1,5 @@
 #include "effectgraph.h"
 
-#include <QDirIterator>
-
 #include <file.h>
 #include <url.h>
 #include <editor/projectsettings.h>
@@ -51,9 +49,7 @@ EffectGraph::EffectGraph() :
 }
 
 void EffectGraph::scanForFunctions() {
-    if(!File::handler() || !scanForFunctionsNoQt()) {
-        scanForFunctionsQt();
-    }
+    scanForFunctionsNoQt();
 }
 
 bool EffectGraph::scanForFunctionsNoQt() {
@@ -102,40 +98,6 @@ bool EffectGraph::scanForFunctionsNoQt() {
         }
     }
     return true;
-}
-
-void EffectGraph::scanForFunctionsQt() {
-    QStringList filter({"*.vfm"});
-
-    StringList paths = {
-        ":/modules",
-        Editor::project()->contentPath()
-    };
-
-    for(auto &path : paths) {
-        QStringList files;
-
-        QDirIterator it(path.data(), filter, QDir::AllEntries | QDir::NoSymLinks | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
-        while(it.hasNext()) {
-            files << it.next();
-        }
-
-        for(auto &path : files) {
-            QFile file(path);
-            if(file.open(QFile::ReadOnly | QFile::Text)) {
-                pugi::xml_document doc;
-                if(doc.load_string(file.readAll().data()).status == pugi::status_ok) {
-                    pugi::xml_node function = doc.document_element();
-
-                    TString name(function.attribute("name").as_string());
-
-                    m_nodeTypes.push_back(name);
-                    TString baseName(Url(name).baseName());
-                    m_exposedModules[baseName] = path.toStdString();
-                }
-            }
-        }
-    }
 }
 
 GraphNode *EffectGraph::nodeCreate(const TString &type, int &index) {
