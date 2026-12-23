@@ -324,10 +324,10 @@ public:
     }
 
     int32_t build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) override {
-        stack.push(QString("mat3(%1, %2, %3, %4, %5, %6, %7, %8, %9)")
-                   .arg(m_value0.x).arg(m_value0.y).arg(m_value0.z)
-                   .arg(m_value1.x).arg(m_value1.y).arg(m_value1.z)
-                   .arg(m_value2.x).arg(m_value2.y).arg(m_value2.z).toStdString());
+        stack.push(TString("mat3(%1, %2, %3, %4, %5, %6, %7, %8, %9)")
+                   .arg(TString::number(m_value0.x)).arg(TString::number(m_value0.y)).arg(TString::number(m_value0.z))
+                   .arg(TString::number(m_value1.x)).arg(TString::number(m_value1.y)).arg(TString::number(m_value1.z))
+                   .arg(TString::number(m_value2.x)).arg(TString::number(m_value2.y)).arg(TString::number(m_value2.z)));
 
         return ShaderNode::build(code, stack, link, depth, type);
     }
@@ -396,11 +396,11 @@ public:
     }
 
     int32_t build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) override {
-        stack.push(QString("mat4(%1, %2, %3, %4, %5, %6, %7, %8, %9, %10, %11, %12, %13, %14, %15, %16)")
-                   .arg(m_value0.x).arg(m_value0.y).arg(m_value0.z).arg(m_value0.w)
-                   .arg(m_value1.x).arg(m_value1.y).arg(m_value1.z).arg(m_value1.w)
-                   .arg(m_value2.x).arg(m_value2.y).arg(m_value2.z).arg(m_value2.w)
-                   .arg(m_value3.x).arg(m_value3.y).arg(m_value3.z).arg(m_value3.w).toStdString());
+        stack.push(TString("mat4(%1, %2, %3, %4, %5, %6, %7, %8, %9, %10, %11, %12, %13, %14, %15, %16)")
+                   .arg(TString::number(m_value0.x)).arg(TString::number(m_value0.y)).arg(TString::number(m_value0.z)).arg(TString::number(m_value0.w))
+                   .arg(TString::number(m_value1.x)).arg(TString::number(m_value1.y)).arg(TString::number(m_value1.z)).arg(TString::number(m_value1.w))
+                   .arg(TString::number(m_value2.x)).arg(TString::number(m_value2.y)).arg(TString::number(m_value2.z)).arg(TString::number(m_value2.w))
+                   .arg(TString::number(m_value3.x)).arg(TString::number(m_value3.y)).arg(TString::number(m_value3.z)).arg(TString::number(m_value3.w)));
 
         return ShaderNode::build(code, stack, link, depth, type);
     }

@@ -7,7 +7,6 @@
 
 #include "converter/shadergraph.h"
 #include "converter/shadergraphconverter.h"
-#include "editor/legacymaterialedit.h"
 #include "editor/materialedit.h"
 
 static const char *meta = \
@@ -19,7 +18,6 @@ static const char *meta = \
 "   \"objects\": {"
 "       \"ShaderGraph\": \"graph\","
 "       \"ShaderGraphConverter\": \"converter\","
-"       \"LegacyMaterialEdit\": \"legacyeditor\","
 "       \"MaterialEdit\": \"editor\""
 "   }"
 "}";
@@ -41,8 +39,6 @@ void *ShaderGraphPlugin::getObject(const char *name) {
         return new ShaderGraph;
     } else if(strcmp(name, "ShaderGraphConverter") == 0) {
         return new ShaderGraphConverter;
-    } else if(strcmp(name, "LegacyMaterialEdit") == 0) {
-        return new LegacyMaterialEdit;
     } else if(strcmp(name, "MaterialEdit") == 0) {
         return new MaterialEdit;
     }
