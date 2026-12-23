@@ -16,25 +16,11 @@ Project {
         "editor/gadget/*.cpp",
         "editor/gadget/*.h",
         "editor/gadget/widgets/*.cpp",
-        "editor/gadget/widgets/*.h",
-        "legacyeditor/actions/*.cpp",
-        "legacyeditor/actions/*.h",
-        "legacyeditor/editor/*.cpp",
-        "legacyeditor/editor/*.h",
-        "legacyeditor/editor/*.ui",
-        "legacyeditor/gadget/*.cpp",
-        "legacyeditor/gadget/*.h",
-        "legacyeditor/gadget/*.ui",
-        "legacyeditor/gadget/ui/*.cpp",
-        "legacyeditor/gadget/ui/*.h",
-        "legacyeditor/property/*.cpp",
-        "legacyeditor/property/*.h",
-        "legacyeditor/property/*.ui"
+        "editor/gadget/widgets/*.h"
     ]
 
     property stringList incPaths: [
         "converter",
-        "legacyeditor/gadget",
         "../grapheditor/editor",
         "../../uikit/includes",
         "../../uikit/includes/components",
@@ -62,7 +48,6 @@ Project {
         Depends { name: "graph-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: {

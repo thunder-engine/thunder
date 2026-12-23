@@ -8,10 +8,6 @@
 
 #include "converter/animationbuilder.h"
 
-#include "legacyeditor/editor/legacyanimationcontrolleredit.h"
-#include "legacyeditor/property/legacyconditionedit.h"
-#include "legacyeditor/gadget/legacytimelineedit.h"
-
 #include "editor/gadget/animationedit.h"
 #include "editor/editor/animationcontrolleredit.h"
 #include "editor/property/conditionpropertyeditor.h"
@@ -24,9 +20,6 @@ static const char *meta = \
 "   \"author\": \"Evgeniy Prikazchikov\","
 "   \"objects\": {"
 "       \"AnimationBuilderSettings\": \"converter\","
-"       \"LegacyAnimationControllerEdit\": \"legacyeditor\","
-"       \"LegacyCondition\": \"legacyproperty\","
-"       \"LegacyTimelineEdit\": \"legacygadget\","
 "       \"AnimationEdit\": \"gadget\","
 "       \"AnimationControllerEdit\": \"editor\""
 "   }"
@@ -52,12 +45,6 @@ const char *MotionTools::metaInfo() const {
 void *MotionTools::getObject(const char *name) {
     if(strcmp(name, "AnimationBuilderSettings") == 0) {
         return new AnimationControllerBuilder;
-    } else if(strcmp(name, "LegacyAnimationControllerEdit") == 0) {
-        return new LegacyAnimationControllerEdit;
-    } else if(strcmp(name, "LegacyCondition") == 0) {
-        return new LegacyConditionEdit;
-    } else if(strcmp(name, "LegacyTimelineEdit") == 0) {
-        return new LegacyTimelineEdit;
     } else if(strcmp(name, "AnimationEdit") == 0) {
         return new AnimationEdit;
     } else if(strcmp(name, "AnimationControllerEdit") == 0) {
