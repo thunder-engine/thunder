@@ -46,6 +46,8 @@
 #include <converters/shaderbuilder.h>
 #include "../converter/shadergraph.h"
 
+#include <algorithm>
+
 namespace {
 const char *gMeshRender("MeshRender");
 const char *gDirectLight("DirectLight");
