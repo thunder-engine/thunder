@@ -50,8 +50,8 @@ void ChangeProperty::redo() {
     }
 
     if(!objects.empty()) {
-        emit m_editor->objectsChanged(m_property, value);
+        m_editor->objectsChanged(m_property, value);
     }
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

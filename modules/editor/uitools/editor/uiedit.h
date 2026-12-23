@@ -80,6 +80,12 @@ protected:
 private:
     friend class UiEditDocumentCommand;
     friend class UiEditPreview;
+    friend class CreateWidget;
+    friend class SelectWidgets;
+    friend class ParentWidget;
+    friend class PasteWidget;
+    friend class DeleteObject;
+    friend class ChangeProperty;
 
     void setSelection(Object *object);
     void wrapDocument();

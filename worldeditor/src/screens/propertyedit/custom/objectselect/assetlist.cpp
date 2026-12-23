@@ -28,6 +28,8 @@
 #include <editor/assetconverter.h>
 #include <editor/projectsettings.h>
 
+#include <QImage>
+
 namespace {
     const char *gUuid("uuid");
     const char *gName("name");
@@ -97,7 +99,7 @@ QVariant AssetList::data(const QModelIndex &index, int role) const {
                 }
             }
             case Qt::SizeHintRole: return QSize(m_cellSzie.width() + 16, m_cellSzie.height() + 16);
-            case Qt::DecorationRole: return item->property(gIcon).value<QImage>();
+            //case Qt::DecorationRole: return item->property(gIcon).value<QImage>();
             case Qt::ToolTipRole: return item->objectName();
             default: break;
         }
@@ -119,10 +121,10 @@ void AssetList::onRendered(const TString &uuid) {
         item->setProperty(gType, mgr->assetTypeName(path).data());
         AssetConverterSettings *settings = mgr->fetchSettings(path);
         if(settings) {
-            QImage img = settings->image(uuid);
-            if(!img.isNull()) {
-                item->setProperty(gIcon, (img.height() < img.width()) ? img.scaledToWidth(m_cellSzie.width()) : img.scaledToHeight(m_cellSzie.height()));
-            }
+            //QImage img = settings->image(uuid);
+            //if(!img.isNull()) {
+            //    item->setProperty(gIcon, (img.height() < img.width()) ? img.scaledToWidth(m_cellSzie.width()) : img.scaledToHeight(m_cellSzie.height()));
+            //}
         }
 
         emit layoutAboutToBeChanged();
@@ -145,11 +147,11 @@ void AssetList::update() {
 
         AssetConverterSettings *settings = mgr->fetchSettings(path);
         if(settings) {
-            QImage img = settings->image(it.second.uuid);
-            if(!img.isNull()) {
-                img = (img.height() < img.width()) ? img.scaledToWidth(m_cellSzie.width()) : img.scaledToHeight(m_cellSzie.height());
-            }
-            item->setProperty(gIcon, img);
+            //QImage img = settings->image(it.second.uuid);
+            //if(!img.isNull()) {
+            //    img = (img.height() < img.width()) ? img.scaledToWidth(m_cellSzie.width()) : img.scaledToHeight(m_cellSzie.height());
+            //}
+            //item->setProperty(gIcon, img);
         }
         addItem(item);
     }

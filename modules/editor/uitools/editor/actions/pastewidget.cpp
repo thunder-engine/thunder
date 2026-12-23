@@ -36,9 +36,14 @@ void PasteWidget::undo() {
     }
 
     m_editor->setSelection(nullptr);
-    m_editor->selectObjects(m_selected);
+    for(auto uuid : m_selected) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void PasteWidget::redo() {
@@ -100,5 +105,5 @@ void PasteWidget::redo() {
 
     m_editor->setSelection(object);
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

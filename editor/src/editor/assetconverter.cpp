@@ -209,39 +209,6 @@ TString AssetConverterSettings::typeName() const {
     return typeNames().front();
 }
 /*!
-    Resets asset icon to default for specific asset \a uuid.
-*/
-void AssetConverterSettings::resetIcon(const TString &uuid) {
-    for(auto &it : m_subItems) {
-        if(it.second.info.uuid == uuid) {
-            it.second.image = QImage();
-            return;
-        }
-    }
-
-    m_image = QImage();
-}
-/*!
-    Returns icon image assotiatited with current asset \a uuid.
-*/
-QImage AssetConverterSettings::image(const TString &uuid) {
-    TString iconPath(Editor::project()->iconPath() + "/" + uuid + ".png");
-
-    for(auto &it : m_subItems) {
-        if(it.second.info.uuid == uuid) {
-            if(it.second.image.isNull() && !it.second.image.load(iconPath.data())) {
-                it.second.image = documentImage(it.second.info.type);
-            }
-            return it.second.image;
-        }
-    }
-
-    if(m_image.isNull() && !m_image.load(iconPath.data())) {
-        m_image = documentImage(m_suffix);
-    }
-    return m_image;
-}
-/*!
     Returns path to default image for asset \a type (default returns ":/Style/styles/dark/images/unknown.svg").
 */
 TString AssetConverterSettings::defaultImagePath(const TString &type) {
@@ -306,58 +273,6 @@ void AssetConverterSettings::solveUuid(const TString &from, const TString &to) {
     if(from != to) {
         m_changedUuids.push_back(std::make_pair(from, to));
     }
-}
-
-QImage AssetConverterSettings::renderDocumentImage(const TString &path, const TString &color) {
-    QFile file(":/Style/styles/dark/images/document.svg");
-    if(file.open(QFile::ReadOnly)) {
-        QByteArray documentSvg(file.readAll());
-        file.close();
-
-        // Add icon
-        QFile icon(path.data());
-        if(icon.open(QFile::ReadOnly)) {
-            QByteArray buffer(icon.readAll());
-            icon.close();
-
-            pugi::xml_document doc;
-            pugi::xml_parse_result result = doc.load_buffer(buffer.data(), buffer.size());
-
-            if(result) {
-                pugi::xml_node defs = doc.first_element_by_path("svg/defs");
-                pugi::xml_node style = defs.first_element_by_path("style");
-
-                documentSvg.replace("{style}", style.text().as_string());
-
-                std::stringstream ss;
-
-                pugi::xml_node content = defs.next_sibling();
-                while(content) {
-                    content.print(ss, "", pugi::format_raw);
-                    content = content.next_sibling();
-                }
-
-                std::string test = ss.str();
-                documentSvg.replace("{icon}", ss.str().c_str());
-            }
-        }
-
-        documentSvg.replace("{text}", Url(path).baseName().toLower().data());
-        documentSvg.replace("#f0f", color.data());
-
-        QSvgRenderer renderer;
-        renderer.load(documentSvg);
-
-        QImage document(128, 128, QImage::Format_ARGB32);
-        document.fill(Qt::transparent);
-
-        QPainter painter(&document);
-        renderer.render(&painter);
-
-        return document;
-    }
-
-    return QImage();
 }
 /*!
     Returns the current asset format version.
@@ -454,7 +369,7 @@ void AssetConverterSettings::setSubItem(const TString &name, const ResourceSyste
         fixedInfo.uuid = fixUuid(fixedInfo.uuid, fixedInfo.type, lod);
         solveUuid(from, fixedInfo.uuid);
 
-        m_subItems[name] = {fixedInfo, QImage(), false};
+        m_subItems[name] = {fixedInfo, false};
     }
 }
 /*!
@@ -677,24 +592,6 @@ void AssetConverterSettings::setModified() {
 */
 void AssetConverterSettings::setDirectory() {
     m_dir = true;
-}
-/*!
-    Returns icon image associated with document \a type.
-*/
-QImage AssetConverterSettings::documentImage(const TString &type) {
-    static std::map<TString, QImage> documents;
-
-    auto it = documents.find(type);
-    if(it != documents.end()) {
-        return it->second;
-    }
-
-    QImage result = renderDocumentImage(defaultImagePath(type));
-    if(!result.isNull()) {
-        documents[type] = result;
-    }
-
-    return result;
 }
 /*!
     \fn void AssetConverterSettings::updated()

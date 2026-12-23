@@ -19,9 +19,14 @@ void CreateWidget::undo() {
     }
 
     m_editor->setSelection(nullptr);
-    m_editor->selectObjects(m_selected);
+    for(auto uuid : m_selected) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_editor->selectionChanged();
+    m_editor->selectionChanged();
 }
 
 void CreateWidget::redo() {
@@ -45,5 +50,5 @@ void CreateWidget::redo() {
 
     m_editor->setSelection(object);
 
-    emit m_editor->selectionChanged();
+    m_editor->selectionChanged();
 }

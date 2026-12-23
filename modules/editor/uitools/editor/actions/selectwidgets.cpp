@@ -34,7 +34,12 @@ void SelectWidgets::redo() {
     Object::ObjectList objects = m_editor->selected();
 
     m_editor->setSelection(nullptr);
-    m_editor->selectObjects(m_objects);
+    for(auto uuid : m_objects) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
     m_objects.clear();
     for(auto &it : objects) {

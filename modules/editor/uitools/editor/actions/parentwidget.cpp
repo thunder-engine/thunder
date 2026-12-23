@@ -44,7 +44,7 @@ void ParentWidget::undo() {
         }
     }
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void ParentWidget::redo() {
@@ -62,5 +62,5 @@ void ParentWidget::redo() {
         }
     }
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

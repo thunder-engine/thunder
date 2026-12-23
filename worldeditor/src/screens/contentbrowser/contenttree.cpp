@@ -167,16 +167,16 @@ void ContentTree::onRendered(const TString &uuid) {
     TString path(Editor::project()->contentPath() + "/" + asset->uuidToPath(uuid));
     AssetConverterSettings *settings = asset->fetchSettings(path);
     if(settings) {
-        settings->resetIcon(uuid);
+        //settings->resetIcon(uuid);
 
         QObject *item(m_rootItem->findChild<QObject *>(settings->source().data()));
         if(item) {
             item->setProperty(gType, asset->assetTypeName(path).data());
 
-            QImage img = settings->image(uuid);
-            if(!img.isNull()) {
-                item->setProperty(gIcon, img);
-            }
+            //QImage img = settings->image(uuid);
+            //if(!img.isNull()) {
+            //    item->setProperty(gIcon, img);
+            //}
 
             emit layoutAboutToBeChanged();
             emit layoutChanged();
@@ -223,7 +223,7 @@ QModelIndex ContentTree::setNewAsset(const TString &name, const TString &source,
         m_newAsset->setParent(parent);
         m_newAsset->setObjectName(name.data());
         m_newAsset->setProperty(gImport, source.data());
-        m_newAsset->setProperty(gIcon, (directory) ? m_folder : AssetConverterSettings::documentImage(Url(source).suffix()));
+        //m_newAsset->setProperty(gIcon, (directory) ? m_folder : AssetConverterSettings::documentImage(Url(source).suffix()));
     } else {
         m_newAsset->setParent(nullptr);
     }
@@ -264,7 +264,7 @@ void ContentTree::update() {
             if(!File::isDir(path)) {
                 item->setProperty(gType, mgr->assetTypeName(path).data());
                 AssetConverterSettings *settings = mgr->fetchSettings(path);
-                item->setProperty(gIcon, settings->image(settings->destination()));
+                //item->setProperty(gIcon, settings->image(settings->destination()));
             } else {
                 item->setProperty(gIcon, m_folder);
             }

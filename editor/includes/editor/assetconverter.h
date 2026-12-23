@@ -18,8 +18,6 @@
 #ifndef ASSETCONVERTER_H
 #define ASSETCONVERTER_H
 
-#include <QImage>
-
 #include <editor.h>
 #include <systems/resourcesystem.h>
 
@@ -65,8 +63,6 @@ class EDITOR_EXPORT AssetConverterSettings : public Object {
     struct SubItem {
         ResourceSystem::ResourceInfo info;
 
-        QImage image;
-
         bool dirty = true;
     };
 
@@ -100,9 +96,6 @@ public:
 
     TString absoluteDestination() const;
 
-    void resetIcon(const TString &uuid);
-    QImage image(const TString &uuid);
-
     TString hash() const;
 
     ResourceSystem::ResourceInfo &info() const;
@@ -133,7 +126,6 @@ public:
 
     void setDirectory();
 
-    static QImage documentImage(const TString &type);
     static void setDefaultImagePath(const TString &type, const TString &path);
 
     // signals
@@ -153,8 +145,6 @@ protected:
 
     void setVersion(uint32_t version);
 
-    static QImage renderDocumentImage(const TString &path, const TString &color = TString("#0277bd"));
-
 protected:
     bool m_valid;
     bool m_modified;
@@ -167,8 +157,6 @@ protected:
 
     TString m_source;
     TString m_suffix;
-
-    QImage m_image;
 
     std::map<TString, SubItem> m_subItems;
 

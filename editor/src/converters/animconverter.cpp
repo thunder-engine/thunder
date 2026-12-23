@@ -85,7 +85,7 @@ Variant AnimConverter::readJson(const TString &data, AssetConverterSettings *set
 
     bool update = false;
     switch(settings->currentVersion()) {
-        case 0: toVersion1(result); update = true;
+        case 0: toVersion1(result); update = true; [[fallthrough]];
         case 2: toVersion3(result); update = true;
         default: break;
     }
@@ -119,10 +119,10 @@ void AnimConverter::toVersion1(Variant &variant) {
             VariantMap &properties = *(reinterpret_cast<VariantMap *>((*i).data()));
             VariantMap propertiesNew;
             for(auto &prop : properties) {
-                QString property(prop.first.data());
+                TString property(prop.first);
 
                 property.replace("_Rotation", "quaternion");
-                property.replace(0, 1, property[0].toLower());
+                property[0] = std::tolower(property[0]);
 
                 propertiesNew[property.toStdString()] = prop.second;
             }

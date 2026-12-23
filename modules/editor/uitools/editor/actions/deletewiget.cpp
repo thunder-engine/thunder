@@ -39,9 +39,14 @@ void DeleteObject::undo() {
     }
 
     m_editor->setSelection(nullptr);
-    m_editor->selectObjects(m_objects);
+    for(auto uuid : m_objects) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void DeleteObject::redo() {
@@ -57,5 +62,5 @@ void DeleteObject::redo() {
 
     m_editor->setSelection(nullptr);
 
-    emit m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
