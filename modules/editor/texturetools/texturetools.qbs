@@ -9,7 +9,6 @@ Project {
         "converter/*.h",
         "editor/**/*.cpp",
         "editor/**/*.h",
-        "editor/**/*.ui",
         "*.qrc",
         "*.h"
     ]
@@ -42,7 +41,6 @@ Project {
         Depends { name: "basisu" }
         Depends { name: "editor" }
         Depends { name: "uikit-editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]
