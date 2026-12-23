@@ -24,7 +24,7 @@ Project {
 
     DynamicLibrary {
         name: "texteditor"
-        condition: texteditor.desktop
+        condition: false // Excluded from build - requires new UiKit-based editor first
         files: texteditor.srcFiles
         Depends { name: "cpp" }
         Depends { name: "bundle" }
