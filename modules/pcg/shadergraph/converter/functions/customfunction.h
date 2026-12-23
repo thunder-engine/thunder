@@ -103,12 +103,17 @@ public:
         StringList values = TString(value).simplified().split(',');
 
         switch(type) {
-            case MetaType::INTEGER: return values[0].toInt();
-            case MetaType::FLOAT: return values[0].toFloat();
-            case MetaType::VECTOR2: return Vector2(values[0].toFloat(), values[1].toFloat());
-            case MetaType::VECTOR3: return Vector3(values[0].toFloat(), values[1].toFloat(), values[2].toFloat());
-            case MetaType::VECTOR4: return Vector4(values[0].toFloat(), values[1].toFloat(),
-                                                   values[2].toFloat(), values[3].toFloat());
+            case MetaType::INTEGER: return values.front().toInt();
+            case MetaType::FLOAT: return values.front().toFloat();
+            case MetaType::VECTOR2: return Vector2(values.front().toFloat(), values.back().toFloat());
+            case MetaType::VECTOR3: {
+                auto it = values.begin();
+                return Vector3(it->toFloat(), (++it)->toFloat(), (++it)->toFloat());
+            }
+            case MetaType::VECTOR4: {
+                auto it = values.begin();
+                return Vector4(it->toFloat(), (++it)->toFloat(), (++it)->toFloat(), (++it)->toFloat());
+            }
             case MetaType::STRING:  return Variant::fromValue(Engine::loadResource<Texture>(value.toStdString()));
             default: break;
         }

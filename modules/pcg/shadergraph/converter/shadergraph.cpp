@@ -411,11 +411,11 @@ bool ShaderGraph::buildGraph(GraphNode *node) {
     for(auto &it : m_textures) {
         TString texture;
         if(it.second & ShaderRootNode::Cube) {
-            texture += TString("layout(binding = %1) uniform samplerCube ").arg(binding);
+            texture += TString("layout(binding = %1) uniform samplerCube ").arg(TString::number(static_cast<float>(binding)));
         } else {
-            texture += TString("layout(binding = %1) uniform sampler2D ").arg(binding);
+            texture += TString("layout(binding = %1) uniform sampler2D ").arg(TString::number(static_cast<float>(binding)));
         }
-        texture += ((it.second & ShaderRootNode::Target) ? it.first : TString("texture%1").arg(t)) + ";\n";
+        texture += ((it.second & ShaderRootNode::Target) ? it.first : TString("texture%1").arg(TString::number(static_cast<float>(t)))) + ";\n";
         layout.append(texture);
 
         t++;
@@ -492,7 +492,7 @@ VariantMap ShaderGraph::dataForRhi(int32_t rhi, bool editor, ShaderRootNode *roo
     for(auto &it : m_textures) {
         bool target = (it.second & ShaderRootNode::Target);
         TString path = target ? TString() : it.first;
-        TString name = target ? it.first : TString("texture%1").arg(i);
+        TString name = target ? it.first : TString("texture%1").arg(TString::number(i));
         textures.push_back(ShaderBuilder::materialTexture(path, name, binding, it.second));
         ++i;
         ++binding;
