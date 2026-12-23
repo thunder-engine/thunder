@@ -5,7 +5,6 @@ Project {
     property stringList srcFiles: [
         "*.cpp",
         "converter/*.cpp",
-        "*.qrc",
         "*.h",
         "converter/**/*.h",
     ]
@@ -33,7 +32,6 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
         Depends { name: "minizip" }
-        Depends { name: "Qt"; submodules: ["gui"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]

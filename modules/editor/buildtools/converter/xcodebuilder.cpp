@@ -6,7 +6,7 @@
 #include <file.h>
 #include <url.h>
 
-#include <QCryptographicHash>
+#include <openssl/evp.h>
 
 namespace {
     const char *gPlatformName("${platformName}");
@@ -113,9 +113,41 @@ void XcodeBuilder::generateProject() {
     TString groupFiles;
     TString sourceFiles;
     for(const TString &source : m_sources) {
-        QByteArray sourceData = QByteArray::fromStdString(source.toStdString());
-        TString fileId = QCryptographicHash::hash(sourceData + "-file", QCryptographicHash::Sha1).toHex().toUpper().left(24).toStdString();
-        TString buildId = QCryptographicHash::hash(sourceData + "-build", QCryptographicHash::Sha1).toHex().toUpper().left(24).toStdString();
+        // Generate SHA1 hash for file ID
+        std::string sourceStr = source.toStdString();
+        std::string fileInput = sourceStr + "-file";
+        std::string buildInput = sourceStr + "-build";
+        
+        // Hash file input
+        unsigned char fileHash[SHA_DIGEST_LENGTH];
+        EVP_MD_CTX *fileCtx = EVP_MD_CTX_new();
+        EVP_DigestInit_ex(fileCtx, EVP_sha1(), nullptr);
+        EVP_DigestUpdate(fileCtx, fileInput.c_str(), fileInput.size());
+        unsigned int fileHashLen;
+        EVP_DigestFinal_ex(fileCtx, fileHash, &fileHashLen);
+        EVP_MD_CTX_free(fileCtx);
+        
+        // Hash build input
+        unsigned char buildHash[SHA_DIGEST_LENGTH];
+        EVP_MD_CTX *buildCtx = EVP_MD_CTX_new();
+        EVP_DigestInit_ex(buildCtx, EVP_sha1(), nullptr);
+        EVP_DigestUpdate(buildCtx, buildInput.c_str(), buildInput.size());
+        unsigned int buildHashLen;
+        EVP_DigestFinal_ex(buildCtx, buildHash, &buildHashLen);
+        EVP_MD_CTX_free(buildCtx);
+        
+        // Convert to hex string
+        auto toHex = [](const unsigned char* hash, int len) -> TString {
+            TString result;
+            for(int i = 0; i < len; ++i) {
+                result += TString::number((hash[i] >> 4) & 0xF, 16);
+                result += TString::number(hash[i] & 0xF, 16);
+            }
+            return result.toUpper();
+        };
+        
+        TString fileId = toHex(fileHash, SHA_DIGEST_LENGTH).left(24);
+        TString buildId = toHex(buildHash, SHA_DIGEST_LENGTH).left(24);
         TString fileType = Url(source).completeSuffix().toLower() == "h" ? "sourcecode.c.h" : "sourcecode.cpp.cpp";
 
         fileReferences += TString("\t\t%1 /* %2 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = %3; path = %2; sourceTree = SOURCE_ROOT; };\n").arg(fileId).arg(source).arg(fileType);

@@ -30,27 +30,14 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-)
-
-set( RESOURCES
-    templates.qrc
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor
         engine-editor
         minizip
         editor
-        Qt::Gui
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
