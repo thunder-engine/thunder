@@ -1,6 +1,8 @@
 #include "createnode.h"
 
-CreateNode::CreateNode(const TString &type, int x, int y, GraphControllerBase *ctrl, int node, int port, bool out, const TString &name, UndoCommand *parent) :
+#include "../graphcontroller.h"
+
+CreateNode::CreateNode(const TString &type, int x, int y, GraphController *ctrl, int node, int port, bool out, const TString &name, UndoCommand *parent) :
         UndoCommand(name, parent),
         m_type(type),
         m_controller(ctrl),

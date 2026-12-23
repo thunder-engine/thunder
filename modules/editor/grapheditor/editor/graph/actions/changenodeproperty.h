@@ -2,11 +2,12 @@
 #define CHANGENODEPROPERTY_H
 
 #include <editor/undostack.h>
-#include "../graphcontrollerbase.h"
+
+class GraphController;
 
 class ChangeNodeProperty : public UndoCommand {
 public:
-    ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, GraphControllerBase *ctrl, const TString &name, UndoCommand *group = nullptr);
+    ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, GraphController *ctrl, const TString &name, UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -17,7 +18,7 @@ protected:
 
     std::list<uint32_t> m_objects;
 
-    GraphControllerBase *m_controller;
+    GraphController *m_controller;
 
 };
 

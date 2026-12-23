@@ -2,19 +2,20 @@
 #define PASTENODES_H
 
 #include <editor/undostack.h>
-#include "../graphcontrollerbase.h"
 
 #include <pugixml.hpp>
 
+class GraphController;
+
 class PasteNodes : public UndoCommand {
 public:
-    PasteNodes(const std::string &data, int x, int y, GraphControllerBase *ctrl, const TString &name = "Paste Node", UndoCommand *parent = nullptr);
+    PasteNodes(const std::string &data, int x, int y, GraphController *ctrl, const TString &name = "Paste Node", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
 
 private:
-    GraphControllerBase *m_controller;
+    GraphController *m_controller;
 
     pugi::xml_document m_document;
     std::list<int32_t> m_list;
