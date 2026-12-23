@@ -40,8 +40,6 @@ if (desktop)
         next-editor
         engine-editor
         editor
-        Qt::Core
-        Qt::Gui
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
