@@ -17,10 +17,12 @@
 */
 #include "selectwidgets.h"
 
-SelectWidgets::SelectWidgets(const std::list<uint32_t> &objects, LegacyWidgetController *ctrl, const TString &name, UndoCommand *group) :
+#include "../uiedit.h"
+
+SelectWidgets::SelectWidgets(const std::list<uint32_t> &objects, UiEdit *editor, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
         m_objects(objects),
-        m_controller(ctrl) {
+        m_editor(editor) {
 
 }
 
@@ -29,10 +31,15 @@ void SelectWidgets::undo() {
 }
 
 void SelectWidgets::redo() {
-    Object::ObjectList objects = m_controller->selected();
+    Object::ObjectList objects = m_editor->selected();
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_objects);
+    m_editor->setSelection(nullptr);
+    for(auto uuid : m_objects) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
     m_objects.clear();
     for(auto &it : objects) {

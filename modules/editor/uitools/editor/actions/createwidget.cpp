@@ -1,28 +1,12 @@
-/*
-    This file is part of Thunder Engine.
-
-    Copyright 2008-2026 Evgeniy Prikazchikov
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
-*/
 #include "createwidget.h"
 
 #include "components/widget.h"
+#include "../uiedit.h"
 
-CreateWidget::CreateWidget(const TString &type, Scene *scene, LegacyWidgetController *ctrl, UndoCommand *group) :
+CreateWidget::CreateWidget(const TString &type, UiEdit *editor, UndoCommand *group) :
         UndoCommand(TString("Create ") + type, group),
         m_type(type),
-        m_controller(ctrl) {
+        m_editor(editor) {
 
 }
 
@@ -34,24 +18,29 @@ void CreateWidget::undo() {
         }
     }
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_selected);
+    m_editor->setSelection(nullptr);
+    for(auto uuid : m_selected) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_controller->sceneUpdated();
+    m_editor->selectionChanged();
 }
 
 void CreateWidget::redo() {
     m_objects.clear();
     m_selected.clear();
 
-    for(auto it : m_controller->selected()) {
+    for(auto it : m_editor->selected()) {
         m_selected.push_back(it->uuid());
     }
 
-    Widget *root = m_controller->root();
+    Widget *root = m_editor->m_documentRoot;
     Object *parent = root;
-    if(!m_controller->selected().empty()) {
-        parent = m_controller->selected().front();        
+    if(!m_editor->selected().empty()) {
+        parent = m_editor->selected().front();        
     }
 
     Object *object = Widget::createWidget(m_type, m_type, parent);
@@ -59,8 +48,7 @@ void CreateWidget::redo() {
         m_objects.push_back(object->uuid());
     }
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_objects);
+    m_editor->setSelection(object);
 
-    emit m_controller->sceneUpdated();
+    m_editor->selectionChanged();
 }

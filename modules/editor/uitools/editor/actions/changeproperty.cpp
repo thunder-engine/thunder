@@ -17,11 +17,13 @@
 */
 #include "changeproperty.h"
 
-ChangeProperty::ChangeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, LegacyWidgetController *ctrl, const TString &name, UndoCommand *group) :
+#include "../uiedit.h"
+
+ChangeProperty::ChangeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, UiEdit *editor, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
         m_value(value),
         m_property(property),
-        m_controller(ctrl) {
+        m_editor(editor) {
 
     for(auto it : objects) {
         m_objects.push_back(it->uuid());
@@ -48,8 +50,8 @@ void ChangeProperty::redo() {
     }
 
     if(!objects.empty()) {
-        emit m_controller->propertyChanged(objects, m_property, value);
+        m_editor->objectsChanged(m_property, value);
     }
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

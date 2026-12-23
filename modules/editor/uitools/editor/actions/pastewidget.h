@@ -18,11 +18,13 @@
 #ifndef PASTEWIDGET_H
 #define PASTEWIDGET_H
 
-#include "../legacywidgetcontroller.h"
+#include <editor/undostack.h>
+
+class UiEdit;
 
 class PasteWidget : public UndoCommand {
 public:
-    PasteWidget(LegacyWidgetController *ctrl, const TString &name = "Paste Widget", UndoCommand *group = nullptr);
+    PasteWidget(UiEdit *editor, const TString &name = "Paste Widget", UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -34,7 +36,7 @@ protected:
     std::list<uint32_t> m_objects;
     std::list<uint32_t> m_selected;
 
-    LegacyWidgetController *m_controller;
+    UiEdit *m_editor;
 
 };
 

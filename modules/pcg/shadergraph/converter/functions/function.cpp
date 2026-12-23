@@ -24,7 +24,7 @@ void ShaderNode::createParams() {
 }
 
 int32_t ShaderNode::build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) {
-    Q_UNUSED(code)
+    A_UNUSED(code);
 
     if(!link.oport) {
         return -1;

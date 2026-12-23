@@ -18,18 +18,20 @@
 #ifndef SEKECTWIDGETS_H
 #define SEKECTWIDGETS_H
 
-#include "../legacywidgetcontroller.h"
+#include <editor/undostack.h>
+
+class UiEdit;
 
 class SelectWidgets : public UndoCommand {
 public:
-    SelectWidgets(const std::list<uint32_t> &objects, LegacyWidgetController *ctrl, const TString &name = "Selection Change", UndoCommand *group = nullptr);
+    SelectWidgets(const std::list<uint32_t> &objects, UiEdit *editor, const TString &name = "Selection Change", UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
 protected:
     std::list<uint32_t> m_objects;
 
-    LegacyWidgetController *m_controller;
+    UiEdit *m_editor;
 
 };
 

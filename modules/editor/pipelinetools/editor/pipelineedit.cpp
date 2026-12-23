@@ -26,6 +26,8 @@
 #include "../converter/pipelineconverter.h"
 #include "../converter/pipelinetaskgraph.h"
 
+#include <algorithm>
+
 namespace {
     const char *gMeshRender("MeshRender");
     const char *gDirectLight("DirectLight");

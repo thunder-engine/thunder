@@ -17,9 +17,11 @@
 */
 #include "deletewiget.h"
 
-DeleteObject::DeleteObject(const Object::ObjectList &objects, LegacyWidgetController *ctrl, const TString &name, UndoCommand *group) :
+#include "../uiedit.h"
+
+DeleteObject::DeleteObject(const Object::ObjectList &objects, UiEdit *editor, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
-        m_controller(ctrl) {
+        m_editor(editor) {
 
     for(auto it : objects) {
         m_objects.push_back(it->uuid());
@@ -36,10 +38,15 @@ void DeleteObject::undo() {
         }
     }
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_objects);
+    m_editor->setSelection(nullptr);
+    for(auto uuid : m_objects) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void DeleteObject::redo() {
@@ -53,7 +60,7 @@ void DeleteObject::redo() {
         }
     }
 
-    m_controller->clear(true);
+    m_editor->setSelection(nullptr);
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

@@ -24,7 +24,7 @@ public:
 
     void onGraphUpdated();
 
-private slots:
+private:
     void onCutAction() override;
     void onCopyAction() override;
     void onPasteAction() override;

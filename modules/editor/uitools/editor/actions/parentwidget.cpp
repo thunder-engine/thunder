@@ -17,11 +17,13 @@
 */
 #include "parentwidget.h"
 
-ParentWidget::ParentWidget(const Object::ObjectList &objects, Object *parent, int32_t position, LegacyWidgetController *ctrl, const TString &name, UndoCommand *group) :
+#include "../uiedit.h"
+
+ParentWidget::ParentWidget(const Object::ObjectList &objects, Object *parent, int32_t position, UiEdit *editor, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
         m_parent(parent->uuid()),
         m_position(position),
-        m_controller(ctrl) {
+        m_editor(editor) {
 
     for(auto it : objects) {
         m_objects.push_back(it->uuid());
@@ -42,7 +44,7 @@ void ParentWidget::undo() {
         }
     }
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void ParentWidget::redo() {
@@ -60,5 +62,5 @@ void ParentWidget::redo() {
         }
     }
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

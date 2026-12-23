@@ -18,11 +18,13 @@
 #ifndef PARENTWIDGET_H
 #define PARENTWIDGET_H
 
-#include "../legacywidgetcontroller.h"
+#include <editor/undostack.h>
+
+class UiEdit;
 
 class ParentWidget : public UndoCommand {
 public:
-    ParentWidget(const Object::ObjectList &objects, Object *parent, int32_t position, LegacyWidgetController *ctrl, const TString &name = "Parent Change", UndoCommand *group = nullptr);
+    ParentWidget(const Object::ObjectList &objects, Object *parent, int32_t position, UiEdit *editor, const TString &name = "Parent Change", UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -34,7 +36,7 @@ protected:
 
     int32_t m_position;
 
-    LegacyWidgetController *m_controller;
+    UiEdit *m_editor;
 
 };
 

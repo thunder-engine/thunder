@@ -18,11 +18,13 @@
 #ifndef DELETEWIGET_H
 #define DELETEWIGET_H
 
-#include "../legacywidgetcontroller.h"
+#include <editor/undostack.h>
+
+class UiEdit;
 
 class DeleteObject : public UndoCommand {
 public:
-    DeleteObject(const Object::ObjectList &objects, LegacyWidgetController *ctrl, const TString &name = "Delete Widget", UndoCommand *group = nullptr);
+    DeleteObject(const Object::ObjectList &objects, UiEdit *editor, const TString &name = "Delete Widget", UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -31,7 +33,7 @@ protected:
 
     std::list<uint32_t> m_objects;
 
-    LegacyWidgetController *m_controller;
+    UiEdit *m_editor;
 
 };
 

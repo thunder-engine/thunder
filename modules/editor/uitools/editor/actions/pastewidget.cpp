@@ -18,11 +18,12 @@
 #include "pastewidget.h"
 
 #include <components/component.h>
+#include "../uiedit.h"
 
-PasteWidget::PasteWidget(LegacyWidgetController *ctrl, const TString &name, UndoCommand *group) :
+PasteWidget::PasteWidget(UiEdit *editor, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
-        m_data(ctrl->copyData()),
-        m_controller(ctrl) {
+        m_data(editor->m_copyData),
+        m_editor(editor) {
 
 }
 
@@ -34,17 +35,22 @@ void PasteWidget::undo() {
         }
     }
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_selected);
+    m_editor->setSelection(nullptr);
+    for(auto uuid : m_selected) {
+        Object *object = Engine::findObject(uuid);
+        if(object) {
+            m_editor->setSelection(object);
+        }
+    }
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }
 
 void PasteWidget::redo() {
     m_objects.clear();
     m_selected.clear();
 
-    for(auto it : m_controller->selected()) {
+    for(auto it : m_editor->selected()) {
         m_selected.push_back(it->uuid());
     }
 
@@ -78,7 +84,7 @@ void PasteWidget::redo() {
         for(int i = 0; i < meta->propertyCount(); i++) {
             MetaProperty property = meta->property(i);
 
-            TString editor = LegacyUiEdit::propertyTag(property, "editor=");
+            TString editor = UiEdit::propertyTag(property, "editor=");
             if(editor == "Component") {
                 Variant value = property.read(it);
                 Component *component = (value.data() == nullptr) ? nullptr : *(reinterpret_cast<Component **>(value.data()));
@@ -97,8 +103,7 @@ void PasteWidget::redo() {
 
     m_objects.push_back(object->uuid());
 
-    m_controller->clear(false);
-    m_controller->selectActors(m_objects);
+    m_editor->setSelection(object);
 
-    emit m_controller->sceneUpdated();
+    m_editor->objectsHierarchyChanged(m_editor->m_documentRoot);
 }

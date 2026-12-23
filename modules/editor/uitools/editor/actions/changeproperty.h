@@ -18,11 +18,13 @@
 #ifndef CHANGEPROPERTY_H
 #define CHANGEPROPERTY_H
 
-#include "../legacywidgetcontroller.h"
+#include <editor/undostack.h>
+
+class UiEdit;
 
 class ChangeProperty : public UndoCommand {
 public:
-    ChangeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, LegacyWidgetController *ctrl, const TString &name, UndoCommand *group = nullptr);
+    ChangeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, UiEdit *editor, const TString &name, UndoCommand *group = nullptr);
     void undo() override;
     void redo() override;
 
@@ -33,7 +35,7 @@ protected:
 
     std::list<uint32_t> m_objects;
 
-    LegacyWidgetController *m_controller;
+    UiEdit *m_editor;
 
 };
 

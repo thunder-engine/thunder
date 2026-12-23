@@ -21,6 +21,7 @@
 #include <components/actor.h>
 #include <components/component.h>
 
+#include <cassert>
 #include <set>
 
 ParentObjects::ParentObjects(const Object::ObjectList &objects, Object *parent, int32_t position, ObjectController *ctrl, const TString &name, UndoCommand *group) :

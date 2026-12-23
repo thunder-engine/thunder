@@ -6,6 +6,8 @@
 #include <editor/assetmanager.h>
 #include <editor/assetconverter.h>
 
+#include <algorithm>
+
 bool compareTracks(const AnimationTrack &first, const AnimationTrack &second) {
     if(first.path() == second.path()) {
         return first.property() < second.property();
