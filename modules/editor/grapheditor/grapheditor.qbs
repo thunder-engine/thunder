@@ -36,7 +36,6 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE", "NODEGRAPH_LIBRARY"]
