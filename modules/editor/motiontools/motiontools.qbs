@@ -9,6 +9,8 @@ Project {
         "generated/*.cpp",
         "converter/*.cpp",
         "converter/*.h",
+        "editor/actions/*.cpp",
+        "editor/actions/*.h",
         "editor/editor/*.cpp",
         "editor/editor/*.h",
         "editor/property/*.cpp",
