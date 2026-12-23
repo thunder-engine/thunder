@@ -124,7 +124,7 @@ Actor *EffectBuilder::createActor(const AssetConverterSettings *settings, const 
 void EffectBuilder::convertOld(const TString &path) {
     File loadFile(path.data());
     if(!loadFile.open(File::Read)) {
-        Warning("Couldn't open file.");
+        Log(Log::WRN) << "Couldn't open file.";
         return;
     }
 
