@@ -6,7 +6,6 @@ Project {
         "*.cpp",
         "converter/*.cpp",
         "editor/**/*.cpp",
-        "editor/**/*.ui",
         "*.qrc",
         "*.h",
         "converter/**/*.h",
@@ -38,7 +37,6 @@ Project {
         Depends { name: "graph-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: {
