@@ -5,6 +5,7 @@
 #include <bson.h>
 #include <file.h>
 #include <url.h>
+#include <zlib.h>
 
 #include <components/actor.h>
 #include <components/tilemaprender.h>
@@ -234,16 +235,32 @@ void TiledMapConverter::parseLayer(const pugi::xml_node &parent, int tileOffset,
             TString compression(field.attribute("compression").as_string());
 
             if(encoding == "base64") {
-                QByteArray decoded(QByteArray::fromBase64(field.text().as_string()));
+                ByteArray decoded = TString(field.text().as_string()).toByteArray();
 
                 if(compression == "zlib") {
                     int size = width * height * sizeof(int);
-                    decoded.push_front(uint8_t(size));
-                    decoded.push_front(uint8_t(size >> 8));
-                    decoded.push_front(uint8_t(size >> 16));
-                    decoded.push_front(uint8_t(size >> 24));
-
-                    decoded = qUncompress(decoded);
+                    
+                    // Prepend size header for zlib
+                    ByteArray header(4);
+                    header[0] = uint8_t(size);
+                    header[1] = uint8_t(size >> 8);
+                    header[2] = uint8_t(size >> 16);
+                    header[3] = uint8_t(size >> 24);
+                    
+                    ByteArray compressed = header;
+                    compressed.insert(compressed.end(), decoded.begin(), decoded.end());
+                    
+                    // Decompress using zlib
+                    uLongf destLen = size;
+                    ByteArray decompressed(destLen);
+                    
+                    int result = uncompress(decompressed.data(), &destLen, compressed.data(), compressed.size());
+                    
+                    if(result == Z_OK) {
+                        decoded = decompressed;
+                    } else {
+                        continue; // Skip this layer if decompression fails
+                    }
                 }
 
                 uint32_t *data = reinterpret_cast<uint32_t *>(decoded.data());
