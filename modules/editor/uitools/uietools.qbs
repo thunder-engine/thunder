@@ -12,7 +12,6 @@ Project {
         "converters/*.cpp",
         "*.h",
         "editor/*.h",
-        "editor/*.ui",
         "../../../thirdparty/pugixml/src/*.cpp"
     ]
 
@@ -41,7 +40,6 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]
