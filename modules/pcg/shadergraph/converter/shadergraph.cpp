@@ -1,7 +1,5 @@
 #include "shadergraph.h"
 
-#include <QDirIterator>
-
 #include <algorithm>
 
 #include <commandbuffer.h>
@@ -243,9 +241,7 @@ void ShaderGraph::scanForCustomFunctions() {
     m_exposedFunctions.clear();
     m_nodeTypes.clear();
 
-    if(!File::handler() || !scanForCustomFunctionsNoQt()) {
-        scanForCustomFunctionsQt();
-    }
+    scanForCustomFunctionsNoQt();
 }
 
 void ShaderGraph::rescanCustomFunctions() {
@@ -300,48 +296,6 @@ bool ShaderGraph::scanForCustomFunctionsNoQt() {
         }
     }
     return true;
-}
-
-void ShaderGraph::scanForCustomFunctionsQt() {
-    QStringList filter({"*.mtlf"});
-
-    QStringList paths = {
-        ":/shaders/functions"
-    };
-
-    // Добавляем contentPath только если проект открыт
-    if(Editor::project()) {
-        TString contentPath = Editor::project()->contentPath();
-        if(!contentPath.isEmpty()) {
-            paths.append(contentPath.data());
-        }
-    }
-
-    for(auto &path : paths) {
-
-        QDirIterator it(path, filter, QDir::AllEntries | QDir::NoSymLinks | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
-        while(it.hasNext()) {
-            QString filePath = it.next();
-
-            QFile file(filePath);
-            if(file.open(QFile::ReadOnly | QFile::Text)) {
-                pugi::xml_document doc;
-                QByteArray data = file.readAll();
-                if(doc.load_string(data.data()).status == pugi::status_ok) {
-                    pugi::xml_node function = doc.document_element();
-
-                    const char *name = function.attribute("name").as_string();
-
-                    TString functionName(name);
-                    TString baseName(Url(functionName).baseName());
-                    if(m_exposedFunctions.insert(
-                            std::make_pair(baseName, filePath.toStdString())).second) {
-                        m_nodeTypes.push_back(functionName);
-                    }
-                }
-            }
-        }
-    }
 }
 
 GraphNode *ShaderGraph::nodeCreate(const TString &type, int &index) {
@@ -457,11 +411,11 @@ bool ShaderGraph::buildGraph(GraphNode *node) {
     for(auto &it : m_textures) {
         TString texture;
         if(it.second & ShaderRootNode::Cube) {
-            texture += QString("layout(binding = %1) uniform samplerCube ").arg(binding).toStdString();
+            texture += TString("layout(binding = %1) uniform samplerCube ").arg(binding);
         } else {
-            texture += QString("layout(binding = %1) uniform sampler2D ").arg(binding).toStdString();
+            texture += TString("layout(binding = %1) uniform sampler2D ").arg(binding);
         }
-        texture += ((it.second & ShaderRootNode::Target) ? it.first : QString("texture%1").arg(t).toStdString()) + ";\n";
+        texture += ((it.second & ShaderRootNode::Target) ? it.first : TString("texture%1").arg(t)) + ";\n";
         layout.append(texture);
 
         t++;
@@ -538,7 +492,7 @@ VariantMap ShaderGraph::dataForRhi(int32_t rhi, bool editor, ShaderRootNode *roo
     for(auto &it : m_textures) {
         bool target = (it.second & ShaderRootNode::Target);
         TString path = target ? TString() : it.first;
-        TString name = target ? it.first : QString("texture%1").arg(i).toStdString();
+        TString name = target ? it.first : TString("texture%1").arg(i);
         textures.push_back(ShaderBuilder::materialTexture(path, name, binding, it.second));
         ++i;
         ++binding;

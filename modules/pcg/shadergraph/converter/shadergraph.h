@@ -69,7 +69,6 @@ private:
 
     void scanForCustomFunctions();
     bool scanForCustomFunctionsNoQt();
-    void scanForCustomFunctionsQt();
 
 public:
     // Пересканировать кастомные функции (вызывается при открытии проекта)

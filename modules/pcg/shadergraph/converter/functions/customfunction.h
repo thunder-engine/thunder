@@ -3,8 +3,6 @@
 
 #include "function.h"
 
-#include <QFile>
-
 #include <file.h>
 #include <log.h>
 #include <url.h>
@@ -27,12 +25,6 @@ public:
         if(file.open(File::Read | File::Text)) {
             ByteArray data = file.readAll();
             loaded = doc.load_buffer(data.data(), data.size()).status == pugi::status_ok;
-        } else {
-            QFile qtFile(path.data());
-            if(qtFile.open(QFile::ReadOnly | QFile::Text)) {
-                QByteArray data = qtFile.readAll();
-                loaded = doc.load_buffer(data.constData(), static_cast<size_t>(data.size())).status == pugi::status_ok;
-            }
         }
         if(!loaded || !doc.document_element()) {
             aWarning() << "Unable to load custom shader function:" << path;
@@ -107,8 +99,8 @@ public:
         return MetaType::INVALID;
     }
 
-    Variant convertValue(uint32_t type, const QString &value) {
-        QStringList values = value.simplified().split(',');
+    Variant convertValue(uint32_t type, const TString &value) {
+        StringList values = TString(value).simplified().split(',');
 
         switch(type) {
             case MetaType::INTEGER: return values[0].toInt();
