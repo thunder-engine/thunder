@@ -23,15 +23,12 @@ Project {
     DynamicLibrary {
         name: "webtools"
         condition: webtools.desktop
-        files: [
-            "webtools.qrc",
-        ].concat(webtools.srcFiles)
+        files: webtools.srcFiles
         Depends { name: "cpp" }
         Depends { name: "bundle" }
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]
