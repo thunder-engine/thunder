@@ -18,11 +18,7 @@
 #ifndef EDITORSETTINGS_H
 #define EDITORSETTINGS_H
 
-#include <QLocale>
-
 #include <editor.h>
-
-class QTranslator;
 
 class EDITOR_EXPORT EditorSettings : public Object {
     A_OBJECT(EditorSettings, Object, Editor)
@@ -39,14 +35,12 @@ public:
     Variant value(const TString &name);
     void setValue(const TString &name, const Variant &value);
 
-    void setLanguage(const QLocale &language);
-
     void setProperty(const char *name, const Variant &value) override;
 
-signals:
+public: // signals
     void updated();
 
-public slots:
+public:
     void loadSettings();
     void saveSettings();
 
@@ -55,10 +49,6 @@ private:
 
 private:
     static EditorSettings *m_pInstance;
-
-    QLocale m_locale;
-
-    QTranslator *m_translator;
 
 };
 
