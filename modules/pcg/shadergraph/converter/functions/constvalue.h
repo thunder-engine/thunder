@@ -325,9 +325,9 @@ public:
 
     int32_t build(TString &code, std::stack<TString> &stack, const GraphLink &link, int32_t &depth, int32_t &type) override {
         stack.push(TString("mat3(%1, %2, %3, %4, %5, %6, %7, %8, %9)")
-                   .arg(m_value0.x).arg(m_value0.y).arg(m_value0.z)
-                   .arg(m_value1.x).arg(m_value1.y).arg(m_value1.z)
-                   .arg(m_value2.x).arg(m_value2.y).arg(m_value2.z));
+                   .arg(TString::number(m_value0.x)).arg(TString::number(m_value0.y)).arg(TString::number(m_value0.z))
+                   .arg(TString::number(m_value1.x)).arg(TString::number(m_value1.y)).arg(TString::number(m_value1.z))
+                   .arg(TString::number(m_value2.x)).arg(TString::number(m_value2.y)).arg(TString::number(m_value2.z)));
 
         return ShaderNode::build(code, stack, link, depth, type);
     }
