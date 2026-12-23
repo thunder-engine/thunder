@@ -2,8 +2,6 @@
 
 #include "effectrootnode.h"
 
-#include <QFile>
-
 #include <file.h>
 #include <url.h>
 
@@ -44,12 +42,6 @@ void CustomModule::load(const TString &path) {
     if(file.open(File::Read | File::Text)) {
         ByteArray data = file.readAll();
         loaded = doc.load_buffer(data.data(), data.size()).status == pugi::status_ok;
-    } else {
-        QFile qtFile(path.data());
-        if(qtFile.open(QFile::ReadOnly | QFile::Text)) {
-            QByteArray data = qtFile.readAll();
-            loaded = doc.load_buffer(data.constData(), static_cast<size_t>(data.size())).status == pugi::status_ok;
-        }
     }
     if(loaded) {
         if(doc.document_element()) {
