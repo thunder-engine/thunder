@@ -39,7 +39,7 @@ file(GLOB MOC_HEADERS
 QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
 QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
 
-if (desktop)
+if (false) # Excluded from build - requires new UiKit-based editor first
     add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
