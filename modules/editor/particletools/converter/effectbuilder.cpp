@@ -10,6 +10,7 @@
 #include <url.h>
 #include <file.h>
 #include <json.h>
+#include <log.h>
 
 #include "effectrootnode.h"
 #include "modules/effectmodule.h"
@@ -123,7 +124,7 @@ Actor *EffectBuilder::createActor(const AssetConverterSettings *settings, const 
 void EffectBuilder::convertOld(const TString &path) {
     File loadFile(path.data());
     if(!loadFile.open(File::Read)) {
-        qWarning("Couldn't open file.");
+        Warning("Couldn't open file.");
         return;
     }
 
