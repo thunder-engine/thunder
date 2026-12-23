@@ -18,6 +18,7 @@
 #include "converters/textconverter.h"
 
 #include <file.h>
+#include <cstring>
 
 #include "resources/text.h"
 
