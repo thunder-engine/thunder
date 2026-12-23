@@ -20,9 +20,8 @@
 
 #include <editor.h>
 
-#include <QWidget>
-
 class Widget;
+class QWidget;
 
 class EDITOR_EXPORT EditorTool {
 public:
