@@ -1,7 +1,8 @@
 #ifndef CREATENODE_H
 #define CREATENODE_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 class CreateNode : public UndoCommand {
 public:

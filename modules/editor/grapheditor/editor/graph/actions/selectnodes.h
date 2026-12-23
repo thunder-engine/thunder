@@ -1,7 +1,8 @@
 #ifndef SELECTNODES_H
 #define SELECTNODES_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 class SelectNodes : public UndoCommand {
 public:

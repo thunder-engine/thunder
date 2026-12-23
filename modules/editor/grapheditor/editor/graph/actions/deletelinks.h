@@ -1,7 +1,8 @@
 #ifndef DELETELINKS_H
 #define DELETELINKS_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 #include <pugixml.hpp>
 

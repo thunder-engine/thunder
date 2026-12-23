@@ -1,7 +1,8 @@
 #ifndef CHANGENODEPROPERTY_H
 #define CHANGENODEPROPERTY_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 class ChangeNodeProperty : public UndoCommand {
 public:

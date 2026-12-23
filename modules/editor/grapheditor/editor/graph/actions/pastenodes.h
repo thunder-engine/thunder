@@ -1,7 +1,8 @@
 #ifndef PASTENODES_H
 #define PASTENODES_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 #include <pugixml.hpp>
 

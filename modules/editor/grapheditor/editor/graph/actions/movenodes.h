@@ -1,7 +1,10 @@
 #ifndef MOVENODES_H
 #define MOVENODES_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
+
+class NodeWidget;
 
 class MoveNodes : public UndoCommand {
 public:

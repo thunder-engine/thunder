@@ -1,7 +1,8 @@
 #ifndef CREATELINK_H
 #define CREATELINK_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+#include "../graphcontrollerbase.h"
 
 class CreateLink : public UndoCommand {
 public:
