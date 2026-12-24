@@ -123,21 +123,3 @@ void RenderMtSystem::update(World *world) {
 void RenderMtSystem::setCurrentView(MTK::View *view) {
     m_currentView = view;
 }
-
-#if defined(SHARED_DEFINE)
-#include <QWindow>
-#include <QVariant>
-
-QWindow *RenderMtSystem::createRhiWindow(LegacyViewport *viewport) {
-    CGRect frame = { {0.0, 0.0}, {100.0, 100.0} };
-
-    MTL::Device *device = WrapperMt::device();
-    MTK::View *view = MTK::View::alloc()->init(frame, device);
-
-    view->setFramebufferOnly(false);
-    view->setDelegate(new ViewDelegate(this, viewport));
-
-    return QWindow::fromWinId((WId)view);
-}
-
-#endif

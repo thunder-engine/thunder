@@ -41,10 +41,6 @@ public:
 
     void createMetalWindow();
 
-#ifdef SHARED_DEFINE
-    QWindow *createRhiWindow(LegacyViewport *viewport) override;
-#endif
-
 private:
     Engine *m_engine;
 
