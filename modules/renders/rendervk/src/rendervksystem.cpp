@@ -31,16 +31,6 @@
 #include "commandbuffervk.h"
 #include "wrappervk.h"
 
-#if defined(SHARED_DEFINE)
-
-#include "editor/vulkanwindow.h"
-
-#include <QVulkanInstance>
-
-QVulkanInstance s_QInstance;
-
-#endif
-
 const int MAX_RESOLUTION = 8192;
 
 RenderVkSystem::RenderVkSystem(Engine *engine) :
@@ -80,10 +70,6 @@ RenderVkSystem::~RenderVkSystem() {
     CommandBufferVk::unregisterClassFactory(m_engine);
 
     WrapperVk::destroyContext();
-
-#if defined(SHARED_DEFINE)
-    s_QInstance.destroy();
-#endif
 }
 
 /*!
@@ -129,21 +115,3 @@ void RenderVkSystem::setCurrentSurface(SurfaceVk &surface) {
 int32_t RenderVkSystem::swapChainImageCount() {
     return SurfaceVk::swapChainImageCount;
 }
-
-#if defined(SHARED_DEFINE)
-QWindow *RenderVkSystem::createRhiWindow(LegacyViewport *viewport) {
-    ThunderVulkanWindow *window = new ThunderVulkanWindow(viewport, this);
-
-    if(!s_QInstance.isValid()) {
-        s_QInstance.setVkInstance(WrapperVk::instance());
-
-        if(!s_QInstance.create()) {
-            qFatal("Failed to create Vulkan instance: %d", s_QInstance.errorCode());
-        }
-    }
-
-    window->setVulkanInstance(&s_QInstance);
-
-    return window;
-}
-#endif

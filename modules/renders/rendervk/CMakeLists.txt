@@ -33,24 +33,13 @@ endif()
 
 # Dynamic Library
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-        "includes/editor/*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
-        ${MOC_SRCS}
-        "src/editor/vulkanwindow.cpp"
     )
 
     set(${PROJECT_NAME}_libs
         next-editor
         engine-editor
-        Qt::Core
-        Qt::Widgets
     )
 
     if(WIN32)
