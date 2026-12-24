@@ -9,6 +9,8 @@
 #include <openssl/evp.h>
 
 namespace {
+    const int SHA_DIGEST_LENGTH = 20; // SHA1 produces 20 bytes
+
     const char *gPlatformName("${platformName}");
     const char *gDeviceFamily("${deviceFamily}");
     const char *gSdkName("${sdkName}");
@@ -139,11 +141,12 @@ void XcodeBuilder::generateProject() {
         // Convert to hex string
         auto toHex = [](const unsigned char* hash, int len) -> TString {
             TString result;
+            const char* hexChars = "0123456789ABCDEF";
             for(int i = 0; i < len; ++i) {
-                result += TString::number((hash[i] >> 4) & 0xF, 16);
-                result += TString::number(hash[i] & 0xF, 16);
+                result += hexChars[(hash[i] >> 4) & 0xF];
+                result += hexChars[hash[i] & 0xF];
             }
-            return result.toUpper();
+            return result;
         };
         
         TString fileId = toHex(fileHash, SHA_DIGEST_LENGTH).left(24);
