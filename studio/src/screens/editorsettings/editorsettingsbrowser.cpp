@@ -101,6 +101,7 @@ void EditorSettingsBrowser::init(EditorSettings *settings) {
     if(groups.empty()) {
         groups.insert("General");
     }
+    groups.insert("Plugins");
 
     for(const TString &group : groups) {
         Button *button = Widget::createWidget<Button>(group, m_groupPanel);
@@ -133,17 +134,28 @@ void EditorSettingsBrowser::onGroupClicked() {
     for(Button *button : m_groupButtons) {
         button->setChecked(button == selected);
     }
+
+    if(selected->name() == "Plugins") {
+        m_pluginSettings.refresh();
+        m_propertyBrowser->setObject(&m_pluginSettings);
+        m_propertyBrowser->setVisible(true);
+        m_propertyBrowser->setGroup("Plugins");
+        return;
+    }
+    m_propertyBrowser->setObject(m_settings);
+    m_propertyBrowser->setVisible(true);
     m_propertyBrowser->setGroup(selected->name());
 }
 
 void EditorSettingsBrowser::onSettingsUpdated(const TString &property, Variant value) {
-    if(!m_settings) {
-        aError() << "Unable to update Editor Settings without an active settings object.";
-        return;
-    }
-
     const int separator = property.indexOf("::");
     const TString name = separator >= 0 ?
                 property.mid(separator + 2, property.length() - separator - 2) : property;
-    m_settings->setValue(name, value);
+    if(name.startsWith("Plugins/")) {
+        m_pluginSettings.setValue(name, value);
+        return;
+    }
+    if(m_settings) {
+        m_settings->setValue(name, value);
+    }
 }
