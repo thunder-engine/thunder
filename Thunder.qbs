@@ -65,7 +65,7 @@ Project {
 
     property string COPYRIGHT_YEAR: probe.YEAR
 
-    property string RESOURCE_ROOT: "../worldeditor/bin"
+    property string RESOURCE_ROOT: "../studio/bin"
 
     property string PREFIX: ""
     property string LAUNCHER_PATH: "launcher"
