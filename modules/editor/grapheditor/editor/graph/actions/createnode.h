@@ -1,11 +1,13 @@
 #ifndef CREATENODE_H
 #define CREATENODE_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+
+class GraphController;
 
 class CreateNode : public UndoCommand {
 public:
-    CreateNode(const TString &type, int x, int y, GraphControllerBase *ctrl, int node = -1, int port = -1, bool out = false, const TString &name = "Create Node", UndoCommand *parent = nullptr);
+    CreateNode(const TString &type, int x, int y, GraphController *ctrl, int node = -1, int port = -1, bool out = false, const TString &name = "Create Node", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
@@ -15,7 +17,7 @@ private:
     TString m_type;
     Vector2 m_point;
 
-    GraphControllerBase *m_controller;
+    GraphController *m_controller;
 
     int32_t m_node;
 

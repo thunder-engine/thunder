@@ -171,7 +171,7 @@ void GraphController::onSelectNodes(const std::list<int32_t> &nodes, bool additi
             local.insert(local.end(), m_selectedNodes.begin(), m_selectedNodes.end());
         }
 
-        m_view->undoRedo()->push(new SelectNodes(local, {}, commandContext()));
+        m_view->undoRedo()->push(new SelectNodes(local, {}, this));
     }
 }
 
@@ -182,7 +182,7 @@ void GraphController::onSelectLinks(const std::list<int32_t> &links, bool additi
             local.insert(local.end(), m_selectedLinks.begin(), m_selectedLinks.end());
         }
 
-        m_view->undoRedo()->push(new SelectNodes({}, links, commandContext()));
+        m_view->undoRedo()->push(new SelectNodes({}, links, this));
     }
 }
 
@@ -234,12 +234,12 @@ void GraphController::deleteNodes() {
         }
     }
     if(!selection.empty()) {
-        m_view->undoRedo()->push(new DeleteNodes(selection, commandContext()));
+        m_view->undoRedo()->push(new DeleteNodes(selection, this));
     }
 }
 
 void GraphController::deleteLinks() {
-    m_view->undoRedo()->push(new DeleteLinks(m_selectedLinks, commandContext()));
+    m_view->undoRedo()->push(new DeleteLinks(m_selectedLinks, this));
 }
 
 void GraphController::dragSelection(const Vector2 &position) {
@@ -353,7 +353,7 @@ void GraphController::endDrag() {
     for(auto it : m_softSelected) {
         list.push_back(static_cast<NodeWidget *>(m_graph->node(it)->widget()));
     }
-    m_view->undoRedo()->push(new MoveNodes(list, commandContext()));
+    m_view->undoRedo()->push(new MoveNodes(list, this));
 
     m_dragWidget = nullptr;
 }

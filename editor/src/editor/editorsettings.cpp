@@ -17,9 +17,6 @@
 */
 #include "editorsettings.h"
 
-#include <QCoreApplication>
-#include <QTranslator>
-
 #include <log.h>
 
 namespace {
@@ -36,8 +33,7 @@ namespace {
     Emitted when an editor setting changes.
 */
 
-EditorSettings::EditorSettings() :
-        m_translator(new QTranslator()) {
+EditorSettings::EditorSettings() {
 
 }
 
@@ -103,33 +99,10 @@ void EditorSettings::saveSettings() {
 }
 
 /*!
-    Changes the interface language to \a locale and reloads translations.
-*/
-void EditorSettings::setLanguage(const QLocale &locale) {
-    if(m_translator && m_locale != locale) {
-        m_locale = locale;
-        QCoreApplication::removeTranslator(m_translator);
-        m_translator->load(locale, QString(), QString(), ":/Translations");
-        QCoreApplication::installTranslator(m_translator);
-    }
-}
-    /*!
-        Loads all registered settings from the engine configuration.
-    */
-
-/*!
     Sets a \a value for the property with \a name and emits updated() after persistence.
 */
 void EditorSettings::setProperty(const char *name, const Variant &value) {
     Object::setProperty(name, value);
-
-    TString editor = propertyTag(dynamicPropertyInfo(name), "editor=");
-/*!
-    Saves all registered settings to the engine configuration.
-*/
-    if(editor == "Locale") {
-        setLanguage(QLocale(value.toString().data()));
-    }
 
     saveSettings();
     updated();

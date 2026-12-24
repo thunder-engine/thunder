@@ -1,8 +1,10 @@
 #include "pastenodes.h"
 
+#include "../graphcontroller.h"
+
 #include <float.h>
 
-PasteNodes::PasteNodes(const std::string &data, int x, int y, GraphControllerBase *ctrl, const TString &name, UndoCommand *parent) :
+PasteNodes::PasteNodes(const std::string &data, int x, int y, GraphController *ctrl, const TString &name, UndoCommand *parent) :
         UndoCommand(name, parent),
         m_controller(ctrl),
         m_pos(x, y) {

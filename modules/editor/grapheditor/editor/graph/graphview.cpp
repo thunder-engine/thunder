@@ -414,7 +414,7 @@ void GraphView::onCutAction() {
         }
     }
     if(!nodes.empty() && undoRedo()) {
-        undoRedo()->push(new DeleteNodes(nodes, m_graphController->commandContext(),
+        undoRedo()->push(new DeleteNodes(nodes, m_graphController,
                                          Engine::translate("Cut Nodes")));
     }
 }
@@ -430,7 +430,7 @@ void GraphView::onPasteAction() {
     }
     Vector2 localPosition = graphPositionAtMouse();
     undoRedo()->push(new PasteNodes(m_graphController->copyData(), localPosition.x,
-                                    localPosition.y, m_graphController->commandContext()));
+                                    localPosition.y, m_graphController));
 }
 
 void GraphView::onDeleteAction() {
@@ -449,10 +449,10 @@ void GraphView::onDeleteAction() {
         }
     }
     if(!nodes.empty()) {
-        undoRedo()->push(new DeleteNodes(nodes, m_graphController->commandContext()));
+        undoRedo()->push(new DeleteNodes(nodes, m_graphController));
     }
     if(!links.empty()) {
-        undoRedo()->push(new DeleteLinks(links, m_graphController->commandContext()));
+        undoRedo()->push(new DeleteLinks(links, m_graphController));
     }
 }
 
@@ -463,7 +463,7 @@ void GraphView::onObjectsChanged(const Object::ObjectList &objects,
     }
     TString name(Engine::translate("Change %1").arg(objects.front()->name()));
     undoRedo()->push(new ChangeNodeProperty(objects, property, value,
-                                             m_graphController->commandContext(), name));
+                                             m_graphController, name));
 }
 
 void GraphView::createLink(NodeWidget *node, int port) {
@@ -490,12 +490,12 @@ void GraphView::buildLink(NodeWidget *node, int port) {
                 undoRedo()->push(new CreateLink(m_graph->node(source),
                                                 source->portPosition(from),
                                                 m_graph->node(target), port,
-                                                m_graphController->commandContext()));
+                                                m_graphController));
             } else {
                 undoRedo()->push(new CreateLink(m_graph->node(target), port,
                                                 m_graph->node(source),
                                                 source->portPosition(from),
-                                                m_graphController->commandContext()));
+                                                m_graphController));
             }
         }
     } else {
@@ -503,7 +503,7 @@ void GraphView::buildLink(NodeWidget *node, int port) {
         if(sourceWidget && sourceWidget->node() != node->node()) {
             undoRedo()->push(new CreateLink(m_graph->node(sourceWidget->node()), -1,
                                             m_graph->node(node->node()), -1,
-                                            m_graphController->commandContext()));
+                                            m_graphController));
         }
     }
     cancelLinkCreation();
@@ -541,7 +541,7 @@ void GraphView::deleteLink(NodeWidget *node, int port) {
         }
     }
     if(!indices.empty()) {
-        undoRedo()->push(new DeleteLinks(indices, m_graphController->commandContext()));
+        undoRedo()->push(new DeleteLinks(indices, m_graphController));
         for(PortWidget *widget : portWidgets) {
             widget->portUpdate();
         }
@@ -612,18 +612,18 @@ void GraphView::onComponentSelected(Action *action) {
         NodePort *port = portWidget->port();
         GraphNode *node = port->m_node;
         undoRedo()->push(new CreateNode(type.toStdString(), localPosition.x,
-                                        localPosition.y, m_graphController->commandContext(),
+                                        localPosition.y, m_graphController,
                                         m_graph->node(node), node->portPosition(port),
                                         port->m_out));
         cancelLinkCreation();
     } else if(NodeWidget *nodeWidget = dynamic_cast<NodeWidget *>(creation)) {
         undoRedo()->push(new CreateNode(type.toStdString(), localPosition.x,
-                                        localPosition.y, m_graphController->commandContext(),
+                                        localPosition.y, m_graphController,
                                         m_graph->node(nodeWidget->node()), -1, true));
         cancelLinkCreation();
     } else {
         undoRedo()->push(new CreateNode(type.toStdString(), localPosition.x,
-                                        localPosition.y, m_graphController->commandContext()));
+                                        localPosition.y, m_graphController));
     }
     m_createMenu->hide();
 }

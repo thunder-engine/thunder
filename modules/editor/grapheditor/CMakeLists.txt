@@ -33,25 +33,14 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB MOC_HEADERS
-    "editor/graph/*.h"
-    "editor/graph/graphwidgets/*.h"
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 if (desktop)
-    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS})
+    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         next-editor
         engine-editor
         uikit-editor
         editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE

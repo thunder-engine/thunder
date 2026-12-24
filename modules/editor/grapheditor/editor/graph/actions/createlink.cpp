@@ -1,6 +1,8 @@
 #include "createlink.h"
 
-CreateLink::CreateLink(int sender, int oport, int receiver, int iport, GraphControllerBase *ctrl, const TString &name, UndoCommand *parent) :
+#include "../graphcontroller.h"
+
+CreateLink::CreateLink(int sender, int oport, int receiver, int iport, GraphController *ctrl, const TString &name, UndoCommand *parent) :
         UndoCommand(name, parent),
         m_controller(ctrl),
         m_sender(sender),

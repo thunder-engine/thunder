@@ -1,6 +1,8 @@
 #include "changenodeproperty.h"
 
-ChangeNodeProperty::ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, GraphControllerBase *ctrl, const TString &name, UndoCommand *group) :
+#include "../graphcontroller.h"
+
+ChangeNodeProperty::ChangeNodeProperty(const Object::ObjectList &objects, const TString &property, const Variant &value, GraphController *ctrl, const TString &name, UndoCommand *group) :
         UndoCommand(name, group),
         m_value(value),
         m_property(property),

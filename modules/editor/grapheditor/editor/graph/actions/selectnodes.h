@@ -1,11 +1,13 @@
 #ifndef SELECTNODES_H
 #define SELECTNODES_H
 
-#include "../legacygraphcontroller.h"
+#include <editor/undostack.h>
+
+class GraphController;
 
 class SelectNodes : public UndoCommand {
 public:
-    SelectNodes(const std::list<int32_t> &nodes, const std::list<int32_t> &links, GraphControllerBase *ctrl, const TString &name = "Select Node", UndoCommand *parent = nullptr);
+    SelectNodes(const std::list<int32_t> &nodes, const std::list<int32_t> &links, GraphController *ctrl, const TString &name = "Select Node", UndoCommand *parent = nullptr);
 
     void undo() override;
     void redo() override;
@@ -14,7 +16,7 @@ private:
     std::list<int32_t> m_nodes;
     std::list<int32_t> m_links;
 
-    GraphControllerBase *m_controller;
+    GraphController *m_controller;
 
 };
 
