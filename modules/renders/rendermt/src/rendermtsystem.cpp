@@ -31,7 +31,6 @@
 
 #include "commandbuffermt.h"
 #include "wrappermt.h"
-#include "viewdelegate.h"
 
 #include <pipelinecontext.h>
 
