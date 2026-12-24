@@ -33,10 +33,6 @@ public:
 
     void update(World *world) override;
 
-#ifdef SHARED_DEFINE
-    QWindow *createRhiWindow(LegacyViewport *viewport) override;
-#endif
-
 private:
     int32_t m_target;
 

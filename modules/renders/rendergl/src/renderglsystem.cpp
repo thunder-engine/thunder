@@ -136,11 +136,3 @@ void RenderGLSystem::update(World *world) {
         RenderSystem::update(world);
     }
 }
-
-#if defined(SHARED_DEFINE)
-#include "editor/rhiwrapper.h"
-
-QWindow *RenderGLSystem::createRhiWindow(LegacyViewport *viewport) {
-    return createWindow(viewport);
-}
-#endif
