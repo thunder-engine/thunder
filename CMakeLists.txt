@@ -57,7 +57,7 @@ string(TIMESTAMP YEAR "%Y" UTC)
 
 # Set project properties
 set(COPYRIGHT_YEAR ${YEAR})
-set(RESOURCE_ROOT "${CMAKE_SOURCE_DIR}/worldeditor/bin/")
+set(RESOURCE_ROOT "${CMAKE_SOURCE_DIR}/studio/bin/")
 
 set(PREFIX "")
 set(LAUNCHER_PATH "launcher")
@@ -95,7 +95,6 @@ add_subdirectory(modules)
 add_subdirectory(modules/pcg)
 if(desktop)
     add_subdirectory(editor)
-    add_subdirectory(worldeditor)
     add_subdirectory(builder)
     add_subdirectory(tests)
     add_subdirectory(build)
