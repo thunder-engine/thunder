@@ -22,6 +22,8 @@
 
 #include <vector>
 
+#include "pluginmodel.h"
+
 class Button;
 class EditorSettings;
 class Frame;
@@ -55,6 +57,7 @@ private:
     Layout *m_groupLayout;
     PropertyBrowser *m_propertyBrowser;
     EditorSettings *m_settings;
+    PluginSettings m_pluginSettings;
     std::vector<Button *> m_groupButtons;
 };
 
