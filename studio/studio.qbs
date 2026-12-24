@@ -5,8 +5,8 @@ Project {
     property stringList srcFiles: [
         "src/**/*.cpp",
         "src/**/*.h",
-        //"res/icon.rc",
-        //"res/app-Info.plist"
+        "res/icon.rc",
+        "res/app-Info.plist"
     ]
 
     property stringList incPaths: [
@@ -40,7 +40,11 @@ Project {
         Depends { name: "editor" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
 
-        bundle.isBundle: false
+        property bool isBundle: qbs.targetOS.contains("darwin") && bundle.isBundle
+        bundle.infoPlist: ({
+            "NSHumanReadableCopyright": "(C) 2007-" + studio.COPYRIGHT_YEAR + " by " + studio.COMPANY_NAME
+        })
+        bundle.identifierPrefix: "org.thunderengine"
         cpp.defines: {
             var result = studio.defines
             result.push("SHARED_DEFINE")
@@ -73,6 +77,16 @@ Project {
             fileTagsFilter: product.type
             qbs.install: true
             qbs.installDir: studio.BIN_PATH + studio.bundle
+            qbs.installPrefix: studio.PREFIX
+        }
+
+        Group {
+            name: "MacOS Icon"
+            qbs.install: qbs.targetOS.contains("darwin")
+            files: [
+                "res/icons/thunder.icns",
+            ]
+            qbs.installDir: studio.BIN_PATH + studio.bundle + "/../Resources"
             qbs.installPrefix: studio.PREFIX
         }
     }
