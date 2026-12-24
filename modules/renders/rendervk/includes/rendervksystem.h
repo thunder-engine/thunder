@@ -25,7 +25,6 @@
 #include "surfacevk.h"
 
 class Engine;
-class LegacyViewport;
 
 class RenderVkSystem : public RenderSystem {
 public:
@@ -39,11 +38,6 @@ public:
     void setCurrentSurface(SurfaceVk &surface);
 
     static int32_t swapChainImageCount();
-
-#ifdef SHARED_DEFINE
-    QWindow *createRhiWindow(LegacyViewport *viewport) override;
-
-#endif
 
 private:
     Engine *m_engine;

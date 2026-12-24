@@ -22,11 +22,7 @@
 
 #include <set>
 
-#if defined(SHARED_DEFINE)
-#include <QDebug>
-
 VkDebugUtilsMessengerEXT s_debugMessenger;
-#endif
 
 static VkInstance s_instance;
 static VkPhysicalDevice s_physicalDevice = VK_NULL_HANDLE;
@@ -442,7 +438,7 @@ bool WrapperVk::checkDeviceExtensionSupport(VkPhysicalDevice device) {
 static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageType,
                                                     const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData, void *pUserData) {
 
-    qDebug() << "validation layer: " << pCallbackData->pMessage;
+    Log(Log::DBG) << "validation layer: " << pCallbackData->pMessage;
 
     return VK_FALSE;
 }
