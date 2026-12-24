@@ -28,22 +28,12 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
 endif()
 
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-        "converter/*.h"
-    )
-	
-    QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor
         engine-editor
         editor
-        Qt::Core
-        Qt::Gui
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
