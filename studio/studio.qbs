@@ -28,7 +28,7 @@ Project {
         "../thirdparty/next/inc/os"
     ]
 
-    Application {
+    QtGuiApplication {
         name: studio.STUDIO_NAME
         condition: studio.desktop
         files: studio.srcFiles

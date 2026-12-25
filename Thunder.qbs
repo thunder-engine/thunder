@@ -6,13 +6,12 @@ Project {
     id: thunder
 
     property string COMPANY_NAME: "ThunderEngine"
-    property string EDITOR_NAME: "WorldEditor"
     property string BUILDER_NAME: "Builder"
     property string STUDIO_NAME: "Studio"
 
     property string bundle: {
         if(qbs.targetOS.contains("darwin")) {
-            return EDITOR_NAME + ".app/Contents/MacOS/"
+            return STUDIO_NAME + ".app/Contents/MacOS/"
         }
         return ""
     }
@@ -80,7 +79,6 @@ Project {
     property stringList defines: {
         var result  = [
             "COMPANY_NAME=\"" + COMPANY_NAME + "\"",
-            "EDITOR_NAME=\"" + EDITOR_NAME + "\"",
             "STUDIO_NAME=\"" + STUDIO_NAME + "\"",
             "BUILDER_NAME=\"" + BUILDER_NAME + "\"",
             "SDK_VERSION=\"" + probe.SDK_VERSION + "\"",

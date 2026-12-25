@@ -159,7 +159,6 @@ bool MainWindow::closeRequested() {
     saveSession();
     return true;
 }
-
 bool MainWindow::create() {
     if(!Engine::init()) {
         return false;

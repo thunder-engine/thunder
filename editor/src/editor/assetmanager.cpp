@@ -139,7 +139,7 @@ void AssetManager::rescan() {
                          << Editor::project()->importPath() + "/" + gIndex;
                 m_force = true;
             }
-        } else if(!Engine::resourceSystem()->isBundleLoaded(EDITOR_NAME)) {
+        } else if(!Engine::resourceSystem()->isBundleLoaded(STUDIO_NAME)) {
             m_force |= !Engine::resourceSystem()->loadBundle(TString());
         }
         m_force |= update;
