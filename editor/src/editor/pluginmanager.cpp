@@ -153,7 +153,11 @@ void PluginManager::init(Engine *engine) {
 
     syncWhiteList();
 
-    loadPlugin((Editor::applicationDirPath() + "/uikit-editor" + gShared));
+    TString uikit = "/uikit-editor";
+#ifndef _WIN32
+    uikit = "/libuikit-editor";
+#endif
+    loadPlugin((Editor::applicationDirPath() + uikit + gShared));
     rescanPath((Editor::applicationDirPath() + "/plugins"));
 }
 
