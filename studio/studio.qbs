@@ -5,8 +5,8 @@ Project {
     property stringList srcFiles: [
         "src/**/*.cpp",
         "src/**/*.h",
-        //"res/icon.rc",
-        //"res/app-Info.plist"
+        "res/icon.rc",
+        "res/app-Info.plist"
     ]
 
     property stringList incPaths: [
@@ -28,7 +28,7 @@ Project {
         "../thirdparty/next/inc/os"
     ]
 
-    Application {
+    QtGuiApplication {
         name: studio.STUDIO_NAME
         condition: studio.desktop
         files: studio.srcFiles
@@ -40,7 +40,11 @@ Project {
         Depends { name: "editor" }
         Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
 
-        bundle.isBundle: false
+        property bool isBundle: qbs.targetOS.contains("darwin") && bundle.isBundle
+        bundle.infoPlist: ({
+            "NSHumanReadableCopyright": "(C) 2007-" + studio.COPYRIGHT_YEAR + " by " + studio.COMPANY_NAME
+        })
+        bundle.identifierPrefix: "org.thunderengine"
         cpp.defines: {
             var result = studio.defines
             result.push("SHARED_DEFINE")
@@ -69,10 +73,22 @@ Project {
         }
 
         Group {
-            name: "Install " + studio.BUILDER_NAME
-            fileTagsFilter: product.type
+            name: "Install " + studio.STUDIO_NAME
             qbs.install: true
-            qbs.installDir: studio.BIN_PATH + studio.bundle
+            qbs.installDir: studio.BIN_PATH
+            qbs.installPrefix: studio.PREFIX
+
+            fileTagsFilter: product.type
+            qbs.installSourceBase: product.buildDirectory
+        }
+
+        Group {
+            name: "MacOS Icon"
+            qbs.install: qbs.targetOS.contains("darwin")
+            files: [
+                "res/icons/thunder.icns",
+            ]
+            qbs.installDir: studio.BIN_PATH + studio.bundle + "/../Resources"
             qbs.installPrefix: studio.PREFIX
         }
     }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-project(assimp)
+project(assimp VERSION 1.0.0)
 
 # needed for config.h.in to work properly
 set(CMAKE_INCLUDE_CURRENT_DIR ON)

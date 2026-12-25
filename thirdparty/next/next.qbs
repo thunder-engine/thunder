@@ -12,31 +12,31 @@ Project {
     ]
 
     property stringList incPaths: {
-            var sources = [
-                "inc",
-                "inc/core",
-                "inc/math",
-                "inc/anim",
-                "inc/analytics",
-                "inc/network",
-                "inc/os",
-                "../ssl/include"
-            ];
-            if(qbs.targetOS.contains("linux")) {
-                // GTK include paths - these are standard locations on most Linux distributions
-                // For non-standard installations, users may need to adjust these paths
-                sources.push("/usr/include/gtk-3.0")
-                sources.push("/usr/include/glib-2.0")
-                sources.push("/usr/include/pango-1.0")
-                sources.push("/usr/include/atk-1.0")
-                sources.push("/usr/include/gdk-pixbuf-2.0")
-                sources.push("/usr/include/harfbuzz")
-                sources.push("/usr/include/cairo")
-                sources.push("/usr/lib/x86_64-linux-gnu/glib-2.0/include")
-            }
-
-            return sources;
+        var sources = [
+            "inc",
+            "inc/core",
+            "inc/math",
+            "inc/anim",
+            "inc/analytics",
+            "inc/network",
+            "inc/os",
+            "../ssl/include"
+        ];
+        if(qbs.targetOS.contains("linux")) {
+            // GTK include paths - these are standard locations on most Linux distributions
+            // For non-standard installations, users may need to adjust these paths
+            sources.push("/usr/include/gtk-3.0")
+            sources.push("/usr/include/glib-2.0")
+            sources.push("/usr/include/pango-1.0")
+            sources.push("/usr/include/atk-1.0")
+            sources.push("/usr/include/gdk-pixbuf-2.0")
+            sources.push("/usr/include/harfbuzz")
+            sources.push("/usr/include/cairo")
+            sources.push("/usr/lib/x86_64-linux-gnu/glib-2.0/include")
         }
+
+        return sources;
+    }
 
     DynamicLibrary {
         name: "next-editor"

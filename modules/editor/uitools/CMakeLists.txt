@@ -5,7 +5,8 @@ project(uitools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "editor/*.cpp"
-	"../../../thirdparty/pugixml/src/*.cpp"
+    "editor/generated/*.cpp"
+    "../../../thirdparty/pugixml/src/*.cpp"
 )
 
 set(${PROJECT_NAME}_incPaths
@@ -14,13 +15,13 @@ set(${PROJECT_NAME}_incPaths
     "../../../engine/includes/resources"
     "../../../engine/includes/components"
     "../../../editor/includes"
-	"../../../modules/uikit/includes"
-	"../../../modules/uikit/resources"
-	"../../../modules/uikit/components"
+    "../../../modules/uikit/includes"
+    "../../../modules/uikit/resources"
+    "../../../modules/uikit/components"
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
-	"../../../thirdparty/pugixml/src"
+    "../../../thirdparty/pugixml/src"
 )
 
 # This path is only needed on the BSDs
@@ -31,34 +32,14 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB ${PROJECT_NAME}_ui
-    "editor/*.ui"
-)
-
-set(RESOURCES
-    editor/uieditor.qrc
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "editor/*.h"
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor
         engine-editor
-		uikit-editor
+        uikit-editor
         editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

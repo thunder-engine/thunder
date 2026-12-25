@@ -6,3 +6,4 @@
 /build/*-Release
 /build/*-Debug
 /.continue/*
+/.qtcreator

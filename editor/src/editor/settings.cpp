@@ -16,6 +16,8 @@
 #include <standardpaths.h>
 #include <url.h>
 
+#define EDITOR_NAME "WorldEditor"
+
 namespace {
     const TString gType("type");
     const TString gValue("value");

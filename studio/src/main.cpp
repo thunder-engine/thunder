@@ -28,16 +28,15 @@
 #include <global.h>
 
 #include "main/mainwindow.h"
-
 int main(int argc, char *argv[]) {
     Engine::setOrganizationName(COMPANY_NAME);
-    Engine::setApplicationName(EDITOR_NAME);
+    Engine::setApplicationName(STUDIO_NAME);
     Engine::setApplicationVersion(TString(SDK_VERSION) + " rev " + REVISION);
     Log::setLogLevel(Log::DBG);
     File::setHandler(new EmbeddedFileHandler(new DefaultFileHandler));
 
     Engine engine;
-    Engine::resourceSystem()->loadBundle(EDITOR_NAME);
+    Engine::resourceSystem()->loadBundle(STUDIO_NAME);
     Editor::init(argc, argv);
 
     MainWindow window;
