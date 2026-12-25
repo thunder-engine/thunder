@@ -38,25 +38,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB ${PROJECT_NAME}_ui
-    "editor/*.ui"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-    "converter/functions/*.h"
-    "editor/*.h"
-)
-
-set( RESOURCES
-    shadergraph.qrc
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"
     -DEDITOR_NAME="${EDITOR_NAME}"
@@ -64,7 +45,7 @@ add_definitions (
 
 # Dynamic Library
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor
@@ -74,9 +55,6 @@ if (desktop)
         editor
         glsl
         spirvcross
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

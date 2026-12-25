@@ -54,7 +54,7 @@ if(desktop)
         enable_language(OBJCXX)
         target_sources(${PROJECT_NAME}-editor PRIVATE
             src/os/clipboard.mm
-            src/os/menubar.mm
+            src/os/nativemenubar.mm
             src/os/nativedragcursor.mm
             src/os/nativedragdrop.mm
             src/os/standardpaths.mm
