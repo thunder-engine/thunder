@@ -1,9 +1,9 @@
 <TRC>
-    <group prefix="/">
+	<group prefix="/">
 		<file>templates/StyleSheet.css</file>
-        <file>templates/UIDocument.ui</file>
-    </group>
+		<file>templates/UIDocument.ui</file>
+	</group>
 	<group prefix=".editor" convert="true">
-        <file>resources/ui.png</file>
+		<file>resources/ui.png</file>
 	</group>
 </TRC>
