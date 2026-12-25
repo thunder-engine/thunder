@@ -73,11 +73,13 @@ Project {
         }
 
         Group {
-            name: "Install " + studio.BUILDER_NAME
-            fileTagsFilter: product.type
+            name: "Install " + studio.STUDIO_NAME
             qbs.install: true
-            qbs.installDir: studio.BIN_PATH + studio.bundle
+            qbs.installDir: studio.BIN_PATH
             qbs.installPrefix: studio.PREFIX
+
+            fileTagsFilter: product.type
+            qbs.installSourceBase: product.buildDirectory
         }
 
         Group {
