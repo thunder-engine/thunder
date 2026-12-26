@@ -61,13 +61,7 @@ Project {
             }
             return paths
         }
-        cpp.dynamicLibraries: {
-            var libs = [ "ssl", "crypto" ]
-            if (qbs.targetOS.contains("windows")) {
-                libs.push("advapi32", "user32", "gdi32", "ws2_32", "crypt32")
-            }
-            return libs
-        }
+        cpp.dynamicLibraries: [ "ssl", "crypto" ]
         cpp.cxxLanguageVersion: editor.languageVersion
         cpp.cxxStandardLibrary: editor.standardLibrary
         cpp.minimumMacosVersion: editor.osxVersion
@@ -75,6 +69,23 @@ Project {
         Properties {
             condition: qbs.targetOS.contains("linux")
             cpp.rpaths: "$ORIGIN/../lib"
+        }
+
+        Properties {
+            condition: qbs.targetOS.contains("windows")
+            cpp.dynamicLibraries: outer.concat([
+                "Shell32", "Ws2_32", "Crypt32", "Advapi32", "User32", "Comctl32", "Ole32", "Uuid"
+            ])
+            cpp.libraryPaths: [ "../thirdparty/ssl/lib" ]
+        }
+
+        Properties {
+            condition: qbs.targetOS.contains("darwin")
+            cpp.sonamePrefix: "@executable_path"
+            cpp.objcxxFlags: outer.concat(["-fblocks"])
+            cpp.dynamicLibraries: outer.concat(["objc"])
+            cpp.libraryPaths: [ "/opt/homebrew/opt/openssl/lib" ]
+            cpp.weakFrameworks: ["Foundation", "AppKit"]
         }
 
         Properties {
