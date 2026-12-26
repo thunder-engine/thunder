@@ -54,7 +54,13 @@ Project {
             return result
         }
         cpp.includePaths: editor.incPaths
-        cpp.libraryPaths: [ "../thirdparty/ssl/lib" ]
+        cpp.libraryPaths: {
+            var paths = []
+            if (qbs.targetOS.contains("windows")) {
+                paths.push("../thirdparty/ssl/lib")
+            }
+            return paths
+        }
         cpp.dynamicLibraries: {
             var libs = [ "ssl", "crypto" ]
             if (qbs.targetOS.contains("windows")) {
