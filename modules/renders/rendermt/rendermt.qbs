@@ -24,19 +24,12 @@ Project {
     DynamicLibrary {
         name: "rendermt-editor"
         condition: rendermt.desktop && qbs.targetOS.contains("darwin")
-        files: {
-            var sources = srcFiles
-            sources.push("src/editor/*.cpp")
-            sources.push("src/editor/*.mm")
-            sources.push("includes/editor/*.h")
-            return sources
-        }
+        files: srcFiles
         Depends { name: "cpp" }
         Depends { name: "bundle" }
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]
@@ -46,6 +39,7 @@ Project {
         cpp.minimumMacosVersion: rendermt.osxVersion
         cpp.sonamePrefix: "@executable_path/plugins"
         cpp.weakFrameworks: ["Metal", "MetalKit"]
+        cpp.frameworks: ["Foundation", "AppKit"]
         cpp.objcFlags: ["-fmodules", "-fcxx-modules"]
         cpp.objcxxFlags: ["-fmodules", "-fcxx-modules"]
 

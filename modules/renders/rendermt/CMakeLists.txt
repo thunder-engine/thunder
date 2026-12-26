@@ -25,23 +25,13 @@ if(APPLE)
 
 # Dynamic Library
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-        "includes/editor/*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
-        ${MOC_SRCS}
     )
 
     set(${PROJECT_NAME}_libs
         next-editor
         engine-editor
-        Qt::Core
-        Qt::Widgets
     )
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_libs})
