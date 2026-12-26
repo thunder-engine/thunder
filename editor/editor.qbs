@@ -55,7 +55,13 @@ Project {
         }
         cpp.includePaths: editor.incPaths
         cpp.libraryPaths: [ "../thirdparty/ssl/lib" ]
-        cpp.dynamicLibraries: [ "ssl", "crypto", "advapi32", "user32", "gdi32", "ws2_32", "crypt32" ]
+        cpp.dynamicLibraries: {
+            var libs = [ "ssl", "crypto" ]
+            if (qbs.targetOS.contains("windows")) {
+                libs.push("advapi32", "user32", "gdi32", "ws2_32", "crypt32")
+            }
+            return libs
+        }
         cpp.cxxLanguageVersion: editor.languageVersion
         cpp.cxxStandardLibrary: editor.standardLibrary
         cpp.minimumMacosVersion: editor.osxVersion
