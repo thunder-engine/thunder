@@ -24,7 +24,7 @@ Project {
         "../thirdparty/pugixml/src"
     ]
 
-    QtApplication {
+    Application {
         name: builder.BUILDER_NAME
         condition: builder.desktop
         files: builder.srcFiles
@@ -36,7 +36,6 @@ Project {
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
 
         bundle.isBundle: false
 

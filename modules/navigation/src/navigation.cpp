@@ -24,8 +24,6 @@
 #ifdef SHARED_DEFINE
 #include "editor/navigationpanel.h"
 #include "editor/property/agenttypeedit.h"
-#include "legacyeditor/navigationpanel.h"
-#include "legacyeditor/property/agenttypeedit.h"
 
 Module *moduleCreate(Engine *engine) {
     return new Navigation(engine);
@@ -44,9 +42,7 @@ static const char *meta = \
     "   \"objects\": {"
     "       \"NavigationSystem\": \"system\","
     "       \"NavigationPanel\": \"gadget\","
-    "       \"AgentTypeEdit\": \"property\","
-    "       \"LegacyNavigationPanel\": \"legacygadget\","
-    "       \"LegacyAgentTypeEdit\": \"legacyproperty\""
+    "       \"AgentTypeEdit\": \"property\""
     "   },"
     "   \"components\": ["
     "       \"NavMeshAgent\","
@@ -99,15 +95,6 @@ void *Navigation::getObject(const char *name) {
     }
     if(strcmp(name, "AgentTypeEdit") == 0) {
         return new AgentTypePropertyEdit();
-    }
-    if(strcmp(name, "LegacyNavigationPanel") == 0) {
-        if(m_panel == nullptr) {
-            m_panel = new LegacyNavigationPanel();
-        }
-        return m_panel;
-    }
-    if(strcmp(name, "LegacyAgentTypeEdit") == 0) {
-        return new LegacyAgentTypeEdit();
     }
 #endif
     return nullptr;

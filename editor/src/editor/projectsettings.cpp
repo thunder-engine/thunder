@@ -28,7 +28,6 @@
 
 #include "editor/assetmanager.h"
 #include "editor/nativecodebuilder.h"
-#include "editor/editorplatform.h"
 #include "editor/pluginmanager.h"
 
 namespace {

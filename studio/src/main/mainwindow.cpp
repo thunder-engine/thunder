@@ -26,7 +26,6 @@
 #include <editor/nativecodebuilder.h>
 #include <editor/settings.h>
 
-#include <editor/editorplatform.h>
 #include <systems/rendersystem.h>
 
 #include <file.h>
@@ -245,10 +244,7 @@ void MainWindow::onOpenProject(const TString &path) {
     // Read settings early for converters
     Editor::settings()->registerValue(TString("ToolWindowState"), Variant(VariantMap()));
     Editor::settings()->loadSettings();
-    
-    // Инициализируем систему документов после открытия проекта
-    // (редакторы будут созданы с учётом кастомных функций проекта)
-    Editor::initDocumentSystem(false);
+    Editor::initDocumentSystem();
     
     initProjectUI();
 

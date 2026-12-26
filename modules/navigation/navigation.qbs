@@ -44,13 +44,7 @@ Project {
             "editor/*.cpp",
             "editor/*.h",
             "editor/property/*.cpp",
-            "editor/property/*.h",
-            "legacyeditor/*.cpp",
-            "legacyeditor/*.h",
-            "legacyeditor/*.ui",
-            "legacyeditor/property/*.cpp",
-            "legacyeditor/property/*.h",
-            "legacyeditor/property/*.ui"
+            "editor/property/*.h"
         ].concat(navigation.srcFiles)
         Depends { name: "cpp" }
         Depends { name: "bundle" }
@@ -59,7 +53,6 @@ Project {
         Depends { name: "bullet-editor" }
         Depends { name: "editor" }
         Depends { name: "uikit-editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE", "NAVIGATION_LIBRARY"]

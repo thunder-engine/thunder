@@ -30,7 +30,8 @@ Project {
         files: {
             var sources = srcFiles
             sources.push("src/converters/*.cpp")
-            sources.push("src/converters/*.qrc")
+            sources.push("src/converters/*.trc")
+            sources.push("src/converters/generated/*.cpp")
             sources.push("includes/converters/*.h")
             return sources
         }
@@ -39,7 +40,6 @@ Project {
         Depends { name: "next-editor" }
         Depends { name: "engine-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui"]; }
         bundle.isBundle: false
 
         cpp.defines: ["SHARED_DEFINE"]

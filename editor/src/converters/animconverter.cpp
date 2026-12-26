@@ -42,7 +42,6 @@ void AnimConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/anim.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Animation");
     }
 }

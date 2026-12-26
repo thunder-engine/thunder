@@ -58,9 +58,6 @@ if(desktop)
         minizip
         pugixml
         editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${BUILDER_NAME} PRIVATE

@@ -5,7 +5,7 @@ Project {
     property stringList srcFiles: [
         "src/**/*.cpp",
         "src/*.h",
-        "editor.qrc",
+        "editor.trc",
         "generated/*.cpp"
     ]
 
@@ -28,6 +28,7 @@ Project {
         "../thirdparty/pugixml/src",
         "../thirdparty/spirvcross/src",
         "../thirdparty/glsl",
+        "../thirdparty/ssl/include",
         "src/utils"
     ]
 
@@ -44,7 +45,6 @@ Project {
         Depends { name: "zlib-editor" }
         Depends { name: "glsl" }
         Depends { name: "spirvcross" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets", "svg"]; }
         bundle.isBundle: false
 
         cpp.defines: {
@@ -54,8 +54,8 @@ Project {
             return result
         }
         cpp.includePaths: editor.incPaths
-        cpp.libraryPaths: [ ]
-        cpp.dynamicLibraries: [ ]
+        cpp.libraryPaths: [ "../thirdparty/ssl/lib" ]
+        cpp.dynamicLibraries: [ "ssl", "crypto", "advapi32", "user32", "gdi32", "ws2_32", "crypt32" ]
         cpp.cxxLanguageVersion: editor.languageVersion
         cpp.cxxStandardLibrary: editor.standardLibrary
         cpp.minimumMacosVersion: editor.osxVersion

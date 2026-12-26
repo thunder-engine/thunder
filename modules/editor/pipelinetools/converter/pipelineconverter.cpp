@@ -23,7 +23,6 @@ void PipelineConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/pipeline.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Pipeline");
     }
 }

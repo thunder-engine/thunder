@@ -18,18 +18,18 @@
 #ifndef GRIDRENDER_H
 #define GRIDRENDER_H
 
-#include "pipelinetask.h"
-#include "pipelinecontext.h"
-#include "commandbuffer.h"
+#include <pipelinetask.h>
+#include <pipelinecontext.h>
+#include <commandbuffer.h>
 
-#include "camera.h"
-#include "transform.h"
+#include <camera.h>
+#include <transform.h>
 
-#include "rendertarget.h"
+#include <rendertarget.h>
 
 #include "editor/editorsettings.h"
 
-#include "../legacycameracontroller.h"
+#include "../cameracontroller.h"
 
 namespace {
     const char *gGridColor("Viewport/Grid/Color");
@@ -69,7 +69,7 @@ public:
         loadSettings();
     }
 
-    void setController(CameraControllerCore *ctrl) {
+    void setController(CameraController *ctrl) {
         m_controller = ctrl;
     }
 
@@ -138,23 +138,23 @@ private:
             planeScale = Vector3(height * camera->ratio(), height, 1.0f);
 
             float depth = camera->farPlane() * 0.5f;
-            LegacyCameraController::Axis axis = LegacyCameraController::Axis::Z;
+            CameraController::Axis axis = CameraController::Axis::Z;
             if(m_controller) {
                 axis = m_controller->gridAxis();
             }
 
             switch(axis) {
-                case LegacyCameraController::Axis::X: {
+                case CameraController::Axis::X: {
                     rot = Quaternion(Vector3(0, 1, 0), 90.0f);
                     pos = Vector3(cam.x/* + ((side == LegacyCameraController::ViewSide::VIEW_LEFT) ? depth : -depth)*/, cam.y, cam.z);
                     orientation = ZY;
                 } break;
-                case LegacyCameraController::Axis::Y: {
+                case CameraController::Axis::Y: {
                     rot = Quaternion(Vector3(1, 0, 0), 90.0f);
                     pos = Vector3(cam.x, cam.y/* + ((side == LegacyCameraController::ViewSide::VIEW_TOP) ? -depth : depth)*/, cam.z);
                     orientation = XZ;
                 } break;
-                case LegacyCameraController::Axis::Z: {
+                case CameraController::Axis::Z: {
                     rot = Quaternion();
                     pos = Vector3(cam.x, cam.y, cam.z/* + ((side == LegacyCameraController::ViewSide::VIEW_FRONT) ? -depth : depth)*/);
                     orientation = XY;
@@ -211,7 +211,7 @@ private:
 private:
     Vector4 m_gridColor;
 
-    CameraControllerCore *m_controller;
+    CameraController *m_controller;
 
     RenderTarget *m_resultTarget;
 

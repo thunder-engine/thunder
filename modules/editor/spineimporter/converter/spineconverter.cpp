@@ -54,7 +54,6 @@ void SpineConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/images/spine.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Spine");
     }
 }

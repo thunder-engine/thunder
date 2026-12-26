@@ -193,17 +193,11 @@ void AssimpConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/prefab.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Prefab");
     }
 
-    AssetConverterSettings::setDefaultImagePath(MetaType::name<AnimationClip>(), ":/Style/styles/dark/images/anim.svg");
     AssetConverterSettings::setDocumentIconPath(MetaType::name<AnimationClip>(), ".editor/documents.png/Animation");
-
-    AssetConverterSettings::setDefaultImagePath(MetaType::name<Pose>(), ":/Style/styles/dark/images/pose.svg");
     AssetConverterSettings::setDocumentIconPath(MetaType::name<Pose>(), ".editor/documents.png/Pose");
-
-    AssetConverterSettings::setDefaultImagePath(MetaType::name<Mesh>(), ":/Style/styles/dark/images/mesh.svg");
     AssetConverterSettings::setDocumentIconPath(MetaType::name<Mesh>(), ".editor/documents.png/Mesh");
 }
 

@@ -71,9 +71,6 @@ if (desktop)
         editor
         basisu
         uikit-editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

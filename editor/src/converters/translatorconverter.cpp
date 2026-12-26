@@ -17,7 +17,7 @@
 */
 #include "converters/translatorconverter.h"
 
-#include <QFile>
+#include <file.h>
 
 #define FORMAT_VERSION 1
 
@@ -33,14 +33,13 @@ void TranslatorConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/l10n.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/L10N");
     }
 }
 
 AssetConverter::ReturnCode TranslatorConverter::convertFile(AssetConverterSettings *settings) {
-    QFile src(settings->source().data());
-    if(src.open(QFile::ReadOnly)) {
+    File src(settings->source());
+    if(src.open(File::Read)) {
         Translator *loc = Engine::loadResource<Translator>(settings->destination());
         if(loc == nullptr) {
             loc = Engine::objectCreate<Translator>(settings->destination());
@@ -56,10 +55,15 @@ AssetConverter::ReturnCode TranslatorConverter::convertFile(AssetConverterSettin
             Engine::replaceUUID(loc, uuid);
         }
 
-        while(!src.atEnd()) {
-            QByteArray line = src.readLine();
-            auto split = line.split(';');
-            loc->setPair(split.first().constData(), split.last().constData());
+        TString content(src.readAll());
+        StringList lines = content.split('\n');
+        for(const TString &line : lines) {
+            if(!line.isEmpty()) {
+                StringList split = line.split(';');
+                if(split.size() >= 2) {
+                    loc->setPair(split.front(), split.back());
+                }
+            }
         }
         src.close();
 

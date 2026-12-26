@@ -1,0 +1,6 @@
+<TRC>
+    <group prefix="/">
+        <file alias="builder/Behaviour.txt">Behaviour.txt</file>
+	<file alias="builder/AngelBehaviour.as">AngelBehaviour.as</file>
+    </group>
+</TRC>

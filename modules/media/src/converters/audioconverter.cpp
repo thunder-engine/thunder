@@ -85,7 +85,6 @@ void AudioConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/audio.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Audio");
     }
 }

@@ -45,9 +45,7 @@ namespace {
     const char *gGridAxis("gridAxis");
 }
 
-CameraController::CameraController() = default;
-
-CameraControllerCore::CameraControllerCore() :
+CameraController::CameraController() :
         m_activeCamera(nullptr),
         m_activeRootObject(nullptr),
         m_gridAxis(Axis::X),
@@ -71,7 +69,7 @@ CameraControllerCore::CameraControllerCore() :
     resetCamera();
 }
 
-void CameraControllerCore::drawHandles() {
+void CameraController::drawHandles() {
     if(m_activeRootObject) {
         drawHelpers(m_activeRootObject, false);
 
@@ -81,19 +79,19 @@ void CameraControllerCore::drawHandles() {
     }
 }
 
-void CameraControllerCore::resize(int32_t width, int32_t height) {
+void CameraController::resize(int32_t width, int32_t height) {
     m_screenSize = Vector2(width, height);
 }
 
-Object::ObjectList CameraControllerCore::selected() {
+Object::ObjectList CameraController::selected() {
     return Object::ObjectList();
 }
 
-void CameraControllerCore::select(Object &object) {
+void CameraController::select(Object &object) {
     A_UNUSED(object);
 }
 
-void CameraControllerCore::update() {
+void CameraController::update() {
     const bool modifierPressed =
             Input::isKey(Input::KEY_LEFT_SHIFT) || Input::isKey(Input::KEY_RIGHT_SHIFT) ||
             Input::isKey(Input::KEY_LEFT_CONTROL) || Input::isKey(Input::KEY_RIGHT_CONTROL) ||
@@ -180,7 +178,7 @@ void CameraControllerCore::update() {
     }
 }
 
-void CameraControllerCore::move() {
+void CameraController::move() {
     // Linear movements
     if(m_activeCamera) {
         Transform *t = m_activeCamera->transform();
@@ -228,11 +226,11 @@ void CameraControllerCore::move() {
     }
 }
 
-void CameraControllerCore::onOrthographic(bool flag) {
+void CameraController::onOrthographic(bool flag) {
     m_activeCamera->setOrthographic(flag);
 }
 
-void CameraControllerCore::doRotation(const Vector3 &rotation) {
+void CameraController::doRotation(const Vector3 &rotation) {
     CameraData &data = m_cameras[m_currentCamera];
     data.rotation = rotation;
     data.focalDistance = m_activeCamera->focalDistance();
@@ -242,7 +240,7 @@ void CameraControllerCore::doRotation(const Vector3 &rotation) {
     m_transferProgress = 0.0f;
 }
 
-void CameraControllerCore::activateCamera(int index, bool force) {
+void CameraController::activateCamera(int index, bool force) {
     if(index < m_cameras.size()) {
         if(m_currentCamera >= 0 && !force) {
             CameraData &data = m_cameras[m_currentCamera];
@@ -272,7 +270,7 @@ void CameraControllerCore::activateCamera(int index, bool force) {
     }
 }
 
-void CameraControllerCore::resetCamera() {
+void CameraController::resetCamera() {
     float dist = 10.0f;
 
     Vector3 rotation(-30.0f,-45.0f, 0.0f);
@@ -295,7 +293,7 @@ void CameraControllerCore::resetCamera() {
     m_activeCamera->setOrthographic(m_cameras[m_currentCamera].ortho);
 }
 
-void CameraControllerCore::setFocusOn(Actor *actor, float &bottom) {
+void CameraController::setFocusOn(Actor *actor, float &bottom) {
     bottom = 0.0f;
     if(actor) {
         AABBox bb(Vector3(FLT_MAX), Vector3(-FLT_MAX));
@@ -335,7 +333,7 @@ void CameraControllerCore::setFocusOn(Actor *actor, float &bottom) {
     }
 }
 
-void CameraControllerCore::cameraZoom(float delta) {
+void CameraController::cameraZoom(float delta) {
     if(m_activeCamera) {
         if(m_activeCamera->orthographic()) {
             float size = m_cameras[m_currentCamera].orthoSize;
@@ -359,7 +357,7 @@ void CameraControllerCore::cameraZoom(float delta) {
     }
 }
 
-void CameraControllerCore::cameraRotate(const Vector3 &delta) {
+void CameraController::cameraRotate(const Vector3 &delta) {
     Transform *t = m_activeCamera->transform();
     Vector3 euler = t->rotation() - delta;
 
@@ -373,12 +371,12 @@ void CameraControllerCore::cameraRotate(const Vector3 &delta) {
     t->setRotation(euler);
 }
 
-void CameraControllerCore::cameraMove(const Vector3 &delta) {
+void CameraController::cameraMove(const Vector3 &delta) {
     Transform *t = m_activeCamera->transform();
     t->setPosition(t->position() - delta * ((m_activeCamera->orthographic()) ? m_activeCamera->orthoSize() : m_activeCamera->focalDistance()));
 }
 
-void CameraControllerCore::restoreState(const VariantMap &state) {
+void CameraController::restoreState(const VariantMap &state) {
     if(m_activeCamera) {
         int currentCamera = 0;
 
@@ -447,7 +445,7 @@ void CameraControllerCore::restoreState(const VariantMap &state) {
     }
 }
 
-VariantMap CameraControllerCore::saveState() {
+VariantMap CameraController::saveState() {
     VariantMap result;
     if(m_activeCamera) {
         result[gGridAxis] = static_cast<int>(m_gridAxis);
@@ -479,15 +477,15 @@ VariantMap CameraControllerCore::saveState() {
     return result;
 }
 
-void CameraControllerCore::setActiveRootObject(Object *object) {
+void CameraController::setActiveRootObject(Object *object) {
     m_activeRootObject = object;
 }
 
-void CameraControllerCore::setZoomLimits(const Vector2 &limit) {
+void CameraController::setZoomLimits(const Vector2 &limit) {
     m_zoomLimit = limit;
 }
 
-void CameraControllerCore::drawHelpers(Object *object, bool selected) {
+void CameraController::drawHelpers(Object *object, bool selected) {
     if(object == nullptr) {
         return;
     }

@@ -18,17 +18,17 @@
 #ifndef OUTLINERENDER_H
 #define OUTLINERENDER_H
 
-#include "pipelinetask.h"
-#include "pipelinecontext.h"
-#include "commandbuffer.h"
+#include <pipelinetask.h>
+#include <pipelinecontext.h>
+#include <commandbuffer.h>
 
-#include "rendertarget.h"
+#include <rendertarget.h>
 
-#include "renderable.h"
+#include <renderable.h>
 
 #include "editor/editorsettings.h"
 
-#include "../legacycameracontroller.h"
+#include "../cameracontroller.h"
 
 namespace {
     const char *gOutlineWidth("Viewport/Outline/Width");
@@ -86,7 +86,7 @@ public:
         }
     }
 
-    void setController(CameraControllerCore *controller) {
+    void setController(CameraController *controller) {
         m_controller = controller;
     }
 
@@ -154,7 +154,7 @@ protected:
 
     MaterialInstance *m_combineMaterial;
 
-    CameraControllerCore *m_controller;
+    CameraController *m_controller;
 
     float m_width;
 

@@ -20,9 +20,6 @@
 
 #include <cstdint>
 
-#include <QString>
-#include <QVariant>
-
 #include <editor.h>
 #include <variant.h>
 
@@ -37,8 +34,6 @@ public:
         bool fullScreen = false;
     };
 
-    static QVariant qtValue(const QString &key, const QVariant &defaultValue);
-    static void setQtValue(const QString &key, const QVariant &value);
     static Variant value(const TString &key, const Variant &defaultValue = Variant());
     static void setValue(const TString &key, const Variant &value);
 

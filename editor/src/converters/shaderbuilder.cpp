@@ -21,8 +21,6 @@
 #include "../../config.h"
 #include "../utils/spirvconverter.h"
 
-#include <QFile>
-
 #include <algorithm>
 #include <regex>
 #include <sstream>
@@ -159,9 +157,14 @@ ShaderBuilderSettings::Rhi ShaderBuilder::currentRhi() {
 
     static ShaderBuilderSettings::Rhi rhi = ShaderBuilderSettings::Rhi::Invalid;
     if(rhi == ShaderBuilderSettings::Rhi::Invalid) {
-        if(qEnvironmentVariableIsSet(qPrintable(gRhi))) {
-            rhi = rhiMap[qEnvironmentVariable(qPrintable(gRhi)).toStdString()];
-        } else {
+        const char *envValue = std::getenv(gRhi);
+        if(envValue) {
+            auto it = rhiMap.find(TString(envValue));
+            if(it != rhiMap.end()) {
+                rhi = it->second;
+            }
+        }
+        if(rhi == ShaderBuilderSettings::Rhi::Invalid) {
             rhi = ShaderBuilderSettings::Rhi::OpenGL;
         }
     }
@@ -1190,7 +1193,6 @@ void ShaderBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/material.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Material");
     }
 }
@@ -1209,13 +1211,6 @@ TString ShaderBuilder::loadIncludes(const TString &path, const TString &define, 
             TString result = loadShader(fp.readAll(), define, pragmas);
             fp.close();
             return result;
-        } else {
-            QFile file(str.data());
-            if(file.open(QFile::ReadOnly | QFile::Text)) {
-                TString result = loadShader(file.readAll().toStdString(), define, pragmas);
-                file.close();
-                return result;
-            }
         }
     }
 

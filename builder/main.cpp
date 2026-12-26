@@ -15,8 +15,6 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
-#include <QCoreApplication>
-
 #include <algorithm>
 #include <cctype>
 #include <iostream>
@@ -35,7 +33,9 @@
 #include <editor/pluginmanager.h>
 #include <editor/projectsettings.h>
 #include <editor/editorsettings.h>
-#include <editor/editorplatform.h>
+
+#include <adapters/handlers/embeddedfilehandler.h>
+#include <adapters/handlers/defaultfilehandler.h>
 
 #include "builder.h"
 #include "rcc.h"
@@ -173,20 +173,15 @@ int main(int argc, char *argv[]) {
     if(parseResult != 0) {
         return parseResult < 0 ? 1 : 0;
     }
-
-    QCoreApplication a(argc, argv);
-
-    QCoreApplication::setOrganizationName(COMPANY_NAME);
-    QCoreApplication::setApplicationName(BUILDER_NAME);
-    QCoreApplication::setApplicationVersion(SDK_VERSION);
-    Log::setLogLevel(Log::DBG);
-
     Engine::setOrganizationName(COMPANY_NAME);
     Engine::setApplicationName(BUILDER_NAME);
     Engine::setApplicationVersion(TString(SDK_VERSION) + " rev " + REVISION);
 
+    Log::setLogLevel(Log::DBG);
+    File::setHandler(new EmbeddedFileHandler(new DefaultFileHandler));
+
+
     Engine engine;
-    Engine::setPlatformAdaptor(&EditorPlatform::instance());
 
     Builder *builder = new Builder();
     Log::addHandler(builder);

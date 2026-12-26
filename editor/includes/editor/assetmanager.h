@@ -45,6 +45,8 @@ public:
 
     void init();
 
+    void setImportPath(const TString &path);
+
     void rescan();
 
     TString assetTypeName(const TString &source);

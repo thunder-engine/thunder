@@ -26,7 +26,7 @@
 #include <editor/assetmanager.h>
 #include <editor/assetconverter.h>
 #include <editor/nativecodebuilder.h>
-#include <editor/editorplatform.h>
+
 
 #include <compat/zip.h>
 
@@ -232,7 +232,7 @@ void Builder::setPlatform(const TString &platform) {
         if(!platform.isEmpty()) {
             project->setCurrentPlatform(platform);
         }
-        EditorPlatform::instance().setImportPath(project->importPath());
+        Editor::assets()->setImportPath(project->importPath());
         rescanAssets();
         pollImport();
         return;
@@ -251,7 +251,7 @@ void Builder::setPlatform(const TString &platform) {
 
     if(!m_platformsToBuild.empty()) {
         project->setCurrentPlatform(m_platformsToBuild.top());
-        EditorPlatform::instance().setImportPath(Editor::project()->importPath());
+        Editor::assets()->setImportPath(Editor::project()->importPath());
         m_platformsToBuild.pop();
 
         if(project->currentPlatformName() != "bundle") {
@@ -371,7 +371,7 @@ void Builder::packageAssets() {
 
     if(!m_platformsToBuild.empty()) {
         project->setCurrentPlatform(m_platformsToBuild.top());
-        EditorPlatform::instance().setImportPath(Editor::project()->importPath());
+        Editor::assets()->setImportPath(Editor::project()->importPath());
         m_platformsToBuild.pop();
         rescanAssets();
         pollImport();
@@ -485,7 +485,7 @@ void Builder::onBuildSuccessful(bool buildResult) {
 
         if(!m_platformsToBuild.empty()) {
             project->setCurrentPlatform(m_platformsToBuild.top());
-            EditorPlatform::instance().setImportPath(Editor::project()->importPath());
+            Editor::assets()->setImportPath(Editor::project()->importPath());
             m_platformsToBuild.pop();
             rescanAssets();
             pollImport();

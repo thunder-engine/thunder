@@ -126,8 +126,6 @@ public:
 
     void setDirectory();
 
-    static void setDefaultImagePath(const TString &type, const TString &path);
-
     // signals
     void updated();
 
@@ -140,8 +138,6 @@ protected:
     void solveUuid(const TString &from, const TString &to);
 
     virtual TString propertyAllias(const TString &name) const;
-
-    static TString defaultImagePath(const TString &type);
 
     void setVersion(uint32_t version);
 
@@ -162,7 +158,6 @@ protected:
 
     std::list<std::pair<TString, TString>> m_changedUuids;
 
-    static std::map<TString, TString> m_defaultImages;
     static std::map<TString, TString> m_defaultIcons;
 
     AssetConverter *m_converter;
