@@ -281,8 +281,7 @@ jobs:
         
     - name: Install Qt
       run: |
-        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase)" >> $GITHUB_ENV
-        ./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QTCREATOR_VERSION} qtcreator
+        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase qt5compat qtsvg qtimageformats qttools)" >> $GITHUB_ENV
 
     - name: Install Qbs
       run: |
