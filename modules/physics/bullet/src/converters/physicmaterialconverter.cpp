@@ -39,7 +39,6 @@ void PhysicMaterialConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/fixture.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Fixture");
     }
 }

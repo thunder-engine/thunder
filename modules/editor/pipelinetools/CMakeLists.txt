@@ -65,9 +65,6 @@ if (desktop)
         engine-editor
         graph-editor
         editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

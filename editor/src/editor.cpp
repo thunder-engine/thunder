@@ -21,10 +21,6 @@
 #include "editorsettings.h"
 #include "pluginmanager.h"
 
-#include "legacydocumentmodel.h"
-#include "editor/legacyeditorgadget.h"
-#include "editor/legacyasseteditor.h"
-
 #include "editor/editorgadget.h"
 #include "editor/asseteditor.h"
 #include "editor/documentmodel.h"
@@ -51,11 +47,8 @@
     opened asset editors.
 */
 
-std::list<LegacyEditorGadget *> Editor::s_legacyGadgets;
 std::list<EditorGadget *> Editor::s_gadgets;
 
-LegacyAssetEditor *Editor::s_legacyCurrentEditor = nullptr;
-LegacyDocumentModel *Editor::s_legacyDocumentModel = nullptr;
 AssetEditor *Editor::s_currentEditor = nullptr;
 DocumentModel *Editor::s_documentModel = nullptr;
 
@@ -83,21 +76,13 @@ void Editor::init(int argc, char *argv[]) {
     Editor::plugins()->init(&Engine::instance());
 }
 
-void Editor::initDocumentSystem(bool useLegacy) {
-    if(useLegacy) {
-        s_legacyDocumentModel = new LegacyDocumentModel;
-
-        for(auto &it : Editor::plugins()->extensions("legacygadget")) {
-            addGadget(reinterpret_cast<LegacyEditorGadget *>(Editor::plugins()->getPluginObject(it)));
-        }
-    } else {
-        s_documentModel = new DocumentModel;
-        for(auto &it : Editor::plugins()->extensions("editor")) {
-            addEditor(reinterpret_cast<AssetEditor *>(Editor::plugins()->getPluginObject(it)));
-        }
-        for(auto &it : Editor::plugins()->extensions("gadget")) {
-            addGadget(reinterpret_cast<EditorGadget *>(Editor::plugins()->getPluginObject(it)));
-        }
+void Editor::initDocumentSystem() {
+    s_documentModel = new DocumentModel;
+    for(auto &it : Editor::plugins()->extensions("editor")) {
+        addEditor(reinterpret_cast<AssetEditor *>(Editor::plugins()->getPluginObject(it)));
+    }
+    for(auto &it : Editor::plugins()->extensions("gadget")) {
+        addGadget(reinterpret_cast<EditorGadget *>(Editor::plugins()->getPluginObject(it)));
     }
 }
 
@@ -105,11 +90,6 @@ void Editor::backup() {
     if(s_documentModel) {
         for(AssetEditor *editor : s_documentModel->documents()) {
             editor->backup();
-        }
-    }
-    if(s_legacyDocumentModel) {
-        for(auto it : s_legacyDocumentModel->documents()) {
-            it->backup();
         }
     }
 }
@@ -120,11 +100,6 @@ void Editor::restore() {
             editor->restore();
         }
     }
-    if(s_legacyDocumentModel) {
-        for(auto it : s_legacyDocumentModel->documents()) {
-            it->restore();
-        }
-    }
 }
 
 void Editor::addEditor(AssetEditor *editor) {
@@ -133,27 +108,14 @@ void Editor::addEditor(AssetEditor *editor) {
     }
 }
 
-void Editor::addEditor(LegacyAssetEditor *editor) {
-    if(s_legacyDocumentModel) {
-        s_legacyDocumentModel->addEditor(editor);
-    }
-}
-
 bool Editor::closeEditor(AssetEditor *editor) {
     if(!s_documentModel || !s_documentModel->closeFile(editor)) {
         return false;
     }
     if(s_currentEditor == editor) {
-        setCurrentEditor(static_cast<LegacyAssetEditor *>(nullptr));
-        setCurrentEditor(static_cast<AssetEditor *>(nullptr));
+        setCurrentEditor(nullptr);
     }
     return true;
-}
-
-void Editor::closeEditor(LegacyAssetEditor *editor) {
-    if(s_legacyDocumentModel) {
-        s_legacyDocumentModel->closeFile(editor);
-    }
 }
 
 AssetEditor *Editor::openAssetFile(const TString &path) {
@@ -162,13 +124,6 @@ AssetEditor *Editor::openAssetFile(const TString &path) {
         setCurrentEditor(editor);
     }
     return editor;
-}
-
-LegacyAssetEditor *Editor::legacyOpenFile(const TString &path) {
-    if(s_legacyDocumentModel) {
-        return s_legacyDocumentModel->openFile(path);
-    }
-    return nullptr;
 }
 
 AssetEditor *Editor::currentEditor() {
@@ -191,26 +146,8 @@ void Editor::setCurrentEditor(AssetEditor *editor) {
     }
 }
 
-LegacyAssetEditor *Editor::legacyCurrentEditor() {
-    return s_legacyCurrentEditor;
-}
-
-void Editor::setCurrentEditor(LegacyAssetEditor *editor) {
-    s_legacyCurrentEditor = editor;
-    foreach(LegacyEditorGadget *it, s_legacyGadgets) {
-        it->setCurrentEditor(editor);
-    }
-}
-
 std::list<AssetEditor *> Editor::documents() {
     return s_documentModel ? s_documentModel->documents() : std::list<AssetEditor *>();
-}
-
-std::list<LegacyAssetEditor *> Editor::legacyDocuments() {
-    if(s_legacyDocumentModel) {
-        return s_legacyDocumentModel->documents();
-    }
-    return std::list<LegacyAssetEditor *>();
 }
 
 void Editor::addGadget(EditorGadget *gadget) {
@@ -227,21 +164,6 @@ void Editor::addGadget(EditorGadget *gadget) {
 
 std::list<EditorGadget *> Editor::gadgets() {
     return s_gadgets;
-}
-
-void Editor::addGadget(LegacyEditorGadget *gadget) {
-    if(gadget) {
-        s_legacyGadgets.push_back(gadget);
-
-        QObject::connect(s_legacyDocumentModel, &LegacyDocumentModel::updated, gadget, &LegacyEditorGadget::onUpdated);
-        QObject::connect(s_legacyDocumentModel, &LegacyDocumentModel::selectionChanaged, gadget, &LegacyEditorGadget::onSelectionChanged);
-
-        QObject::connect(gadget, &LegacyEditorGadget::objectsSelected, s_legacyDocumentModel, &LegacyDocumentModel::selectionChanaged);
-    }
-}
-
-std::list<LegacyEditorGadget *> Editor::legacyGadgets() {
-    return s_legacyGadgets;
 }
 
 EditorSettings *Editor::settings() {

@@ -1,8 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>Behaviour.txt</file>
-    </qresource>
-    <qresource prefix="/templates">
-        <file>AngelBehaviour.as</file>
-    </qresource>
-</RCC>

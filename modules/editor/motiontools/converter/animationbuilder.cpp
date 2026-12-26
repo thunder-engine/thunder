@@ -27,7 +27,6 @@ void AnimationControllerBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/machine.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/State");
     }
 }

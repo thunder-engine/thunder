@@ -26,7 +26,9 @@
 class Actor;
 class Camera;
 
-class EDITOR_EXPORT CameraControllerCore {
+class EDITOR_EXPORT CameraController : public Object {
+    A_OBJECT(CameraController, Object, Editor)
+
 public:
     enum class Axis {
         Y,
@@ -46,8 +48,8 @@ public:
         bool ortho = false;
     };
 
-    CameraControllerCore();
-    virtual ~CameraControllerCore() = default;
+    CameraController();
+    virtual ~CameraController() = default;
 
     virtual void drawHandles();
 
@@ -136,13 +138,6 @@ protected:
     bool m_cameraFree;
     bool m_cameraInMove;
 
-};
-
-class EDITOR_EXPORT CameraController : public Object, public CameraControllerCore {
-    A_OBJECT(CameraController, Object, Editor)
-
-public:
-    CameraController();
 };
 
 #endif // CAMERACONTROLLER_H

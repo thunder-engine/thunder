@@ -44,7 +44,6 @@ public:
 
     virtual bool blockSelection() const;
 
-    virtual QWidget *panel();
     virtual Widget *panel(Widget *parent);
 
 protected:

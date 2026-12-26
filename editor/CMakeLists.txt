@@ -81,10 +81,6 @@ if(desktop)
         zlib-editor
         glsl
         spirvcross
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
-        Qt::Svg
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

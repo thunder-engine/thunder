@@ -17,11 +17,7 @@
 */
 #include "editor/assetconverter.h"
 
-#include <QFile>
-#include <QCryptographicHash>
-// Icon related
-#include <QtSvg/QSvgRenderer>
-#include <QPainter>
+#include <openssl/evp.h>
 
 #include "editor/projectsettings.h"
 #include "systems/resourcesystem.h"
@@ -31,7 +27,6 @@
 #include <engine.h>
 #include <pugixml.hpp>
 #include <sprite.h>
-#include <sstream>
 
 #include <json.h>
 #include <bson.h>
@@ -49,7 +44,6 @@ namespace {
     const char *gTemplateName("${templateName}");
 };
 
-std::map<TString, TString> AssetConverterSettings::m_defaultImages;
 std::map<TString, TString> AssetConverterSettings::m_defaultIcons;
 
 /*!
@@ -108,19 +102,35 @@ bool AssetConverterSettings::isOutdated() const {
     }
     bool result = true;
 
-    QFile file(source().data());
-    if(file.open(QFile::ReadOnly)) {
-        QByteArray md5 = QCryptographicHash::hash(file.readAll(), QCryptographicHash::Md5).toHex();
+    File file(source());
+    if(file.open(File::Read)) {
+        TString data(file.readAll());
         file.close();
 
-        md5 = md5.insert(20, '-');
-        md5 = md5.insert(16, '-');
-        md5 = md5.insert(12, '-');
-        md5 = md5.insert( 8, '-');
-        md5.push_front('{');
-        md5.push_back('}');
+        // Calculate MD5 hash using OpenSSL
+        unsigned char md[EVP_MAX_MD_SIZE];
+        unsigned int md_len;
+        EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+        EVP_DigestInit_ex(ctx, EVP_md5(), NULL);
+        EVP_DigestUpdate(ctx, data.data(), data.length());
+        EVP_DigestFinal_ex(ctx, md, &md_len);
+        EVP_MD_CTX_free(ctx);
 
-        if(hash() == md5.toStdString()) {
+        TString md5;
+        for(unsigned int i = 0; i < md_len; i++) {
+            char buf[3];
+            sprintf(buf, "%02x", md[i]);
+            md5 += TString(buf);
+        }
+
+        // Format as UUID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+        std::string uuid = md5.toStdString();
+        uuid = uuid.substr(0, 8) + "-" + uuid.substr(8, 4) + "-" + 
+               uuid.substr(12, 4) + "-" + uuid.substr(16, 4) + "-" + 
+               uuid.substr(20, 12);
+        uuid = "{" + uuid + "}";
+
+        if(hash() == TString(uuid)) {
             if(isCode() || File::exists(absoluteDestination())) {
                 result = false;
             }
@@ -207,24 +217,6 @@ StringList AssetConverterSettings::typeNames() const {
 */
 TString AssetConverterSettings::typeName() const {
     return typeNames().front();
-}
-/*!
-    Returns path to default image for asset \a type (default returns ":/Style/styles/dark/images/unknown.svg").
-*/
-TString AssetConverterSettings::defaultImagePath(const TString &type) {
-    auto it = m_defaultImages.find(type);
-    if(it != m_defaultImages.end()) {
-        return it->second;
-    }
-
-    return ":/Style/styles/dark/images/unknown.svg";
-}
-/*!
-    Adds a new \a path default icon for the asset \a type.
-    \note Icon must be in SVG format.
-*/
-void AssetConverterSettings::setDefaultImagePath(const TString &type, const TString &path) {
-    m_defaultImages[type] = path;
 }
 /*!
     Returns the md5 checksum of the source file (formatted as a GUID-like string).
@@ -613,7 +605,7 @@ void AssetConverterSettings::updated() {
     \code
         class TextureConverter : public AssetConverter {
         public:
-            QStringList suffixes() const override {
+            StringList suffixes() const override {
                 return {"png", "jpg", "tga"};
             }
 
@@ -639,7 +631,7 @@ void AssetConverterSettings::updated() {
 */
 
 /*!
-    \fn QStringList AssetConverter::suffixes() const
+    \fn StringList AssetConverter::suffixes() const
     Returns the list of file suffixes (extensions) this converter supports (e.g., ["png", "jpg"] for an image converter).
 */
 /*!
@@ -678,12 +670,7 @@ void AssetConverter::createFromTemplate(const TString &destination) {
         data = TString(file.readAll());
         file.close();
     } else {
-        QFile legacyFile(path.data());
-        if(!legacyFile.open(QFile::ReadOnly)) {
-            return;
-        }
-        data = legacyFile.readAll().toStdString();
-        legacyFile.close();
+        return;
     }
 
     data.replace(gTemplateName, Url(destination).baseName());

@@ -77,8 +77,6 @@ if(desktop)
         next-editor
         engine-editor
         editor
-        Qt::Core
-        Qt::Gui
     )
 
     target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths})

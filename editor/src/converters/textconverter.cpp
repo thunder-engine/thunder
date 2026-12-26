@@ -36,7 +36,6 @@ void TextConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/text.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Text");
     }
 }

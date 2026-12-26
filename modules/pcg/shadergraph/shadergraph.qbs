@@ -7,7 +7,6 @@ Project {
         "converter/*.cpp",
         "converter/functions/*.cpp",
         "editor/**/*.cpp",
-        "*.qrc",
         "*.trc",
         "generated/*.cpp",
         "*.h",

@@ -5,7 +5,7 @@ Project {
     property stringList srcFiles: [
         "src/**/*.cpp",
         "src/*.h",
-        "editor.qrc",
+        "editor.trc",
         "generated/*.cpp"
     ]
 
@@ -28,6 +28,7 @@ Project {
         "../thirdparty/pugixml/src",
         "../thirdparty/spirvcross/src",
         "../thirdparty/glsl",
+        "../thirdparty/ssl/include",
         "src/utils"
     ]
 
@@ -44,7 +45,6 @@ Project {
         Depends { name: "zlib-editor" }
         Depends { name: "glsl" }
         Depends { name: "spirvcross" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets", "svg"]; }
         bundle.isBundle: false
 
         cpp.defines: {
@@ -54,8 +54,14 @@ Project {
             return result
         }
         cpp.includePaths: editor.incPaths
-        cpp.libraryPaths: [ ]
-        cpp.dynamicLibraries: [ ]
+        cpp.libraryPaths: {
+            var paths = []
+            if (qbs.targetOS.contains("windows")) {
+                paths.push("../thirdparty/ssl/lib")
+            }
+            return paths
+        }
+        cpp.dynamicLibraries: [ "ssl", "crypto" ]
         cpp.cxxLanguageVersion: editor.languageVersion
         cpp.cxxStandardLibrary: editor.standardLibrary
         cpp.minimumMacosVersion: editor.osxVersion
@@ -63,6 +69,23 @@ Project {
         Properties {
             condition: qbs.targetOS.contains("linux")
             cpp.rpaths: "$ORIGIN/../lib"
+        }
+
+        Properties {
+            condition: qbs.targetOS.contains("windows")
+            cpp.dynamicLibraries: outer.concat([
+                "Shell32", "Ws2_32", "Crypt32", "Advapi32", "User32", "Comctl32", "Ole32", "Uuid"
+            ])
+            cpp.libraryPaths: [ "../thirdparty/ssl/lib" ]
+        }
+
+        Properties {
+            condition: qbs.targetOS.contains("darwin")
+            cpp.sonamePrefix: "@executable_path"
+            cpp.objcxxFlags: outer.concat(["-fblocks"])
+            cpp.dynamicLibraries: outer.concat(["objc"])
+            cpp.libraryPaths: [ "/opt/homebrew/opt/openssl/lib" ]
+            cpp.weakFrameworks: ["Foundation", "AppKit"]
         }
 
         Properties {

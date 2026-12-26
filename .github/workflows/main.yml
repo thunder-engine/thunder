@@ -29,7 +29,7 @@ env:
 
   # BSD related variables
   BSD_DEPS: "llvm17 libinotify openal-soft xorg 7-zip cmake-core ninja pkgconf ccache4"
-  BSD_QT: "qt6-widgets qt6-core qt6-gui qt6-svg qt6-xml qt6 qmake"
+  BSD_QT: "qt6-core qt6"
   BSD_CC: "clang17"
   BSD_CXX: "clang++17"
   BSD_VERSION: "14.1"
@@ -73,9 +73,8 @@ jobs:
         sudo apt update
         sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev libopenal-dev libgtk-3-dev libgdk-pixbuf-2.0-dev libglib2.0-dev libpango1.0-dev libatk1.0-dev libharfbuzz-dev libcairo2-dev
         
-    - name: Install Qt
+    - name: Install QtCreator
       run: |
-        sudo ./build/install-qt.sh --version ${QT_VERSION} --toolchain linux_gcc_64 qtbase qt5compat qtsvg qtimageformats qttools qtwayland icu | tee -a $GITHUB_PATH
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
   
     - name: Setup Qbs
@@ -125,7 +124,7 @@ jobs:
         sudo apt update
         sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev
         
-    - name: Install Qt
+    - name: Install QtCreator
       run: |
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
   
@@ -165,7 +164,7 @@ jobs:
 
     - name: Install Qt
       run: |
-        sudo ./build/install-qt.sh --version ${QT_VERSION} qtbase qt5compat qtsvg qtimageformats qttools| tee -a $GITHUB_PATH
+        sudo ./build/install-qt.sh --version ${QT_VERSION} qtbase | tee -a $GITHUB_PATH
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
     - name: Install OpenSSL
@@ -201,7 +200,7 @@ jobs:
       with:
         submodules: recursive
        
-    - name: Install Qt
+    - name: Install QtCreator
       run: |
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
@@ -233,7 +232,7 @@ jobs:
       with:
         submodules: recursive
        
-    - name: Install Qt
+    - name: Install QtCreator
       run: |
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
@@ -282,7 +281,7 @@ jobs:
         
     - name: Install Qt
       run: |
-        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase qt5compat qtsvg qtimageformats qttools)" >> $GITHUB_ENV
+        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase)" >> $GITHUB_ENV
 
     - name: Install Qbs
       run: |

@@ -1,5 +1,5 @@
 <TRC>
-	<group prefix="/">
+    <group prefix="/">
         <file>shaders/Material.mtl</file>
         <file>shaders/functions/hsvToRgb.mtlf</file>
         <file>shaders/functions/gammaToLinear.mtlf</file>
@@ -28,7 +28,7 @@
         <file>shaders/functions/simpleNoise.mtlf</file>
         <file>shaders/functions/gradientNoise.mtlf</file>
     </group>
-	<group prefix=".editor" convert="true">
+        <group prefix=".editor" convert="true">
         <file>resources/material.png</file>
-	</group>
+    </group>
 </TRC>

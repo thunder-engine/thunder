@@ -25,8 +25,6 @@
 #include <angelscript.h>
 #include <resources/sprite.h>
 
-#include <QFile>
-
 #include <set>
 
 #include "angelsystem.h"
@@ -94,7 +92,6 @@ void AngelBuilder::init() {
     Editor::assets()->registerAsset(Editor::project()->contentPath() + g_assetPath, info);
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/code.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Code");
     }
 }
@@ -141,8 +138,8 @@ void AngelBuilder::finalizeBatch() {
 
     asIScriptModule *mod = m_scriptEngine->GetModule("AngelBuilder", asGM_CREATE_IF_NOT_EXISTS);
 
-    QFile base(":/Behaviour.txt");
-    if(base.open(QFile::ReadOnly)) {
+    File base("/builder/Behaviour.txt");
+    if(base.open(File::Read)) {
         TString code(base.readAll());
         mod->AddScriptSection("AngelData", code.data());
         base.close();

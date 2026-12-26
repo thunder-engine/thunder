@@ -55,9 +55,6 @@ if(desktop)
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         next-editor
         engine-editor
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
     )
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
         SHARED_DEFINE

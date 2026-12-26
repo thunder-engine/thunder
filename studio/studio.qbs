@@ -5,6 +5,7 @@ Project {
     property stringList srcFiles: [
         "src/**/*.cpp",
         "src/**/*.h",
+        "src/**/*.trc",
         "res/icon.rc",
         "res/app-Info.plist"
     ]
@@ -28,7 +29,7 @@ Project {
         "../thirdparty/next/inc/os"
     ]
 
-    QtGuiApplication {
+    Application {
         name: studio.STUDIO_NAME
         condition: studio.desktop
         files: studio.srcFiles
@@ -38,7 +39,6 @@ Project {
         Depends { name: "engine-editor" }
         Depends { name: "uikit-editor" }
         Depends { name: "editor" }
-        Depends { name: "Qt"; submodules: ["core", "gui", "widgets"]; }
 
         property bool isBundle: qbs.targetOS.contains("darwin") && bundle.isBundle
         bundle.infoPlist: ({

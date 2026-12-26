@@ -76,16 +76,6 @@ set(INC_PATH "${SDK_PATH}/include")
 set(TOOLS_PATH "${SDK_PATH}/tools")
 set(PLUGINS_PATH "${BIN_PATH}/plugins")
 
-if(desktop)
-    find_package(Qt6 REQUIRED COMPONENTS
-        Core
-        Gui
-        Widgets
-        Svg
-        OpenGL
-    )
-endif()
-
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # Add subdirectories

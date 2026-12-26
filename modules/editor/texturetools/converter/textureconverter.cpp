@@ -277,10 +277,8 @@ void TextureConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/texture.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Texture");
     }
-    AssetConverterSettings::setDefaultImagePath("Texture", ":/Style/styles/dark/images/texture.svg");
     AssetConverterSettings::setDocumentIconPath("Texture", ".editor/documents.png/Texture");
 }
 

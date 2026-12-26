@@ -24,8 +24,6 @@
 #include <file.h>
 #include <url.h>
 
-#include <QFile>
-
 /*!
     \class CodeBuilder
     \brief Provides the base interface for generating project code.
@@ -65,7 +63,6 @@ void CodeBuilder::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/code.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Code");
     }
 }
@@ -124,44 +121,42 @@ void CodeBuilder::renameAsset(AssetConverterSettings *settings, const TString &o
 }
 
 void CodeBuilder::updateTemplate(const TString &src, const TString &dst) {
-    QFile file(src.data());
+    File file(src);
 
-    if(file.open(QFile::ReadOnly | QFile::Text)) {
-        QStringList source;
-        while(!file.atEnd()) {
-            source.push_back(file.readLine());
-        }
+    if(file.open(File::Read)) {
+        TString content(file.readAll());
         file.close();
 
+        StringList source = content.split('\n');
         TString out;
 
         int begin = -1;
         int row = 0;
-        for(auto &data : source) {
+        for(TString data : source) {
             int index = -1;
             if(begin > -1) {
                 index = data.indexOf("//-");
                 if(index != -1) {
                     begin = -1;
-                    out += data.toStdString();
+                    out += data;
                 }
             } else {
                 auto it = m_values.begin();
                 while(it != m_values.end()) {
                     if(it->first.at(0) == '$') {
-                        data.replace(it->first.data(), it->second.data());
+                        data.replace(it->first, it->second);
                     }
                     it++;
                 }
 
-                out += data.toStdString();
+                out += data;
             }
 
             index = data.indexOf("//+");
             if(index != -1) {
                 begin = row;
 
-                TString key = data.mid(index + 3).trimmed().toStdString();
+                TString key = data.mid(index + 3, data.length() - index - 3).trimmed();
                 TString value = m_values[TString("$") + key];
                 if(!value.isEmpty()) {
                     out += value;
@@ -185,7 +180,17 @@ void CodeBuilder::copyTempalte(const TString &src, const TString &dst) {
     if(!File::exists(dst)) {
         File::mkPath(Url(dst).dir());
 
-        QFile::copy(src.data(), dst.data());
+        File srcFile(src);
+        if(srcFile.open(File::Read)) {
+            TString data(srcFile.readAll());
+            srcFile.close();
+
+            File dstFile(dst);
+            if(dstFile.open(File::Write)) {
+                dstFile.write(data);
+                dstFile.close();
+            }
+        }
     }
 }
 

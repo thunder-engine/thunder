@@ -29,8 +29,8 @@
     \code
         class MoveTool : public EditorTool {
         public:
-            TString image() const override {
-                return ":/Images/editor/Move.png";
+            TString icon() const override {
+                return ".editor/editor.png/Move";
             }
 
             TString name() const override {
@@ -90,12 +90,6 @@ TString EditorTool::component() const {
 */
 bool EditorTool::blockSelection() const {
     return false;
-}
-/*!
-    Returns a custom panel widget for tool options (default implementation returns nullptr).
-*/
-QWidget *EditorTool::panel() {
-    return nullptr;
 }
 /*!
     Returns a custom engine widget for tool options (default implementation returns nullptr).

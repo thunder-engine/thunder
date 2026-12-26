@@ -50,7 +50,7 @@ public:
 protected:
     void init() override;
 
-    TString templatePath() const override { return ":/templates/AngelBehaviour.as"; }
+    TString templatePath() const override { return "/builder/AngelBehaviour.as"; }
 
     static void messageCallback(const asSMessageInfo *msg, void *param);
 

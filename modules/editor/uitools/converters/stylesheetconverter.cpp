@@ -33,7 +33,6 @@ void StyleSheetConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/css.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Style");
     }
 }

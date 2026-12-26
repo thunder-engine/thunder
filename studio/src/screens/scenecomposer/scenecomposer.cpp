@@ -876,10 +876,10 @@ void SceneComposer::onLocal(bool flag) {
 
 void SceneComposer::onCamera2D(bool flag) {
     if(flag) {
-        m_controller->setGridAxis(CameraControllerCore::Axis::Z);
+        m_controller->setGridAxis(CameraController::Axis::Z);
         m_controller->activateCamera(1);
     } else {
-        m_controller->setGridAxis(CameraControllerCore::Axis::Y);
+        m_controller->setGridAxis(CameraController::Axis::Y);
         m_controller->activateCamera(0);
     }
 

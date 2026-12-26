@@ -49,6 +49,9 @@
 #include "converters/controlschemeconverter.h"
 #include "converters/shaderbuilder.h"
 
+#include <adapters/handlers/embeddedfilehandler.h>
+#include <adapters/handlers/defaultfilehandler.h>
+
 /*!
     \class AssetManager
     \brief Manages asset discovery, conversion, importing, and project paths.
@@ -114,6 +117,22 @@ void AssetManager::init() {
     }
 
     Editor::project()->loadPlatforms();
+}
+
+/*!
+    Sets the import path for asset files.
+*/
+void AssetManager::setImportPath(const TString &path) {
+    EmbeddedFileHandler *embeddedHandler =
+            dynamic_cast<EmbeddedFileHandler *>(File::handler());
+    DefaultFileHandler *handler = embeddedHandler ?
+                dynamic_cast<DefaultFileHandler *>(embeddedHandler->fallback()) : nullptr;
+    if(!handler) {
+        aError() << "Unable to set import path: the embedded file handler has no default fallback.";
+        return;
+    }
+    handler->clearSearchPaths();
+    handler->mount(path.data());
 }
 
 /*!

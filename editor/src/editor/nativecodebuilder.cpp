@@ -19,12 +19,12 @@
 
 #include <url.h>
 #include <log.h>
+#include <file.h>
 
 #include "editor/projectsettings.h"
 #include "editor/pluginmanager.h"
 
-#include <QFile>
-#include <QRegularExpression>
+#include <regex>
 
 namespace {
     const char *gSdkPath("${sdkPath}");
@@ -214,11 +214,14 @@ void NativeCodeBuilder::generateLoader(const TString &dst, const StringList &mod
     std::map<TString, TString> classes;
     // Generate plugin loader
     for(const TString &it : m_sources) {
-        QFile file(it.data());
-        if(file.open(QFile::ReadOnly | QFile::Text)) {
-            QString data = file.readLine();
+        File file(it);
+        if(file.open(File::Read)) {
+            TString content(file.readAll());
+            file.close();
+
+            StringList lines = content.split('\n');
             bool valid = true;
-            while(!data.isNull()) {
+            for(const TString &data : lines) {
                 if(!valid && data.indexOf("*/") != -1) {
                     valid = true;
                 }
@@ -226,22 +229,22 @@ void NativeCodeBuilder::generateLoader(const TString &dst, const StringList &mod
                 if(comment == -1) {
                     comment = data.indexOf("//");
 
-                    static const QRegularExpression rx("A_OBJECT\\((\\w+),(|\\s+)(\\w+),(|\\s+)(\\w+)\\)");
-                    auto m = rx.globalMatch(data);
-                    while(m.hasNext()) {
-                        if(valid && comment == -1) {
-                            QRegularExpressionMatch match = m.next();
-                            TString className = match.captured(1).toStdString();
+                    static const std::regex rx("A_OBJECT\\((\\w+),(|\\s+)(\\w+),(|\\s+)(\\w+)\\)");
+                    std::string str = data.toStdString();
+                    auto words_begin = std::sregex_iterator(str.begin(), str.end(), rx);
+                    auto words_end = std::sregex_iterator();
 
+                    for(std::sregex_iterator i = words_begin; i != words_end; ++i) {
+                        std::smatch match = *i;
+                        if(valid && comment == -1) {
+                            TString className = match[1].str();
                             classes[className] = it;
                         }
                     }
                 } else if(data.indexOf("*/", comment + 2) == -1) {
                     valid = false;
                 }
-                data = file.readLine();
             }
-            file.close();
         }
     }
 

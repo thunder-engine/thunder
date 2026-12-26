@@ -19,8 +19,6 @@
 
 #include "components/actor.h"
 
-#include <QFile>
-
 #include <json.h>
 #include <file.h>
 #include <sprite.h>
@@ -50,7 +48,6 @@ void PrefabConverter::init() {
     AssetConverter::init();
 
     for(auto &it : suffixes()) {
-        AssetConverterSettings::setDefaultImagePath(it, ":/Style/styles/dark/images/prefab.svg");
         AssetConverterSettings::setDocumentIconPath(it, ".editor/documents.png/Prefab");
     }
 }
@@ -67,12 +64,7 @@ void PrefabConverter::createFromTemplate(const TString &destination) {
         data = TString(file.readAll());
         file.close();
     } else {
-        QFile legacyFile(path.data());
-        if(!legacyFile.open(QFile::ReadOnly)) {
-            return;
-        }
-        data = legacyFile.readAll().toStdString();
-        legacyFile.close();
+        return;
     }
 
     if(!data.isEmpty()) {
