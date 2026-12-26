@@ -15,6 +15,7 @@ on:
     - '.travis.yml'
 
 env:
+  QT_VERSION: 6.8.3
   QTCREATOR_VERSION: 16.0.2
   VERSION: 2027.1
   THUNDER_RELEASE: ${{ startsWith(github.ref, 'refs/tags/2') }}
@@ -28,6 +29,7 @@ env:
 
   # BSD related variables
   BSD_DEPS: "llvm17 libinotify openal-soft xorg 7-zip cmake-core ninja pkgconf ccache4"
+  BSD_QT: "qt6-core qt6"
   BSD_CC: "clang17"
   BSD_CXX: "clang++17"
   BSD_VERSION: "14.1"
@@ -160,8 +162,9 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Install QtCreator
+    - name: Install Qt
       run: |
+        sudo ./build/install-qt.sh --version ${QT_VERSION} qtbase | tee -a $GITHUB_PATH
         sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
     - name: Install OpenSSL
@@ -276,9 +279,10 @@ jobs:
         vulkan-components: Vulkan-Headers, Vulkan-Loader
         vulkan-use-cache: true
         
-    - name: Install QtCreator
+    - name: Install Qt
       run: |
-        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QTCREATOR_VERSION} qtcreator)" >> $GITHUB_ENV
+        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase)" >> $GITHUB_ENV
+        ./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QTCREATOR_VERSION} qtcreator
 
     - name: Install Qbs
       run: |
@@ -376,6 +380,7 @@ jobs:
           mkdir -p /usr/local/etc
           echo "PKG_CACHEDIR: $PKG_CACHEDIR" >> /usr/local/etc/pkg.conf
           pkg install -y ${{ env.BSD_DEPS }}
+          pkg install -y ${{ env.BSD_QT }}
 
           ccache -z
           export CCACHE_DIR=$PWD/${{ env.CCACHE_DIR }}-${{ env.BSD_VERSION }}
