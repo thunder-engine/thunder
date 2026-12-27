@@ -24,6 +24,8 @@ set(${PROJECT_NAME}_incPaths
     "../modules/network/includes/objects"
     "../modules/uikit/tests"
     "../modules/uikit/includes"
+    "../modules/uikit/includes/resources"
+    "../modules/uikit/includes/components"
 )
 
 # This path is only needed on the BSDs

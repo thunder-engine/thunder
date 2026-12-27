@@ -19,8 +19,9 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/next/inc/os"
     "../thirdparty/assimp/include"
     "../thirdparty/pugixml/src"
-    "../thirdparty/glsl"
     "../thirdparty/spirvcross/src"
+	"../thirdparty/ssl/include"
+    "../thirdparty/glsl"
 )
 
 add_definitions (
