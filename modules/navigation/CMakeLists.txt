@@ -31,6 +31,7 @@ set(${PROJECT_NAME}_incPaths
     "../../thirdparty/next/inc"
     "../../thirdparty/next/inc/math"
     "../../thirdparty/next/inc/core"
+    "../../thirdparty/next/inc/os"
     "../../thirdparty/recast/Recast/Include"
     "../../thirdparty/recast/Detour/Include"
     "../../thirdparty/recast/DetourCrowd/Include"
