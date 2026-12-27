@@ -170,6 +170,11 @@ jobs:
       with:
         submodules: recursive
 
+    - name: Select Xcode
+      run: |
+        sudo xcode-select -s /Applications/Xcode_16.0.app/Contents/Developer
+        sudo xcodebuild -license accept
+
     - name: Install OpenSSL
       run: |
         brew install openssl
@@ -178,8 +183,7 @@ jobs:
       run: |
         mkdir -p build/macos-release
         cd build/macos-release
-        cmake ../.. -G "Ninja" \
-          -DCMAKE_BUILD_TYPE=Release \
+        cmake ../.. -G "Xcode" \
           -DCMAKE_INSTALL_PREFIX=../../release/install-root \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
@@ -192,7 +196,7 @@ jobs:
     - name: Install Thunder
       run: |
         cd build/macos-release
-        cmake --install .
+        cmake --install . --config Release
 
     - name: Pack Thunder
       run: |
@@ -215,12 +219,16 @@ jobs:
       with:
         submodules: recursive
 
+    - name: Select Xcode
+      run: |
+        sudo xcode-select -s /Applications/Xcode_16.0.app/Contents/Developer
+        sudo xcodebuild -license accept
+
     - name: Configure CMake
       run: |
         mkdir -p build/ios-release
         cd build/ios-release
-        cmake ../.. -G "Ninja" \
-          -DCMAKE_BUILD_TYPE=Release \
+        cmake ../.. -G "Xcode" \
           -DCMAKE_INSTALL_PREFIX=../../release/install-root \
           -DCMAKE_SYSTEM_NAME=iOS \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
@@ -235,7 +243,7 @@ jobs:
     - name: Install Thunder
       run: |
         cd build/ios-release
-        cmake --install .
+        cmake --install . --config Release
 
     - name: Pack Thunder
       run: |
@@ -258,12 +266,16 @@ jobs:
       with:
         submodules: recursive
 
+    - name: Select Xcode
+      run: |
+        sudo xcode-select -s /Applications/Xcode_16.0.app/Contents/Developer
+        sudo xcodebuild -license accept
+
     - name: Configure CMake
       run: |
         mkdir -p build/tvos-release
         cd build/tvos-release
-        cmake ../.. -G "Ninja" \
-          -DCMAKE_BUILD_TYPE=Release \
+        cmake ../.. -G "Xcode" \
           -DCMAKE_INSTALL_PREFIX=../../release/install-root \
           -DCMAKE_SYSTEM_NAME=tvOS \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
@@ -278,7 +290,7 @@ jobs:
     - name: Install Thunder
       run: |
         cd build/tvos-release
-        cmake --install .
+        cmake --install . --config Release
 
     - name: Pack Thunder
       run: |
