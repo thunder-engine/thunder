@@ -1,0 +1,5 @@
+<TRC>
+    <group prefix="/">
+        <file alias="templates/application.html">res/application.html</file>
+    </group>
+</TRC>

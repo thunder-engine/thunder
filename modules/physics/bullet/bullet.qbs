@@ -46,7 +46,7 @@ Project {
             var sources = srcFiles
             sources.push("src/converters/*.cpp")
             sources.push("includes/converters/*.h")
-            sources.push("src/converters/templates.qrc")
+            sources.push("generated/*.cpp")
             return sources
         }
         Depends { name: "cpp" }

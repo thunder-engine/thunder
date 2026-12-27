@@ -1,5 +1,5 @@
-<RCC>
-    <qresource prefix="/">
+<TRC>
+    <group prefix="/">
         <file>templates/windows/project.sln</file>
         <file>templates/windows/project.vcxproj</file>
         <file>templates/windows/project-editor.vcxproj</file>
@@ -45,5 +45,5 @@
         <file>templates/xcode/tvos/Assets.xcassets/Brand Assets.brandassets/Top Shelf Image.imageset/2.png</file>
         <file>templates/xcode/tvos/Assets.xcassets/Brand Assets.brandassets/Contents.json</file>
         <file>templates/xcode/tvos/Assets.xcassets/Contents.json</file>
-    </qresource>
-</RCC>
+    </group>
+</TRC>

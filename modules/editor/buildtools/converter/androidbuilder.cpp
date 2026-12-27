@@ -108,9 +108,9 @@ void AndroidBuilder::generateProject() {
 
     ProjectSettings *mgr = Editor::project();
 
-    updateTemplate(":/templates/android/AndroidManifest.xml", mgr->platformsPath() + "/android/AndroidManifest.xml");
-    updateTemplate(":/templates/android/res/xml/backup_rules.xml", mgr->platformsPath() + "/android/res/xml/backup_rules.xml");
-    updateTemplate(":/templates/android/res/values/strings.xml", mgr->platformsPath() + "/android/res/values/strings.xml");
+    updateTemplate("/templates/android/AndroidManifest.xml", mgr->platformsPath() + "/android/AndroidManifest.xml");
+    updateTemplate("/templates/android/res/xml/backup_rules.xml", mgr->platformsPath() + "/android/res/xml/backup_rules.xml");
+    updateTemplate("/templates/android/res/values/strings.xml", mgr->platformsPath() + "/android/res/values/strings.xml");
 
     File::mkDir(mgr->platformsPath() + "/android/res");
 
@@ -122,7 +122,7 @@ void AndroidBuilder::generateProject() {
     };
 
     for(auto &it : res) {
-        copyTempalte(TString(":/templates") + it, mgr->platformsPath() + it);
+        copyTempalte(TString("/templates") + it, mgr->platformsPath() + it);
     }
 }
 

@@ -1200,7 +1200,7 @@ void ShaderBuilder::init() {
 TString ShaderBuilder::loadIncludes(const TString &path, const TString &define, const PragmaMap &pragmas) {
     StringList paths;
     paths.push_back(Editor::project()->contentPath() + "/");
-    paths.push_back(":/shaders/");
+    paths.push_back("/shaders/");
     paths.push_back(Editor::project()->resourcePath() + "/engine/shaders/");
     paths.push_back(Editor::project()->resourcePath() + "/editor/shaders/");
 

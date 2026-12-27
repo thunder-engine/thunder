@@ -72,5 +72,5 @@ AssetConverterSettings *StyleSheetConverter::createSettings() {
 }
 
 TString StyleSheetConverter::templatePath() const {
-    return ":/templates/StyleSheet.css";
+    return "/templates/StyleSheet.css";
 }

@@ -53,7 +53,7 @@ void PrefabConverter::init() {
 }
 
 TString PrefabConverter::templatePath() const {
-    return ":/Templates/Prefab.fab";
+    return "/templates/Prefab.fab";
 }
 
 void PrefabConverter::createFromTemplate(const TString &destination) {

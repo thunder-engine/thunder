@@ -1,0 +1,5 @@
+<TRC>
+    <group prefix="/">
+        <file>templates/PhysicalMaterial.fix</file>
+    </group>
+</TRC>

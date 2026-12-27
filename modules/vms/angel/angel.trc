@@ -1,0 +1,6 @@
+<TRC>
+	<group prefix="/">
+		<file>builder/Behaviour.txt</file>
+		<file>templates/AngelBehaviour.as</file>
+	</group>
+</TRC>

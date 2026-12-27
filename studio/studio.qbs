@@ -3,6 +3,7 @@ import qbs
 Project {
     id: studio
     property stringList srcFiles: [
+        "generated/*.cpp",
         "src/**/*.cpp",
         "src/**/*.h",
         "src/**/*.trc",

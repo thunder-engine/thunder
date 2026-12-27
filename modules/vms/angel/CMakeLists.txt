@@ -54,23 +54,11 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../../.. FILES ${${PROJECT_NAME}_s
 
 # Dynamic Library
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "includes/converters/*.h"
-    )
-
-    set(RESOURCES
-        src/converters/templates.qrc
-    )
-
-    QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
         ${${PROJECT_NAME}_modules}
-        ${RES_SOURCES}
-        ${MOC_SRCS}
         "src/converters/angelbuilder.cpp"
+		"generated/editor_resources.cpp"
     )
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE

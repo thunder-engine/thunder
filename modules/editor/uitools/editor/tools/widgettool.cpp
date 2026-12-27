@@ -397,10 +397,6 @@ TString WidgetTool::icon() const {
     return ".embedded/editor.png/Transform";
 }
 
-TString WidgetTool::image() const {
-    return ":/Images/editor/Transform.png";
-}
-
 TString WidgetTool::name() const {
     return "Widget Transform";
 }

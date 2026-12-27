@@ -1,4 +1,8 @@
 <TRC>
+	<group prefix="/">
+		<file>templates/Animation.anim</file>
+        <file>templates/AnimationController.actl</file>
+    </group>
     <group prefix=".editor" convert="true">
         <file>resources/motion.png</file>
     </group>

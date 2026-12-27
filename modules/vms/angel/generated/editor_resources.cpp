@@ -178,7 +178,7 @@ static const uint8_t resource2[] = {
 
 static const EmbeddedFileHandler::EmbeddedFile embeddedFiles[] = {
     {"builder/Behaviour.txt", resource0, 2293},
-    {"builder/AngelBehaviour.as", resource1, 230},
+    {"templates/AngelBehaviour.as", resource1, 230},
     {"index", resource2, 131},
 };
 static EmbeddedFileRegistration registration(embeddedFiles, 3);

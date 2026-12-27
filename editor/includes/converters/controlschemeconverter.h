@@ -37,7 +37,7 @@ class ControlSchemeConverter : public AssetConverter {
 
     AssetConverterSettings *createSettings() override;
 
-    TString templatePath() const override { return ":/Templates/Control_Scheme.controlscheme"; }
+    TString templatePath() const override { return "/templates/ControlScheme.controlscheme"; }
 };
 
 #endif //CONTROLSCHEMECONVERTER_H
