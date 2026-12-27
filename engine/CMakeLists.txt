@@ -11,7 +11,6 @@ file(GLOB ${PROJECT_NAME}_srcFiles
     "src/filters/*.cpp"
     "src/pipelinetasks/*.cpp"
     "src/utils/*.cpp"
-    "src/window/*.cpp"
     "src/adapters/platform*.cpp"
     "src/adapters/handlers/*.cpp"
 )
@@ -167,9 +166,15 @@ if(desktop)
         "includes/editor"
         "../thirdparty/pugixml/src"
     )
+	
+	set(${PROJECT_NAME}_editor
+        "src/window/window.cpp"
+		"src/adapters/desktopadaptor.cpp"
+		"src/adapters/handlers/embeddedfilehandler.cpp"
+    ) 
 
     # Dynamic Library
-    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_platform})
+    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         assimp
