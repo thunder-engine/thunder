@@ -39,26 +39,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB ${PROJECT_NAME}_ui
-    "legacyeditor/editor/*.ui"
-	"legacyeditor/fadget/*.ui"
-    "legacyeditor/property/*.ui"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-    "editor/editor/*.h"
-    "editor/property/*.h"
-    "editor/gadget/*.h"
-    "legacyeditor/editor/*.h"
-    "legacyeditor/gadget/*.h"
-    "legacyeditor/property/*.h"
-)
-
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${${PROJECT_NAME}_srcFiles})
 
 # Dynamic Library

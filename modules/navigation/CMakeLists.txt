@@ -21,6 +21,9 @@ set(${PROJECT_NAME}_incPaths
     "../physics/bullet/includes"
     "../physics/bullet/includes/components"
     "../physics/bullet/includes/resources"
+    "../uikit/includes"
+    "../uikit/includes/components"
+    "../uikit/includes/resources"
     "../../engine/includes"
     "../../engine/includes/components"
     "../../engine/includes/resources"
@@ -28,9 +31,6 @@ set(${PROJECT_NAME}_incPaths
     "../../thirdparty/next/inc"
     "../../thirdparty/next/inc/math"
     "../../thirdparty/next/inc/core"
-    "../uikit/includes"
-    "../uikit/includes/components"
-    "../uikit/includes/resources"
     "../../thirdparty/recast/Recast/Include"
     "../../thirdparty/recast/Detour/Include"
     "../../thirdparty/recast/DetourCrowd/Include"
@@ -48,25 +48,13 @@ if(desktop)
         "editor/*.ui"
         "editor/property/*.cpp"
         "editor/property/*.h"
-        "legacyeditor/*.cpp"
-        "legacyeditor/*.h"
-        "legacyeditor/*.ui"
-        "legacyeditor/property/*.cpp"
-        "legacyeditor/property/*.h"
-        "legacyeditor/property/*.ui"
     )
 
     set(CMAKE_AUTOUIC ON)
 
-    QT_WRAP_CPP(MOC_SRCS
-        "legacyeditor/property/agenttypeedit.h"
-        "legacyeditor/navigationpanel.h"
-    )
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
         ${${PROJECT_NAME}_editorFiles}
-        ${MOC_SRCS}
     )
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
@@ -75,7 +63,6 @@ if(desktop)
         bullet-editor
         editor
         uikit-editor
-        Qt::Widgets
     )
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
         SHARED_DEFINE

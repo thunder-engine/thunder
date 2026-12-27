@@ -15,8 +15,6 @@ on:
     - '.travis.yml'
 
 env:
-  QT_VERSION: 6.8.3
-  QTCREATOR_VERSION: 16.0.2
   VERSION: 2027.1
   THUNDER_RELEASE: ${{ startsWith(github.ref, 'refs/tags/2') }}
 
@@ -46,48 +44,48 @@ jobs:
     - name: Get version
       id: get-version
       run: |
-        if [[ "$THUNDER_RELEASE" == 'true' ]]; then echo "::set-output name=version::${VERSION}" ; fi
-        if [[ "$THUNDER_RELEASE" != 'true' ]]; then echo "::set-output name=version::${VERSION}-SNAPSHOT" ; fi
-        echo "::set-output name=release::${THUNDER_RELEASE}"
-        
+        if [[ "$THUNDER_RELEASE" == 'true' ]]; then echo "version=${VERSION}" >> $GITHUB_OUTPUT ; fi
+        if [[ "$THUNDER_RELEASE" != 'true' ]]; then echo "version=${VERSION}-SNAPSHOT" >> $GITHUB_OUTPUT ; fi
+        echo "release=${THUNDER_RELEASE}" >> $GITHUB_OUTPUT
+
   linux:
     name: Linux
     runs-on: ubuntu-22.04
     needs: version
-  
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
         submodules: recursive
-  
+
     - name: Prepare Vulkan SDK
       uses: humbletim/setup-vulkan-sdk@523828e49cd4afabce369c39c7ee6543a2b7a735
       with:
         vulkan-query-version: 1.4.357.0
         vulkan-components: Vulkan-Headers, Vulkan-Loader
         vulkan-use-cache: true
-  
+
     - name: Install dependencies
       run: |
         sudo apt update
-        sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev libopenal-dev libgtk-3-dev libgdk-pixbuf-2.0-dev libglib2.0-dev libpango1.0-dev libatk1.0-dev libharfbuzz-dev libcairo2-dev
-        
-    - name: Install QtCreator
+        sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev libopenal-dev libgtk-3-dev libgdk-pixbuf-2.0-dev libglib2.0-dev libpango1.0-dev libatk1.0-dev libharfbuzz-dev libcairo2-dev ninja-build
+
+    - name: Configure CMake
       run: |
-        sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
-  
-    - name: Setup Qbs
-      run: |
-        qbs --version
-        qbs setup-toolchains --detect
-        qbs setup-qt --detect
-        qbs config defaultProfile
-        qbs config --list
- 
+        mkdir -p build/linux-release
+        cd build/linux-release
+        cmake ../.. -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../../release/install-root
+
     - name: Build Thunder
       run: |
-        qbs install --all-products config:release
+        cd build/linux-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/linux-release
+        cmake --install .
 
     - name: Run unit tests
       run: |
@@ -96,55 +94,65 @@ jobs:
     - name: Pack Thunder
       run: |
         7z a -t7z ThunderEngine-linux-x86_64.7z release/install-root/
-        
+
     - name: Upload Thunder
       uses: actions/upload-artifact@v4
       with:
         name: ThunderEngine-linux-x86_64.7z
         path: ThunderEngine-linux-x86_64.7z
-  
+
   android:
     name: Android
     runs-on: ubuntu-22.04
     needs: version
-  
+
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4      
+      uses: actions/checkout@v4
       with:
         submodules: recursive
-        
+
     - name: Setup NDK
       uses: nttld/setup-ndk@v1
       with:
         ndk-version: r19c
-  
+
     - name: Install dependencies
       run: |
         sudo apt update
-        sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev
-        
-    - name: Install QtCreator
-      run: |
-        sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
-  
+        sudo apt install binutils libgl1-mesa-dev zlib1g-dev libzstd-dev p7zip-full xorg-dev ninja-build
+
     - name: Environment
       run: |
         mkdir ~/.android
         /usr/lib/jvm/temurin-8-jdk-amd64/bin/keytool -genkey -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
-  
-    - name: Setup Qbs
+
+    - name: Configure CMake
       run: |
-        qbs --version
-        qbs setup-android --ndk-dir /opt/hostedtoolcache/ndk/r19c/x64 android
-        qbs setup-toolchains --detect
-        qbs config --list
-  
+        mkdir -p build/android-release
+        cd build/android-release
+        cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+          -DCMAKE_TOOLCHAIN_FILE=/opt/hostedtoolcache/ndk/r19c/x64/build/cmake/android.toolchain.cmake \
+          -DANDROID_ABI=arm64-v8a \
+          -DANDROID_PLATFORM=android-21 \
+          -DANDROID_STL=c++_shared
+
     - name: Build Thunder
       run: |
-        qbs build --all-products config:release qbs.toolchainType:clang profile:android
+        cd build/android-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/android-release
+        cmake --install .
+
+    - name: Pack Thunder
+      run: |
         7z a -t7z ThunderEngine-android.7z release/install-root/sdk/${VERSION}/android
-    
+
     - name: Upload Thunder
       uses: actions/upload-artifact@v4
       with:
@@ -162,25 +170,32 @@ jobs:
       with:
         submodules: recursive
 
-    - name: Install Qt
-      run: |
-        sudo ./build/install-qt.sh --version ${QT_VERSION} qtbase | tee -a $GITHUB_PATH
-        sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
-
     - name: Install OpenSSL
       run: |
         brew install openssl
 
-    - name: Setup Qbs
+    - name: Configure CMake
       run: |
-        qbs --version
-        qbs setup-toolchains --detect
-        qbs config defaultProfile xcode
-        qbs config --list
+        mkdir -p build/macos-release
+        cd build/macos-release
+        cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+          -DCMAKE_OSX_ARCHITECTURES=arm64 \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
 
     - name: Build Thunder
       run: |
-        qbs install --all-products config:release profile:xcode-macosx-arm64
+        cd build/macos-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/macos-release
+        cmake --install .
+
+    - name: Pack Thunder
+      run: |
         7z a -t7z ThunderEngine-macosx-arm64.7z release/install-root
 
     - name: Upload Thunder
@@ -199,20 +214,31 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: recursive
-       
-    - name: Install QtCreator
-      run: |
-        sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
-    - name: Setup Qbs
+    - name: Configure CMake
       run: |
-        qbs --version
-        qbs setup-toolchains --detect
-        qbs config --list
+        mkdir -p build/ios-release
+        cd build/ios-release
+        cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+          -DCMAKE_SYSTEM_NAME=iOS \
+          -DCMAKE_OSX_ARCHITECTURES=arm64 \
+          -DCMAKE_OSX_SYSROOT=iphoneos \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.0
 
     - name: Build Thunder
       run: |
-        qbs install --all-products config:release profile:xcode-iphoneos-arm64
+        cd build/ios-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/ios-release
+        cmake --install .
+
+    - name: Pack Thunder
+      run: |
         7z a -t7z ThunderEngine-ios-arm64.7z release/install-root/sdk/${VERSION}/ios
 
     - name: Upload Thunder
@@ -220,7 +246,7 @@ jobs:
       with:
         name: ThunderEngine-ios-arm64.7z
         path: ThunderEngine-ios-arm64.7z
-    
+
   tvos:
     name: tvOS
     runs-on: macos-15
@@ -231,20 +257,31 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: recursive
-       
-    - name: Install QtCreator
-      run: |
-        sudo ./build/install-qt.sh --version ${QTCREATOR_VERSION} qtcreator | tee -a $GITHUB_PATH
 
-    - name: Setup Qbs
+    - name: Configure CMake
       run: |
-        qbs --version
-        qbs setup-toolchains --detect
-        qbs config --list
-        
+        mkdir -p build/tvos-release
+        cd build/tvos-release
+        cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+          -DCMAKE_SYSTEM_NAME=tvOS \
+          -DCMAKE_OSX_ARCHITECTURES=arm64 \
+          -DCMAKE_OSX_SYSROOT=appletvos \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.0
+
     - name: Build Thunder
       run: |
-        qbs install --all-products config:release profile:xcode-appletvos-arm64
+        cd build/tvos-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/tvos-release
+        cmake --install .
+
+    - name: Pack Thunder
+      run: |
         7z a -t7z ThunderEngine-tvos-arm64.7z release/install-root/sdk/${VERSION}/tvos
 
     - name: Upload Thunder
@@ -252,51 +289,49 @@ jobs:
       with:
         name: ThunderEngine-tvos-arm64.7z
         path: ThunderEngine-tvos-arm64.7z
-    
+
   windows:
     name: Windows
     runs-on: windows-latest
     needs: version
-    
+
     defaults:
       run:
         shell: bash
 
     env:
         MSVC: 2022
-        QT_INSTALL_DIR: /c/Qt
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
         submodules: recursive
-    
+
     - name: Prepare Vulkan SDK
       uses: humbletim/setup-vulkan-sdk@523828e49cd4afabce369c39c7ee6543a2b7a735
       with:
         vulkan-query-version: 1.4.357.0
         vulkan-components: Vulkan-Headers, Vulkan-Loader
         vulkan-use-cache: true
-        
-    - name: Install Qt
-      run: |
-        echo "QT_PATH=$(./build/install-qt.sh -d ${QT_INSTALL_DIR} --version ${QT_VERSION} --toolchain win64_msvc2022_64 --host windows_x86 qtbase)" >> $GITHUB_ENV
 
-    - name: Install Qbs
+    - name: Configure CMake
       run: |
-        choco install -y qbs --version 2.2.1
-        
-    - name: Setup Qbs
-      run: |
-        qbs --version
-        qbs setup-toolchains --detect
-        qbs setup-qt ${QT_PATH}/qmake.exe qt
-        qbs config --list
-      
+        mkdir -p build/windows-release
+        cd build/windows-release
+        cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root
+
     - name: Build Thunder
       run: |
-        qbs install --all-products config:release profile:qt
+        cd build/windows-release
+        cmake --build . --config Release
+
+    - name: Install Thunder
+      run: |
+        cd build/windows-release
+        cmake --install .
 
     - name: Upload Editor To Sign
       id: upload-windows-sign
@@ -320,13 +355,13 @@ jobs:
     - name: Pack Thunder
       run: |
         7z a -t7z ThunderEngine-windows-x64.7z release/install-root
-    
+
     - name: Upload Thunder
       uses: actions/upload-artifact@v4
       with:
         name: ThunderEngine-windows-x64.7z
         path: ThunderEngine-windows-x64.7z
-    
+
   freebsd:
     name: FreeBSD
     runs-on: ubuntu-latest
@@ -387,11 +422,11 @@ jobs:
           export CCACHE_COMPRESS=${{ env.CCACHE_COMPRESS }}
           export CCACHE_COMPRESSLEVEL=${{ env.CCACHE_COMPRESSLEVEL }}
           export CCACHE_MAXSIZE=${{ env.CCACHE_MAXSIZE }}
-          export CC=${{ env.BSD_CC }} 
+          export CC=${{ env.BSD_CC }}
           export CXX=${{ env.BSD_CXX }}
           mkdir -pv thunder/build/Desktop-Release
           cd thunder/build/Desktop-Release
-          cmake ${{ env.CCACHE_CFLAGS }} ../.. -G "Ninja"
+          cmake ${{ env.CCACHE_CFLAGS }} ../.. -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../../release/install-root
           ninja
           ninja install
           mkdir -pv release
@@ -411,56 +446,54 @@ jobs:
     name: Emscripten
     runs-on: ubuntu-latest
     needs: version
-    
+
     env:
       EMSCRIPTEN_VERSION: 3.1.56
-      
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
         submodules: recursive
-        
+
     - name: Emscripten setup
       run: |
         git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk &&
         ~/emsdk/emsdk install ${{ env.EMSCRIPTEN_VERSION }} && ~/emsdk/emsdk activate ${{ env.EMSCRIPTEN_VERSION }}
-        
+
     - name: Packages installation
       run: |
         sudo apt update && sudo apt install -y --no-install-recommends \
-        ninja-build    
-        
-    - name: Build setup
+        ninja-build
+
+    - name: Configure CMake
       shell: bash
-      run: |
-        cmake -E make_directory ${{ runner.workspace }}/thunder/build
-        
-    - name: Configuration
-      shell: bash
-      working-directory: ${{ runner.workspace }}/thunder/build
       run: |
         source ~/emsdk/emsdk_env.sh &&
-        emcmake cmake -G "Ninja" ..
-        
-    - name: Build
+        mkdir -p build/emscripten-release &&
+        cd build/emscripten-release &&
+        emcmake cmake ../.. -G "Ninja" \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root
+
+    - name: Build Thunder
       shell: bash
-      working-directory: ${{ runner.workspace }}/thunder/build
       run: |
+        cd build/emscripten-release
         cmake --build . --config Release
 
-    - name: Install
+    - name: Install Thunder
       shell: bash
-      working-directory: ${{ runner.workspace }}/thunder/build
       run: |
-        cmake --install . --config Release
+        cd build/emscripten-release
+        cmake --install .
         7z a -t7z ThunderEngine-webgl-x86.7z install-root/sdk/${VERSION}/emscripten
-        
+
     - name: Upload Thunder
       uses: actions/upload-artifact@v4
       with:
           name: ThunderEngine-webgl-x86.7z
-          path: ${{ runner.workspace }}/thunder/build/ThunderEngine-webgl-x86.7z
+          path: ${{ runner.workspace }}/thunder/build/emscripten-release/ThunderEngine-webgl-x86.7z
 
   github:
     name: Upload to GitHub releases
@@ -505,13 +538,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ThunderEngine-tvos-arm64.7z
-          
+
       - name: Download iOS
         id: download-ios
         uses: actions/download-artifact@v4
         with:
           name: ThunderEngine-ios-arm64.7z
-          
+
       - name: Download Android
         id: download-android
         uses: actions/download-artifact@v4
@@ -555,7 +588,7 @@ jobs:
           asset_path: ThunderEngine-tvos-arm64.7z
           asset_name: ThunderEngine-tvos-arm64.7z
           asset_content_type: application/x-7z-compressed
-          
+
       - name: Upload iOS
         uses: actions/upload-release-asset@v1
         with:
@@ -563,7 +596,7 @@ jobs:
           asset_path: ThunderEngine-ios-arm64.7z
           asset_name: ThunderEngine-ios-arm64.7z
           asset_content_type: application/x-7z-compressed
-          
+
       - name: Upload Android
         uses: actions/upload-release-asset@v1
         with:

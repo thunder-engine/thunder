@@ -27,24 +27,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB ${PROJECT_NAME}_ui
-    "editor/*.ui"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-    "editor/*.h"
-)
-
-set( RESOURCES
-    # pipeline.qrc  # TODO: file not found
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"
     -DPRODUCT_NAME="${PRODUCT_NAME}"
@@ -58,7 +40,7 @@ add_definitions (
 )
 
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor

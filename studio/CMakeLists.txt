@@ -26,11 +26,11 @@ set(${PROJECT_NAME}_incPaths
     "../engine/includes"
     "../engine/includes/resources"
     "../engine/includes/components"
-    "../thirdparty/glfw/include"
     "../editor/includes"
     "../modules/uikit/includes"
     "../modules/uikit/includes/components"
     "../modules/uikit/includes/resources"
+    "../thirdparty/glfw/include"
     "../thirdparty/next/inc"
     "../thirdparty/next/inc/math"
     "../thirdparty/next/inc/core"
@@ -57,13 +57,7 @@ add_definitions (
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${${PROJECT_NAME}_srcFiles})
 
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
-    add_executable(${STUDIO_NAME} ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS})
+    add_executable(${STUDIO_NAME} ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${STUDIO_NAME} PRIVATE
         next

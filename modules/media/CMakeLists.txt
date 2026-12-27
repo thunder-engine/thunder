@@ -68,15 +68,8 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../.. FILES ${${PROJECT_NAME}_srcF
 
 # Dynamic Library
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "includes/converters/*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
-        ${MOC_SRCS}
         "src/converters/audioconverter.cpp"
     )
 
@@ -90,7 +83,6 @@ if(desktop)
         next-editor
         engine-editor
         editor
-        Qt::Gui
     )
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
         SHARED_DEFINE

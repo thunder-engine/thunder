@@ -48,10 +48,6 @@ if(desktop)
         "../thirdparty/assimp/include"
     )
 
-    file(GLOB MOC_HEADERS
-        "includes/viewport/*.h"
-    )
-
     file(GLOB EDITOR_SOURCES
         "src/coverters/*.cpp"
         "src/editor/*.cpp"
@@ -59,19 +55,8 @@ if(desktop)
         "generated/*.cpp"
     )
 
-    QT_WRAP_CPP(MOC_SRCS
-        "includes/editor/legacyasseteditor.h"
-        "includes/editor/assetmanager.h"
-        "includes/editor/baseassetprovider.h"
-        "includes/editor/legacyeditorgadget.h"
-        "includes/editor/editorplatform.h"
-        "includes/editor/legacypropertyedit.h"
-        "src/legacydocumentmodel.h"
-        ${MOC_HEADERS}
-    )
-
     # Dynamic Library
-    add_library(${PROJECT_NAME} SHARED ${MOC_SRCS} ${EDITOR_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${EDITOR_SOURCES})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         assimp
