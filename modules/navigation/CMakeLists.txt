@@ -45,12 +45,9 @@ if(desktop)
     file(GLOB ${PROJECT_NAME}_editorFiles
         "editor/*.cpp"
         "editor/*.h"
-        "editor/*.ui"
         "editor/property/*.cpp"
         "editor/property/*.h"
     )
-
-    set(CMAKE_AUTOUIC ON)
 
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
