@@ -30,6 +30,9 @@ if(NOT desktop)
         set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
     endif()
 
+    # Enable position independent code for shared library linking
+    set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
     # Android-specific configurations
     if(ANDROID)
         set(nativePath ${CMAKE_ANDROID_NDK}/sources/android/native_app_glue)

@@ -28,6 +28,9 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
 endif()
 
+# Enable position independent code for shared library linking
+set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 set_target_properties(${PROJECT_NAME} PROPERTIES
     LINKER_LANGUAGE CXX
     FOLDER "thirdparty"
