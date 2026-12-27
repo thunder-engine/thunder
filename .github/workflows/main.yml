@@ -327,24 +327,13 @@ jobs:
         vulkan-components: Vulkan-Headers, Vulkan-Loader
         vulkan-use-cache: true
 
-    - name: Setup MSVC
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: x64
-
-    - name: Install Ninja
-      run: |
-        choco install ninja -y
-
     - name: Configure CMake
       run: |
         mkdir -p build/windows-release
         cd build/windows-release
         cmake ../.. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
-          -DCMAKE_C_COMPILER=cl \
-          -DCMAKE_CXX_COMPILER=cl
+          -DCMAKE_INSTALL_PREFIX=../../release/install-root
 
     - name: Build Thunder
       run: |
