@@ -20,6 +20,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
     "../../../thirdparty/spirvcross/src"
     "../../../thirdparty/glsl"
