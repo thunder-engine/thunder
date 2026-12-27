@@ -133,7 +133,8 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     m_height = height;
     m_windowed = (flags & Windowed) != 0;
     m_vSync = (flags & VSync) != 0;
-    m_noOpenGL = Engine::value(".rhi", "").toString() != "RenderGL";
+    TString rhi = Engine::value(".rhi", "").toString();
+    m_noOpenGL = rhi != "RenderGL";
 
     if(m_noOpenGL) {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);

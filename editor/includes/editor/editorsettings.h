@@ -18,7 +18,10 @@
 #ifndef EDITORSETTINGS_H
 #define EDITORSETTINGS_H
 
+#include <cstdint>
+
 #include <editor.h>
+#include <variant.h>
 
 class EDITOR_EXPORT EditorSettings : public Object {
     A_OBJECT(EditorSettings, Object, Editor)
@@ -28,6 +31,15 @@ class EDITOR_EXPORT EditorSettings : public Object {
     )
 
 public:
+    struct WindowGeometry {
+        int32_t x = 0;
+        int32_t y = 0;
+        int32_t width = 0;
+        int32_t height = 0;
+        bool maximized = false;
+        bool fullScreen = false;
+    };
+
     EditorSettings();
 
     void registerValue(const TString &name, const Variant &value, const TString &annotation = TString());
@@ -36,18 +48,24 @@ public:
     void setValue(const TString &name, const Variant &value);
 
     void setProperty(const char *name, const Variant &value) override;
+    Variant projectValue(const TString &projectId);
+    void setProjectValue(const TString &projectId, const Variant &value);
+
+    void setWindowGeometry(const TString &name, const WindowGeometry &geometry);
+    bool windowGeometry(const TString &name, WindowGeometry &geometry);
+
+    void loadSettings();
+    void saveSettings();
+
+    TString propertyTag(const TString &hint, const TString &tag) const;
 
 public: // signals
     void updated();
 
-public:
-    void loadSettings();
-    void saveSettings();
-
 private:
-    TString propertyTag(const TString &hint, const TString &tag) const;
-
-private:
+    VariantMap m_settings;
+    VariantMap m_launcherSettings;
+    VariantMap m_windowSettings;
     static EditorSettings *m_pInstance;
 
 };

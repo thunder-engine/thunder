@@ -30,12 +30,12 @@
 #include <file.h>
 #include <log.h>
 #include <url.h>
-#include <editor/settings.h>
+#include <editor/editorsettings.h>
 
 #include <algorithm>
 
 namespace {
-    const TString kProjects("launcher.projects");
+    const TString kProjects("projects");
 }
 
 WelcomeScreen::WelcomeScreen() :
@@ -253,7 +253,7 @@ void WelcomeScreen::refreshRecentProjectButtons() {
 
 void WelcomeScreen::loadRecentProjects() {
     m_recentProjects.clear();
-    const Variant storedProjects = Settings::value(kProjects);
+    const Variant storedProjects = Editor::settings()->value(kProjects);
     for(const Variant &project : storedProjects.toList()) {
         const TString path(project.toString());
         if(!path.isEmpty() && File::exists(path) &&
@@ -268,5 +268,5 @@ void WelcomeScreen::saveRecentProjects() const {
     for(const TString &path : m_recentProjects) {
         projects.push_back(path);
     }
-    Settings::setValue(kProjects, projects);
+    Editor::settings()->setValue(kProjects, projects);
 }

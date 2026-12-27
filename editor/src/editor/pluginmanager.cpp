@@ -65,16 +65,9 @@ PluginManager::PluginManager() :
     const char *renderName = std::getenv(gRhi);
     if(renderName) {
         m_renderName = renderName;
-    } else {
-#if defined(PLATFORM_WINDOWS)
-        int result = ::_putenv_s(gRhi, m_renderName.data());
-#else
-        int result = ::setenv(gRhi, m_renderName.data(), 1);
-#endif
-        if(result != 0) {
-            aError() << gLabel << "Can't set environment variable:" << gRhi;
-        }
     }
+
+    Engine::setValue(".rhi", m_renderName);
 
     m_initialWhiteList.push_back("RenderGL");
     m_initialWhiteList.push_back("RenderVK");
