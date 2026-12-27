@@ -25,11 +25,6 @@ set(${PROJECT_NAME}_incPaths
     "../../../modules/uikit/includes"
 )
 
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-)
-
 # This path is only needed on the BSDs
 if(UNIX AND NOT APPLE AND NOT LINUX)
     set(${PROJECT_NAME}_incPaths

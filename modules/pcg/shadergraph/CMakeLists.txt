@@ -38,11 +38,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-)
-
 # Dynamic Library
 if (desktop)
     add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})

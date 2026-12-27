@@ -148,7 +148,6 @@ set(${PROJECT_NAME}_incPaths
 
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
     -DSDK_VERSION="${SDK_VERSION}"
 )
 
@@ -159,9 +158,6 @@ if(desktop)
     if(UNIX AND NOT APPLE AND NOT LINUX)
         set(${PROJECT_NAME}_incPaths
             ${${PROJECT_NAME}_incPaths}
-            ${Qt5Gui_INCLUDE_DIRS}
-            ${Qt5Svg_INCLUDE_DIRS}
-            ${Qt5Widgets_INCLUDE_DIRS}
             "/usr/local/include"
         )
     endif()

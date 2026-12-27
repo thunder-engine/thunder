@@ -20,18 +20,6 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/anim"
 )
 
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DPRODUCT_NAME="${PRODUCT_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-    -DBUILDER_NAME="${BUILDER_NAME}"
-    -DSDK_VERSION="${SDK_VERSION}"
-    -DCOPYRIGHT_YEAR=${COPYRIGHT_YEAR}
-    -DCOPYRIGHT_AUTHOR="${COPYRIGHT_AUTHOR}"
-    -DREVISION="${REVISION}"
-    -DLEGAL="${LEGAL}"
-)
-
 # Dynamic Library
 if (desktop)
     add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
