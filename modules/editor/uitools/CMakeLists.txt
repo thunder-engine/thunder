@@ -16,8 +16,8 @@ set(${PROJECT_NAME}_incPaths
     "../../../engine/includes/components"
     "../../../editor/includes"
     "../../../modules/uikit/includes"
-    "../../../modules/uikit/resources"
-    "../../../modules/uikit/components"
+    "../../../modules/uikit/includes/resources"
+    "../../../modules/uikit/includes/components"
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
@@ -66,7 +66,7 @@ if (desktop)
     )
 
     install(TARGETS ${PROJECT_NAME}
-            DESTINATION "${PLUGINS_PATH}"
+        DESTINATION "${PLUGINS_PATH}"
     )
 
     if (desktop AND APPLE)
