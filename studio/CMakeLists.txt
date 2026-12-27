@@ -3,8 +3,20 @@ cmake_minimum_required(VERSION 3.10)
 project(studio)
 
 file(GLOB_RECURSE ${PROJECT_NAME}_srcFiles CONFIGURE_DEPENDS
+    "generated/*.cpp"
     "src/*.cpp"
     "src/*.h"
+    "src/main/*.cpp"
+    "src/managers/assetimporter/*.cpp"
+    "src/managers/toolwindowmanager/*.cpp"
+    "src/screens/console/*.cpp"
+    "src/screens/contentbrowser/*.cpp"
+    "src/screens/editorsettings/*.cpp"
+    "src/screens/objecthierarchy/*.cpp"
+    "src/screens/preview/*.cpp"
+    "src/screens/propertybrowser/*.cpp"
+    "src/screens/scenecomposer/*.cpp"
+    "src/screens/welcomescreen/*.cpp"
 )
 
 set(${PROJECT_NAME}_incPaths

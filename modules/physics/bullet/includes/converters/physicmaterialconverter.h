@@ -37,7 +37,7 @@ private:
     ReturnCode convertFile(AssetConverterSettings *settings) override;
     AssetConverterSettings *createSettings() override;
 
-    TString templatePath() const override { return ":/Templates/Physical_Material.fix"; }
+    TString templatePath() const override { return "/templates/PhysicalMaterial.fix"; }
 
 };
 

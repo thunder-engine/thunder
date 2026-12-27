@@ -62,7 +62,7 @@ protected: // slots
     virtual void onBuildFinished(int exitCode);
 
 protected:
-    TString templatePath() const override { return ":/Templates/Native_Behaviour.cpp"; }
+    TString templatePath() const override { return "/templates/NativeBehaviour.cpp"; }
 
     StringList suffixes() const override { return {"cpp", "h"}; }
 

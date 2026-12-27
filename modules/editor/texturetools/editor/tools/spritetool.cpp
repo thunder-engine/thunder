@@ -722,10 +722,6 @@ TString SpriteTool::icon() const {
     return ".editor/editor.png/Transform";
 }
 
-TString SpriteTool::image() const {
-    return ":/Images/editor/Transform.png";
-}
-
 TString SpriteTool::name() const {
     return "Resize";
 }

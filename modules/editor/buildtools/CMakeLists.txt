@@ -5,6 +5,7 @@ project(buildtools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
+	"generated/*.cpp"
     "*.qrc"
     "*.h" 
 )

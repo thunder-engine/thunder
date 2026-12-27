@@ -5,7 +5,7 @@ project(uitools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "editor/*.cpp"
-    "editor/generated/*.cpp"
+    "generated/*.cpp"
     "../../../thirdparty/pugixml/src/*.cpp"
 )
 

@@ -188,12 +188,12 @@ void XcodeBuilder::generateProject() {
     m_project = mgr->cachePath() + "/" + mgr->currentPlatformName() + "/";
 
     if(mgr->currentPlatformName() == "macos") {
-        updateTemplate(":/templates/xcode/desktop.pbxproj", m_project + mgr->projectName() + ".xcodeproj/project.pbxproj");
-        updateTemplate(":/templates/xcode/macos.plist", m_project + "Info.plist");
+        updateTemplate("/templates/xcode/desktop.pbxproj", m_project + mgr->projectName() + ".xcodeproj/project.pbxproj");
+        updateTemplate("/templates/xcode/macos.plist", m_project + "Info.plist");
     } else {
-        updateTemplate(":/templates/xcode/mobile.pbxproj", m_project + mgr->projectName() + ".xcodeproj/project.pbxproj");
-        updateTemplate(":/templates/xcode/LaunchScreen.storyboard", m_project + "LaunchScreen.storyboard");
-        updateTemplate(":/templates/xcode/ios.plist", m_project + "Info.plist");
+        updateTemplate("/templates/xcode/mobile.pbxproj", m_project + mgr->projectName() + ".xcodeproj/project.pbxproj");
+        updateTemplate("/templates/xcode/LaunchScreen.storyboard", m_project + "LaunchScreen.storyboard");
+        updateTemplate("/templates/xcode/ios.plist", m_project + "Info.plist");
     }
 
     StringList res;
@@ -245,6 +245,6 @@ void XcodeBuilder::generateProject() {
     }
 
     for(auto &it : res) {
-        copyTempalte(TString(":/templates/xcode") + it, mgr->platformsPath() + it);
+        copyTempalte(TString("/templates/xcode") + it, mgr->platformsPath() + it);
     }
 }

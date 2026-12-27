@@ -28,7 +28,7 @@ void ShaderGraphConverter::init() {
 }
 
 TString ShaderGraphConverter::templatePath() const {
-    return ":/shaders/Material.mtl";
+    return "/shaders/Material.mtl";
 }
 
 StringList ShaderGraphConverter::suffixes() const {

@@ -5,6 +5,7 @@ project(webtools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
+    "generated/*.cpp"
     "*.h"
 )
 

@@ -72,5 +72,5 @@ AssetConverterSettings *UiConverter::createSettings() {
 }
 
 TString UiConverter::templatePath() const {
-    return ":/templates/UIDocument.ui";
+    return "/templates/UIDocument.ui";
 }

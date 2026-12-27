@@ -38,7 +38,7 @@ private:
     ReturnCode convertFile(AssetConverterSettings *s) override;
     AssetConverterSettings *createSettings() override;
 
-    TString templatePath() const override { return ":/Templates/Animation_Controller.actl"; }
+    TString templatePath() const override { return "/templates/AnimationController.actl"; }
 
 private:
     AnimationControllerGraph m_model;

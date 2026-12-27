@@ -5,6 +5,7 @@ Project {
     property stringList srcFiles: [
         "*.cpp",
         "converter/*.cpp",
+        "generated/*.cpp",
         "*.h",
         "converter/**/*.h",
     ]

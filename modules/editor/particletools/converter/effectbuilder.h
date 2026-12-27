@@ -44,7 +44,7 @@ protected:
 
     Actor *createActor(const AssetConverterSettings *settings, const TString &guid) const override;
 
-    TString templatePath() const override { return ":/templates/VisualEffect.vfx"; }
+    TString templatePath() const override { return "/templates/VisualEffect.vfx"; }
 
     void convertOld(const TString &path);
 

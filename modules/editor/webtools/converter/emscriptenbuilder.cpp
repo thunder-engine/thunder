@@ -110,7 +110,7 @@ bool EmscriptenBuilder::buildProject() {
 
 void EmscriptenBuilder::onBuildFinished(int exitCode) {
     if(exitCode == 0) {
-        updateTemplate(":/application.html", m_artifact + "/application.html");
+        updateTemplate("/templates/application.html", m_artifact + "/application.html");
     }
 
     aInfo() << name() << "Build finished.";

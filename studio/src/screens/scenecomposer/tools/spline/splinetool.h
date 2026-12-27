@@ -50,7 +50,6 @@ private:
     void endControl() override;
     void cancelControl() override;
 
-    TString image() const override { return TString(); }
     TString icon() const override;
     TString name() const override;
 

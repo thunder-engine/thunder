@@ -133,10 +133,6 @@ void SelectTool::cancelControl() {
     }
 }
 
-TString SelectTool::image() const {
-    return ":/Images/editor/Select.png";
-}
-
 TString SelectTool::icon() const {
     return ".editor/editor.png/Select";
 }

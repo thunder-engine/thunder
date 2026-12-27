@@ -55,7 +55,6 @@ protected:
     void endControl() override;
     void cancelControl() override;
 
-    TString image() const override;
     TString icon() const override;
     TString name() const override;
 
