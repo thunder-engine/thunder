@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10)
 
-if(NOT EMSCRIPTEN)
+if(desktop)
 
 project(rendervk)
 
@@ -32,55 +32,53 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
 endif()
 
 # Dynamic Library
-if(desktop)
-    add_library(${PROJECT_NAME}-editor SHARED
-        ${${PROJECT_NAME}_srcFiles}
+add_library(${PROJECT_NAME}-editor SHARED
+    ${${PROJECT_NAME}_srcFiles}
+)
+
+set(${PROJECT_NAME}_libs
+    next-editor
+    engine-editor
+)
+
+if(WIN32)
+    list(APPEND ${PROJECT_NAME}_libs
+        "$ENV{VULKAN_SDK}/Lib/vulkan-1.lib"
     )
+endif ()
 
-    set(${PROJECT_NAME}_libs
-        next-editor
-        engine-editor
-    )
+target_link_libraries(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_libs})
 
-    if(WIN32)
-        list(APPEND ${PROJECT_NAME}_libs
-            "$ENV{VULKAN_SDK}/Lib/vulkan-1.lib"
-        )
-    endif ()
+target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
+    SHARED_DEFINE
+)
 
-    target_link_libraries(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_libs})
-
-    target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
-        SHARED_DEFINE
-    )
-
-    if(UNIX AND NOT APPLE)
-        set_target_properties(${PROJECT_NAME}-editor PROPERTIES
-            INSTALL_RPATH "$ORIGIN/../../lib"
-        )
-
-        # Solve build error using Clang on BSDs
-        if(NOT LINUX)
-            target_compile_options(${PROJECT_NAME}-editor PRIVATE -fPIC)
-        endif()
-    endif()
-
-    target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
-
+if(UNIX AND NOT APPLE)
     set_target_properties(${PROJECT_NAME}-editor PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
-        RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
-        FOLDER "modules"
+        INSTALL_RPATH "$ORIGIN/../../lib"
     )
 
-    install(TARGETS ${PROJECT_NAME}-editor
-        DESTINATION "${PLUGINS_PATH}"
-    )
-
-    install(FILES "includes/${PROJECT_NAME}.h"
-        DESTINATION "${INC_PATH}/modules"
-    )
+    # Solve build error using Clang on BSDs
+    if(NOT LINUX)
+        target_compile_options(${PROJECT_NAME}-editor PRIVATE -fPIC)
+    endif()
 endif()
+
+target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
+
+set_target_properties(${PROJECT_NAME}-editor PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
+    FOLDER "modules"
+)
+
+install(TARGETS ${PROJECT_NAME}-editor
+    DESTINATION "${PLUGINS_PATH}"
+)
+
+install(FILES "includes/${PROJECT_NAME}.h"
+    DESTINATION "${INC_PATH}/modules"
+)
 
 # Static Library
 add_library(${PROJECT_NAME} STATIC ${${PROJECT_NAME}_srcFiles})
