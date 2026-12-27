@@ -327,7 +327,7 @@ jobs:
       run: |
         New-Item -ItemType Directory -Force -Path build/windows-release
         Set-Location build/windows-release
-        cmake ../.. -G "Visual Studio 17 2022" -A x64 -DCMAKE_INSTALL_PREFIX=../../release/install-root
+        cmake ../.. -A x64 -DCMAKE_INSTALL_PREFIX=../../release/install-root
 
     - name: Build Thunder
       run: |
