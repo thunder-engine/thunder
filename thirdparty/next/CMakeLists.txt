@@ -101,6 +101,7 @@ endif()
 add_library(${PROJECT_NAME} STATIC ${${PROJECT_NAME}_srcFiles})
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
 
+# Add OS-specific sources only for desktop platforms (matching QBS behavior)
 if(desktop)
     target_sources(${PROJECT_NAME} PRIVATE
         src/os/clipboard.cpp
