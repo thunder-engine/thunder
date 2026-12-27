@@ -252,7 +252,7 @@ TString StandardPaths::writableLocation(StandardLocation type) {
     case CacheLocation:         return knownFolder(FOLDERID_LocalAppData);
     case AppDataLocation:
     case AppLocalDataLocation:  return knownFolder(FOLDERID_LocalAppData);
-    case ConfigLocation:        return knownFolder(FOLDERID_RoamingAppData);
+    case ConfigLocation:        return knownFolder(FOLDERID_LocalAppData);
     case DownloadLocation:      return knownFolder(FOLDERID_Downloads);
     case MusicLocation:         return knownFolder(FOLDERID_Music);
     case PicturesLocation:      return knownFolder(FOLDERID_Pictures);

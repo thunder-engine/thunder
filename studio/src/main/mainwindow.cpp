@@ -24,7 +24,6 @@
 #include <editor/assetmanager.h>
 #include <editor/editorsettings.h>
 #include <editor/nativecodebuilder.h>
-#include <editor/settings.h>
 
 #include <systems/rendersystem.h>
 
@@ -54,7 +53,7 @@
 #include <cctype>
 
 namespace {
-    const TString kWindowGeometry("main.geometry");
+    const TString kWindowGeometry("main");
 
     const float kStatusBarHeight = 24.0f;
     const float kMenuBarHeight = 28.0f;
@@ -129,14 +128,14 @@ MainWindow::~MainWindow() {
             m_normalWindowHeight = height();
         }
 
-        Settings::WindowGeometry geometry;
+        EditorSettings::WindowGeometry geometry;
         geometry.x = m_normalWindowX;
         geometry.y = m_normalWindowY;
         geometry.width = m_normalWindowWidth;
         geometry.height = m_normalWindowHeight;
         geometry.maximized = maximized;
         geometry.fullScreen = !windowed;
-        Settings::setWindowGeometry(kWindowGeometry, geometry);
+        Editor::settings()->setWindowGeometry(kWindowGeometry, geometry);
     }
 
     setFileDropTarget(nullptr);
@@ -183,8 +182,11 @@ bool MainWindow::create() {
     title += " rev ";
     title += TString(REVISION).left(7);
 
-    Settings::WindowGeometry geometry;
-    const bool hasSavedGeometry = Settings::windowGeometry(kWindowGeometry, geometry);
+    // Load settings early for window geometry
+    Editor::settings()->loadSettings();
+    
+    EditorSettings::WindowGeometry geometry;
+    const bool hasSavedGeometry = Editor::settings()->windowGeometry(kWindowGeometry, geometry);
     if(hasSavedGeometry) {
         m_normalWindowX = geometry.x;
         m_normalWindowY = geometry.y;
@@ -243,7 +245,6 @@ void MainWindow::onOpenProject(const TString &path) {
     Editor::assets()->init();
     // Read settings early for converters
     Editor::settings()->registerValue(TString("ToolWindowState"), Variant(VariantMap()));
-    Editor::settings()->loadSettings();
     Editor::initDocumentSystem();
     
     initProjectUI();
@@ -377,7 +378,7 @@ void MainWindow::saveSession() {
         }
     }
 
-    Settings::setProjectValue(projectId.data(), Variant(editors));
+    Editor::settings()->setProjectValue(projectId.data(), Variant(editors));
 }
 
 void MainWindow::showAssetEditor(AssetEditor *editor) {
@@ -418,7 +419,7 @@ void MainWindow::restoreSession() {
     }
 
     bool restored = false;
-    const Variant savedEditors = Settings::projectValue(projectId);
+    const Variant savedEditors = Editor::settings()->projectValue(projectId);
     if(savedEditors.type() == MetaType::VARIANTLIST) {
         for(const Variant &entry : savedEditors.toList()) {
             const VariantList params = entry.toList();
