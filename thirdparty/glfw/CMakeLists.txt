@@ -154,6 +154,9 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     FOLDER "thirdparty"
 )
 
+# Enable position independent code for shared library linking
+set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # Install
 install(TARGETS ${PROJECT_NAME}
     LIBRARY DESTINATION ${STATIC_PATH}
