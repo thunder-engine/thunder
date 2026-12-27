@@ -307,10 +307,6 @@ jobs:
     runs-on: windows-latest
     needs: version
 
-    defaults:
-      run:
-        shell: bash
-
     env:
         MSVC: 2022
 
@@ -329,20 +325,18 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/windows-release
-        cd build/windows-release
-        cmake ../.. -G "Ninja" \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_INSTALL_PREFIX=../../release/install-root
+        New-Item -ItemType Directory -Force -Path build/windows-release
+        Set-Location build/windows-release
+        cmake ../.. -G "Visual Studio 17 2022" -A x64 -DCMAKE_INSTALL_PREFIX=../../release/install-root
 
     - name: Build Thunder
       run: |
-        cd build/windows-release
+        Set-Location build/windows-release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/windows-release
+        Set-Location build/windows-release
         cmake --install . --config Release
 
     - name: Upload Editor To Sign
