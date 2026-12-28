@@ -68,7 +68,9 @@ if(desktop)
 		crypto
     )
 
-if(WIN32)
+if(APPLE)
+	target_link_directories(${PROJECT_NAME} PRIVATE "/opt/homebrew/opt/openssl/lib")
+elseif(WIN32)
     target_link_directories(${PROJECT_NAME} PRIVATE "../thirdparty/ssl/lib")
     target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
 endif()
