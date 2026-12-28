@@ -181,21 +181,21 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/macos-release
-        cd build/macos-release
-        cmake ../.. -G "Xcode" \
+        mkdir -p release
+        cd release
+        cmake .. -G "Xcode" \
           -DCMAKE_INSTALL_PREFIX=../../release/install-root \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
           -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
 
     - name: Build Thunder
       run: |
-        cd build/macos-release
+        cd release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/macos-release
+        cd release
         cmake --install . --config Release
 
     - name: Pack Thunder
@@ -226,10 +226,10 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/ios-release
-        cd build/ios-release
-        cmake ../.. -G "Xcode" \
-          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+        mkdir -p release
+        cd release
+        cmake .. -G "Xcode" \
+          -DCMAKE_INSTALL_PREFIX=../release/install-root \
           -DCMAKE_SYSTEM_NAME=iOS \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
           -DCMAKE_OSX_SYSROOT=iphoneos \
@@ -240,12 +240,12 @@ jobs:
 
     - name: Build Thunder
       run: |
-        cd build/ios-release
+        cd release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/ios-release
+        cd release
         cmake --install . --config Release
 
     - name: Pack Thunder
@@ -276,10 +276,10 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/tvos-release
-        cd build/tvos-release
-        cmake ../.. -G "Xcode" \
-          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+        mkdir -p release
+        cd release
+        cmake .. -G "Xcode" \
+          -DCMAKE_INSTALL_PREFIX=../release/install-root \
           -DCMAKE_SYSTEM_NAME=tvOS \
           -DCMAKE_OSX_ARCHITECTURES=arm64 \
           -DCMAKE_OSX_SYSROOT=appletvos \
@@ -290,12 +290,12 @@ jobs:
 
     - name: Build Thunder
       run: |
-        cd build/tvos-release
+        cd release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/tvos-release
+        cd release
         cmake --install . --config Release
 
     - name: Pack Thunder
@@ -331,18 +331,18 @@ jobs:
 
     - name: Configure CMake
       run: |
-        New-Item -ItemType Directory -Force -Path build/windows-release
+        New-Item -ItemType Directory -Force -Path release
         Set-Location build/windows-release
-        cmake ../.. -A x64 -DCMAKE_INSTALL_PREFIX=../../release/install-root
+        cmake .. -A x64 -DCMAKE_INSTALL_PREFIX=../release/install-root
 
     - name: Build Thunder
       run: |
-        Set-Location build/windows-release
+        Set-Location release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        Set-Location build/windows-release
+        Set-Location release
         cmake --install . --config Release
 
     - name: Upload Editor To Sign
