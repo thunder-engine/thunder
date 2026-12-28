@@ -76,5 +76,8 @@ if (desktop)
 
     enable_testing()
     add_test(NAME ${PROJECT_NAME} COMMAND ${PROJECT_NAME})
+    set_tests_properties(${PROJECT_NAME} PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/../${BIN_PATH}"
+    )
 
 endif()
