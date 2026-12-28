@@ -59,13 +59,20 @@ set(freetypeFiles
     "../thirdparty/freetype/src/winfonts/winfnt.c"
 )
 
+file(GLOB physfsOSX_srcFiles
+    "../thirdparty/physfs/src/*.m"
+)
+
 file(GLOB physfs_srcFiles
     "../thirdparty/physfs/src/*.c"
 )
 
-file(GLOB physfsOSX_srcFiles
-    "../thirdparty/physfs/src/*.m"
-)
+if(APPLE)
+	set(${physfs_srcFiles}
+        ${physfs_srcFiles}
+        ${physfsOSX_srcFiles}
+    )
+endif()
 
 set(glfwFiles
     "../thirdparty/glfw/src/context.c"
@@ -178,11 +185,7 @@ if(desktop)
     ) 
 
     # Dynamic Library
-    if(APPLE)
-        add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${physfsOSX_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
-    else()
-        add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
-    endif()
+    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         assimp
@@ -296,6 +299,13 @@ if(NOT desktop)
     target_sources(${PROJECT_NAME} PRIVATE
         "src/adapters/mobileadaptor.cpp"
     )
+
+    # Add Apple platform support for macOS, iOS, tvOS (matching QBS behavior)
+    if(APPLE)
+        target_sources(${PROJECT_NAME} PRIVATE
+            "src/adapters/appleplatform.mm"
+        )
+    endif()
 
     if(EMSCRIPTEN)
         target_sources(${PROJECT_NAME} PRIVATE
