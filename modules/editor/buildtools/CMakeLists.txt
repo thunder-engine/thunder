@@ -49,6 +49,13 @@ if(APPLE)
 	target_link_directories(${PROJECT_NAME} PRIVATE "/opt/homebrew/opt/openssl/lib")
 elseif(WIN32)
 	target_link_directories(${PROJECT_NAME} PRIVATE "../../../thirdparty/ssl/lib")
+	target_link_libraries(${PROJECT_NAME} PRIVATE
+		Ws2_32
+		Crypt32
+		Advapi32
+		User32
+		Gdi32
+	)
 endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE

@@ -351,7 +351,7 @@ jobs:
       uses: actions/upload-artifact@v4
       if: github.repository == 'thunder-engine/thunder' && needs.version.outputs.release == 'true'
       with:
-        path: release/install-root/sdk/${{ env.VERSION }}/windows/x86_64/bin/WorldEditor.exe
+        path: release/install-root/sdk/${{ env.VERSION }}/windows/x86_64/bin/Studio.exe
 
     - name: Sign Editor
       uses: signpath/github-action-submit-signing-request@v1

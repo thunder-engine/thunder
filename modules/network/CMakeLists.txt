@@ -45,26 +45,11 @@ if(desktop)
 
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
-        ${MOC_SRCS}
     )
-
-    if(WIN32)
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE 
-            Ws2_32
-            Crypt32
-            Advapi32
-            User32
-        )
-        target_link_directories(${PROJECT_NAME}-editor
-            PUBLIC "../../thirdparty/ssl/lib"
-        )
-    endif()
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         next-editor
         engine-editor
-        ssl
-        crypto
     )
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
         SHARED_DEFINE
