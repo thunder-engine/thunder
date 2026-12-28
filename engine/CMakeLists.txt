@@ -178,7 +178,11 @@ if(desktop)
     ) 
 
     # Dynamic Library
-    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
+    if(APPLE)
+        add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${physfsOSX_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
+    else()
+        add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
+    endif()
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         assimp
