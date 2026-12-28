@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
+if (desktop)
+
 project(buildtools)
 
 file(GLOB ${PROJECT_NAME}_srcFiles
@@ -21,6 +23,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/core"
     "../../../thirdparty/zlib/src"
     "../../../thirdparty/minizip"
+	"../../../thirdparty/ssl/include"
 )
 
 # This path is only needed on the BSDs
@@ -31,32 +34,38 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
+add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        next-editor
-        engine-editor
-        minizip
-        editor
-    )
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    next-editor
+    engine-editor
+    minizip
+    editor
+	ssl
+	crypto
+)
 
-    target_compile_definitions(${PROJECT_NAME} PRIVATE
-        SHARED_DEFINE
-    )
-
-    target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
-
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
-        RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
-        FOLDER "modules/editor"
-    )
-
-    install(TARGETS ${PROJECT_NAME}
-            DESTINATION "${PLUGINS_PATH}"
-    )
+if(APPLE)
+	target_link_directories(${PROJECT_NAME}-editor PRIVATE "/opt/homebrew/opt/openssl/lib")
+elseif(WIN32)
+	target_link_directories(${PROJECT_NAME}-editor PRIVATE "../ssl/lib")
 endif()
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    SHARED_DEFINE
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
+    FOLDER "modules/editor"
+)
+
+install(TARGETS ${PROJECT_NAME}
+	DESTINATION "${PLUGINS_PATH}"
+)
 
 if (desktop AND UNIX AND NOT APPLE)
     set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -69,8 +78,10 @@ if (desktop AND UNIX AND NOT APPLE)
     endif()
 endif()
 
-if (desktop AND APPLE)
+if (APPLE)
     set_target_properties(${PROJECT_NAME} PROPERTIES
         INSTALL_NAME_DIR "@executable_path"
     )
+endif()
+
 endif()

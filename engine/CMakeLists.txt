@@ -68,7 +68,7 @@ file(GLOB physfs_srcFiles
 )
 
 if(APPLE)
-	set(${physfs_srcFiles}
+	set(physfs_srcFiles
         ${physfs_srcFiles}
         ${physfsOSX_srcFiles}
     )
