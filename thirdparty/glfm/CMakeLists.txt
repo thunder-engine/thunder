@@ -52,7 +52,7 @@ if(NOT desktop)
     endif()
 
     # iOS and tvOS-specific configurations
-    if(IOS OR TVOS)
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR CMAKE_SYSTEM_NAME STREQUAL "tvOS")
         list(APPEND srcFiles "src/glfm_apple.m")
     endif()
 
