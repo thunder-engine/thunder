@@ -113,6 +113,7 @@ elseif (APPLE)
         "../thirdparty/glfw/src/cocoa_joystick.m"
         "../thirdparty/glfw/src/cocoa_monitor.m"
         "../thirdparty/glfw/src/cocoa_time.c"
+		"../thirdparty/glfw/src/posix_module.c"
         "../thirdparty/glfw/src/posix_poll.c"
         "../thirdparty/glfw/src/posix_thread.c"
         "../thirdparty/glfw/src/cocoa_window.m"
