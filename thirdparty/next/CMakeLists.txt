@@ -42,6 +42,12 @@ if(desktop)
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE SHARED_DEFINE NEXT_LIBRARY)
     target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths})
 
+	target_link_directories(${PROJECT_NAME}-editor PRIVATE "/opt/homebrew/opt/openssl/lib")
+	target_link_libraries(${PROJECT_NAME}-editor PRIVATE
+		ssl
+		crypto
+	)
+
     # macOS-specific configurations
     if(APPLE)
         set_source_files_properties(src/os/nativedragdrop.mm PROPERTIES COMPILE_FLAGS "-fblocks")
@@ -66,7 +72,7 @@ if(desktop)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
         target_link_directories(${PROJECT_NAME}-editor PRIVATE "../ssl/lib")
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32 ssl crypto)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
     endif()
 
     # Solve build error using Clang on BSDs
