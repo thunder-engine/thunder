@@ -134,16 +134,3 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 install(TARGETS ${PROJECT_NAME}
     DESTINATION "${STATIC_PATH}"
 )
-
-install(FILES "includes/${PROJECT_NAME}.h"
-    DESTINATION "${INC_PATH}/modules"
-)
-
-file(GLOB ${PROJECT_NAME}_headers
-    "includes/components/*.h"
-    "includes/resources/*.h"
-)
-
-install(FILES ${${PROJECT_NAME}_headers}
-    DESTINATION "${INC_PATH}/engine"
-)
