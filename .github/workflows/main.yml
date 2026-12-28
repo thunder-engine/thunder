@@ -73,18 +73,18 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/linux-release
-        cd build/linux-release
-        cmake ../.. -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../../release/install-root
+        mkdir -p release
+        cd release
+        cmake .. -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../release/install-root
 
     - name: Build Thunder
       run: |
-        cd build/linux-release
+        cd release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/linux-release
+        cd release
         cmake --install .
 
     - name: Run unit tests
@@ -129,11 +129,11 @@ jobs:
 
     - name: Configure CMake
       run: |
-        mkdir -p build/android-release
-        cd build/android-release
-        cmake ../.. -G "Ninja" \
+        mkdir -p release
+        cd release
+        cmake .. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
-          -DCMAKE_INSTALL_PREFIX=../../release/install-root \
+          -DCMAKE_INSTALL_PREFIX=../release/install-root \
           -DCMAKE_TOOLCHAIN_FILE=/opt/hostedtoolcache/ndk/r19c/x64/build/cmake/android.toolchain.cmake \
           -DANDROID_ABI=arm64-v8a \
           -DANDROID_PLATFORM=android-21 \
@@ -141,12 +141,12 @@ jobs:
 
     - name: Build Thunder
       run: |
-        cd build/android-release
+        cd release
         cmake --build . --config Release
 
     - name: Install Thunder
       run: |
-        cd build/android-release
+        cd release
         cmake --install .
 
     - name: Pack Thunder
