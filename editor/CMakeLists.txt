@@ -64,7 +64,14 @@ if(desktop)
         zlib-editor
         glsl
         spirvcross
+		ssl
+		crypto
     )
+
+if(WIN32)
+    target_link_directories(${PROJECT_NAME}-editor PRIVATE "../thirdparty/ssl/lib")
+    target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
+endif()
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         SHARED_DEFINE
