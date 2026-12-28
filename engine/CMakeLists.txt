@@ -63,6 +63,10 @@ file(GLOB physfs_srcFiles
     "../thirdparty/physfs/src/*.c"
 )
 
+file(GLOB physfsOSX_srcFiles
+    "../thirdparty/physfs/src/*.m"
+)
+
 set(glfwFiles
     "../thirdparty/glfw/src/context.c"
     "../thirdparty/glfw/src/init.c"
@@ -214,6 +218,7 @@ if(desktop)
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_X11)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE X11 Xrandr Xi Xxf86vm Xcursor Xinerama)
     elseif(APPLE)
+		add_library(${PROJECT_NAME}-editor SHARED ${physfsOSX_srcFiles})
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_COCOA)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework IOKit" "-framework Foundation" "-framework CoreFoundation" "-framework AppKit" "-framework CoreVideo")
     endif()
