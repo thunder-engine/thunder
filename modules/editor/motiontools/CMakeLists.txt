@@ -5,14 +5,11 @@ project(motiontools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
+	"editor/actions/*.cpp"
     "editor/editor/*.cpp"
     "editor/property/*.cpp"
     "editor/gadget/*.cpp"
     "editor/gadget/widgets/*.cpp"
-    "legacyeditor/actions/*.cpp"
-    "legacyeditor/editor/*.cpp"
-    "legacyeditor/gadget/*.cpp"
-    "legacyeditor/property/*.cpp"
 )
 
 set(${PROJECT_NAME}_incPaths

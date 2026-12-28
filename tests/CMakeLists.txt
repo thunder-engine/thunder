@@ -71,7 +71,7 @@ if (desktop)
     )
 
     install(TARGETS ${PROJECT_NAME}
-        DESTINATION "${BIN_PATH}/tests"
+        DESTINATION "${BIN_PATH}"
     )
 
     enable_testing()

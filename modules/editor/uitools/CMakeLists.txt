@@ -4,7 +4,10 @@ project(uitools)
 
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
+	"converters/*.cpp"
     "editor/*.cpp"
+	"editor/actions/*.cpp"
+	"editor/tools/*.cpp"
     "generated/*.cpp"
     "../../../thirdparty/pugixml/src/*.cpp"
 )

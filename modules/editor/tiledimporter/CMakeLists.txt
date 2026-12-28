@@ -19,6 +19,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/core"
     "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
+	"../../../thirdparty/zlib/src"
 )
 
 # This path is only needed on the BSDs
@@ -37,6 +38,7 @@ if (desktop)
         next-editor
         engine-editor
         editor
+		zlib
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

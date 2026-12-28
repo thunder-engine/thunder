@@ -38,6 +38,7 @@ if (desktop)
         next-editor
         engine-editor
         graph-editor
+		uikit-editor
         editor
     )
 
