@@ -332,7 +332,7 @@ jobs:
     - name: Configure CMake
       run: |
         New-Item -ItemType Directory -Force -Path release
-        Set-Location build/windows-release
+        Set-Location release
         cmake .. -A x64 -DCMAKE_INSTALL_PREFIX=../release/install-root
 
     - name: Build Thunder
