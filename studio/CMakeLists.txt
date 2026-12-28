@@ -19,8 +19,22 @@ file(GLOB_RECURSE ${PROJECT_NAME}_srcFiles CONFIGURE_DEPENDS
     "src/screens/welcomescreen/*.cpp"
 )
 
+# Add resource files for Windows and macOS (matching QBS behavior)
+if(WIN32)
+    set(${PROJECT_NAME}_srcFiles
+        ${${PROJECT_NAME}_srcFiles}
+        "res/icon.rc"
+    )
+elseif(APPLE)
+    set(${PROJECT_NAME}_srcFiles
+        ${${PROJECT_NAME}_srcFiles}
+        "res/app-Info.plist"
+    )
+endif()
+
 set(${PROJECT_NAME}_incPaths
     "src"
+	"src/screens"
     "../"
     "../common"
     "../engine/includes"
@@ -60,10 +74,10 @@ if(desktop)
     add_executable(${STUDIO_NAME} ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${STUDIO_NAME} PRIVATE
-        next
-        engine
-        editor
+        next-editor
+        engine-editor
         uikit-editor
+        editor
     )
 
     target_compile_definitions(${STUDIO_NAME} PRIVATE
@@ -91,5 +105,12 @@ if(desktop)
     install(TARGETS ${STUDIO_NAME}
         DESTINATION "${BIN_PATH}"
     )
+
+    # Install macOS icon (matching QBS behavior)
+    if(APPLE)
+        install(FILES "res/icons/thunder.icns"
+            DESTINATION "${BIN_PATH}/${STUDIO_NAME}.app/Contents/Resources"
+        )
+    endif()
 
 endif()
