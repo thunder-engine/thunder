@@ -64,7 +64,7 @@ else()
 endif()
 
 if(APPLE)
-    set(bundle "${STUDIO_NAME}.app/Contents/MacOS/")
+    set(bundle "/${STUDIO_NAME}.app/Contents/MacOS/")
 else()
     set(bundle "")
 endif()
