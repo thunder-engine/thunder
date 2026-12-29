@@ -90,17 +90,19 @@ set(PREFIX "")
 set(LAUNCHER_PATH "launcher")
 set(SDK_PATH "sdk/${SDK_VERSION}")
 set(PLATFORM_PATH "${SDK_PATH}/${PLATFORM}")
-set(BIN_PATH "${PLATFORM_PATH}/bin${bundle}")
+set(BIN_PATH "${PLATFORM_PATH}/bin")
 
-if(LINUX)
+if(APLLE)
+	set(LIB_PATH "${BIN_PATH}${bundle}")
+elseif(LINUX)
     set(LIB_PATH "${PLATFORM_PATH}/lib")
-else ()
+else()
     set(LIB_PATH ${BIN_PATH})
 endif()
 
 set(STATIC_PATH "${PLATFORM_PATH}/static")
 set(INC_PATH "${SDK_PATH}/include")
-set(PLUGINS_PATH "${BIN_PATH}/plugins")
+set(PLUGINS_PATH "${BIN_PATH}${bundle}/plugins")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
