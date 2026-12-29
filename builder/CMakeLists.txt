@@ -78,9 +78,9 @@ if(desktop)
     )
 
 	if(APPLE)
-		install(TARGETS ${BUILDER_NAME} DESTINATION "${LIB_PATH}") #BIN+BUNDLE
+		install(TARGETS ${BUILDER_NAME} DESTINATION "${BIN_PATH}${BUNDLE}")
 	else()
-		install(TARGETS ${BUILDER_NAME}DESTINATION "${BIN_PATH}")
+		install(TARGETS ${BUILDER_NAME} DESTINATION "${BIN_PATH}")
 	endif()
 
 endif()
