@@ -77,8 +77,10 @@ if(desktop)
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../${BIN_PATH}"
     )
 
-    install(TARGETS ${BUILDER_NAME}
-        DESTINATION "${BIN_PATH}"
-    )
+	if(APPLE)
+		install(TARGETS ${BUILDER_NAME} DESTINATION "${BIN_PATH}${bundle}")
+	else()
+		install(TARGETS ${BUILDER_NAME}DESTINATION "${BIN_PATH}")
+	endif()
 
 endif()
