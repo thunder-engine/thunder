@@ -64,9 +64,9 @@ else()
 endif()
 
 if(APPLE)
-    set(bundle "/${STUDIO_NAME}.app/Contents/MacOS/")
+    set(BUNDLE "/${STUDIO_NAME}.app/Contents/MacOS/")
 else()
-    set(bundle "")
+    set(BUNDLE "")
 endif()
 
 # Configure Git information
@@ -93,7 +93,7 @@ set(PLATFORM_PATH "${SDK_PATH}/${PLATFORM}")
 set(BIN_PATH "${PLATFORM_PATH}/bin")
 
 if(APLLE)
-	set(LIB_PATH "${BIN_PATH}${bundle}")
+	set(LIB_PATH "${BIN_PATH}${BUNDLE}")
 elseif(LINUX)
     set(LIB_PATH "${PLATFORM_PATH}/lib")
 else()
@@ -102,7 +102,7 @@ endif()
 
 set(STATIC_PATH "${PLATFORM_PATH}/static")
 set(INC_PATH "${SDK_PATH}/include")
-set(PLUGINS_PATH "${BIN_PATH}${bundle}/plugins")
+set(PLUGINS_PATH "${BIN_PATH}${BUNDLE}/plugins")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
