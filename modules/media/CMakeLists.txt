@@ -48,40 +48,6 @@ set(${PROJECT_NAME}_incPaths
     "../../thirdparty/miniaudio"
 )
 
-# OpenAL configuration
-if(UNIX AND NOT APPLE)
-    # For Android, use the OpenAL from thirdparty
-    if(ANDROID)
-        set(${PROJECT_NAME}_incPaths
-            ${${PROJECT_NAME}_incPaths}
-            "../../thirdparty/openal/include"
-        )
-    else()
-        # For other Unix systems, try to find system OpenAL first
-        find_package(OpenAL QUIET)
-        if(OpenAL_FOUND)
-            set(${PROJECT_NAME}_incPaths
-                ${${PROJECT_NAME}_incPaths}
-                ${OPENAL_INCLUDE_DIR}
-            )
-        else()
-            # Fallback to thirdparty OpenAL
-            set(${PROJECT_NAME}_incPaths
-                ${${PROJECT_NAME}_incPaths}
-                "../../thirdparty/openal/include"
-            )
-        endif()
-
-        # This path is only needed on the BSDs
-        if(NOT LINUX)
-            set(${PROJECT_NAME}_incPaths
-                ${${PROJECT_NAME}_incPaths}
-                "/usr/local/include"
-            )
-        endif()
-    endif()
-endif()
-
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../.. FILES ${${PROJECT_NAME}_srcFiles})
 
 # Dynamic Library
@@ -95,6 +61,10 @@ if(desktop)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/openal/windows/x64/OpenAL32.lib
         )
+	elseif(APPLE)
+		target_link_libraries(${PROJECT_NAME}-editor PRIVATE
+			"-framework OpenAL"
+		)
     endif()
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
@@ -162,19 +132,6 @@ if(NOT desktop)
 endif()
 
 if(UNIX AND NOT APPLE)
-    if(ANDROID)
-        # For Android, OpenAL is provided by the system - no explicit linking needed
-        # (matching QBS behavior where Android doesn't link OpenAL explicitly)
-    elseif(OpenAL_FOUND)
-        # For other Unix systems with system OpenAL
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENAL_LIBRARY})
-    else()
-        # Fallback to thirdparty OpenAL for other Unix systems
-        target_link_libraries(${PROJECT_NAME} PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/openal/unix/libopenal.a
-        )
-    endif()
-
     # Solve build error using Clang on BSDs
     if(NOT LINUX)
         target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
