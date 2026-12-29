@@ -129,8 +129,8 @@ jobs:
 
     - name: Build arm64-v8a
       run: |
-        mkdir -p build-arm64
-        cd build-arm64
+        mkdir -p build
+        cd build
         cmake .. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX=../install-root \
@@ -144,8 +144,7 @@ jobs:
 
     - name: Build armeabi-v7a
       run: |
-        mkdir -p build-armv7
-        cd build-armv7
+        cd build
         cmake .. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX=../install-root \
@@ -159,8 +158,7 @@ jobs:
 
     - name: Build x86_64
       run: |
-        mkdir -p build-x86_64
-        cd build-x86_64
+        cd build
         cmake .. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX=../install-root \
@@ -173,8 +171,7 @@ jobs:
 
     - name: Build x86
       run: |
-        mkdir -p build-x86
-        cd build-x86
+        cd build
         cmake .. -G "Ninja" \
           -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_INSTALL_PREFIX=../install-root \
