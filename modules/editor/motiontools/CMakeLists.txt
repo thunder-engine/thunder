@@ -5,14 +5,11 @@ project(motiontools)
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
     "converter/*.cpp"
+	"editor/actions/*.cpp"
     "editor/editor/*.cpp"
     "editor/property/*.cpp"
     "editor/gadget/*.cpp"
     "editor/gadget/widgets/*.cpp"
-    "legacyeditor/actions/*.cpp"
-    "legacyeditor/editor/*.cpp"
-    "legacyeditor/gadget/*.cpp"
-    "legacyeditor/property/*.cpp"
 )
 
 set(${PROJECT_NAME}_incPaths
@@ -25,9 +22,11 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
     "../../../thirdparty/next/inc/anim"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
     "../../../modules/editor/grapheditor/editor"
     "../../../modules/uikit/includes"
+    "../../../modules/uikit/includes/resources"
     "../../../modules/uikit/includes/components"
 )
 
@@ -38,26 +37,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
         "/usr/local/include"
     )
 endif()
-
-file(GLOB ${PROJECT_NAME}_ui
-    "legacyeditor/editor/*.ui"
-	"legacyeditor/fadget/*.ui"
-    "legacyeditor/property/*.ui"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-    "editor/editor/*.h"
-    "editor/property/*.h"
-    "editor/gadget/*.h"
-    "legacyeditor/editor/*.h"
-    "legacyeditor/gadget/*.h"
-    "legacyeditor/property/*.h"
-)
-
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${${PROJECT_NAME}_srcFiles})
 

@@ -30,6 +30,9 @@ if(NOT desktop)
         set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
     endif()
 
+    # Enable position independent code for shared library linking
+    set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
     # Android-specific configurations
     if(ANDROID)
         set(nativePath ${CMAKE_ANDROID_NDK}/sources/android/native_app_glue)
@@ -49,7 +52,7 @@ if(NOT desktop)
     endif()
 
     # iOS and tvOS-specific configurations
-    if(IOS OR TVOS)
+    if(CMAKE_SYSTEM_NAME STREQUAL "iOS" OR CMAKE_SYSTEM_NAME STREQUAL "tvOS")
         list(APPEND srcFiles "src/glfm_apple.m")
     endif()
 

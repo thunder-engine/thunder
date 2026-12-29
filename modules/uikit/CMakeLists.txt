@@ -29,11 +29,6 @@ set(${PROJECT_NAME}_incPaths
     "../../thirdparty/cssparser/include"
 )
 
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-)
-
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../.. FILES ${${PROJECT_NAME}_srcFiles})
 
 # Dynamic Library
@@ -42,8 +37,6 @@ if(desktop)
     if(UNIX AND NOT APPLE AND NOT LINUX)
         set(${PROJECT_NAME}_incPaths
             ${${PROJECT_NAME}_incPaths}
-            ${Qt5Gui_INCLUDE_DIRS}
-            ${Qt5Widgets_INCLUDE_DIRS}
             "/usr/local/include"
         )
     endif()
@@ -128,9 +121,6 @@ if(desktop)
         "includes/resources/uidocument.h"
         DESTINATION "${INC_PATH}/engine"
     )
-
-    # add_subdirectory(formeditor)  # TODO: directory not found
-
 endif()
 
 # Static Library

@@ -42,9 +42,23 @@ if(desktop)
 
     target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
 
+    # Add Metal frameworks and flags (matching QBS behavior)
+    target_link_libraries(${PROJECT_NAME}-editor PRIVATE
+        "-framework Metal"
+        "-framework MetalKit"
+        "-framework Foundation"
+        "-framework AppKit"
+    )
+
+    target_compile_options(${PROJECT_NAME}-editor PRIVATE
+        -fmodules
+        -fcxx-modules
+    )
+
     set_target_properties(${PROJECT_NAME}-editor PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"
+        INSTALL_RPATH "@executable_path/plugins"
         FOLDER "modules"
     )
 
@@ -66,6 +80,9 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
+
+# Add Metal framework for static library (matching QBS behavior)
+target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Metal")
 
 if(NOT desktop)
     target_compile_definitions(${PROJECT_NAME} PRIVATE

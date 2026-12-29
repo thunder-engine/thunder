@@ -20,6 +20,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
     "../../../thirdparty/spirvcross/src"
     "../../../thirdparty/glsl"
@@ -37,11 +38,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
         "/usr/local/include"
     )
 endif()
-
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-)
 
 # Dynamic Library
 if (desktop)

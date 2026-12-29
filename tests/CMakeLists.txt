@@ -24,6 +24,8 @@ set(${PROJECT_NAME}_incPaths
     "../modules/network/includes/objects"
     "../modules/uikit/tests"
     "../modules/uikit/includes"
+    "../modules/uikit/includes/resources"
+    "../modules/uikit/includes/components"
 )
 
 # This path is only needed on the BSDs
@@ -68,7 +70,14 @@ if (desktop)
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../${BIN_PATH}"
     )
 
+    install(TARGETS ${PROJECT_NAME}
+        DESTINATION "${BIN_PATH}"
+    )
+
     enable_testing()
     add_test(NAME ${PROJECT_NAME} COMMAND ${PROJECT_NAME})
+    set_tests_properties(${PROJECT_NAME} PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/../${BIN_PATH}"
+    )
 
 endif()

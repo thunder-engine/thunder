@@ -26,6 +26,9 @@ if(desktop)
         target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
     endif()
 
+    # Enable position independent code for shared library linking
+    set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
     set_target_properties(${PROJECT_NAME} PROPERTIES
         ARCHIVE_OUTPUT_DIRECTORY_DEBUG "../../${STATIC_PATH}"
         ARCHIVE_OUTPUT_DIRECTORY_RELEASE "../../${STATIC_PATH}"

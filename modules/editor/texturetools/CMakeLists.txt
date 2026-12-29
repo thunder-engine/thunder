@@ -23,6 +23,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/stb"
     "../../../thirdparty/basisu"
     "../../../modules/uikit/includes"
@@ -38,32 +39,9 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB_RECURSE ${PROJECT_NAME}_ui
-    "editor/*.ui"
-)
-
-file(GLOB ${PROJECT_NAME}_resources
-    "*.qrc"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-)
-file(GLOB_RECURSE ${PROJECT_NAME}_editor_headers
-    "editor/*.h"
-)
-list(APPEND MOC_HEADERS ${${PROJECT_NAME}_editor_headers})
-
-if(${PROJECT_NAME}_resources)
-    QT_ADD_RESOURCES(RES_SOURCES ${${PROJECT_NAME}_resources})
-endif()
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
 # Dynamic Library
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor

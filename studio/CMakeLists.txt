@@ -19,18 +19,32 @@ file(GLOB_RECURSE ${PROJECT_NAME}_srcFiles CONFIGURE_DEPENDS
     "src/screens/welcomescreen/*.cpp"
 )
 
+# Add resource files for Windows and macOS (matching QBS behavior)
+if(WIN32)
+    set(${PROJECT_NAME}_srcFiles
+        ${${PROJECT_NAME}_srcFiles}
+        "res/icon.rc"
+    )
+elseif(APPLE)
+    set(${PROJECT_NAME}_srcFiles
+        ${${PROJECT_NAME}_srcFiles}
+        "res/app-Info.plist"
+    )
+endif()
+
 set(${PROJECT_NAME}_incPaths
     "src"
+	"src/screens"
     "../"
     "../common"
     "../engine/includes"
     "../engine/includes/resources"
     "../engine/includes/components"
-    "../thirdparty/glfw/include"
     "../editor/includes"
     "../modules/uikit/includes"
     "../modules/uikit/includes/components"
     "../modules/uikit/includes/resources"
+    "../thirdparty/glfw/include"
     "../thirdparty/next/inc"
     "../thirdparty/next/inc/math"
     "../thirdparty/next/inc/core"
@@ -57,19 +71,13 @@ add_definitions (
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${${PROJECT_NAME}_srcFiles})
 
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
-    add_executable(${STUDIO_NAME} ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS})
+    add_executable(${STUDIO_NAME} ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${STUDIO_NAME} PRIVATE
-        next
-        engine
-        editor
+        next-editor
+        engine-editor
         uikit-editor
+        editor
     )
 
     target_compile_definitions(${STUDIO_NAME} PRIVATE
@@ -78,7 +86,17 @@ if(desktop)
 
     target_include_directories(${STUDIO_NAME} PRIVATE ${${PROJECT_NAME}_incPaths} ${CMAKE_CURRENT_BINARY_DIR})
 
-    if(UNIX AND NOT APPLE)
+    if(APPLE)
+        # Set Info.plist for macOS bundle (matching QBS behavior)
+        set_target_properties(${STUDIO_NAME} PROPERTIES
+            MACOSX_BUNDLE TRUE
+            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/res/app-Info.plist"
+            MACOSX_BUNDLE_BUNDLE_NAME "${STUDIO_NAME}"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "org.thunderengine.${STUDIO_NAME}"
+            MACOSX_BUNDLE_BUNDLE_VERSION "${SDK_VERSION}"
+            MACOSX_BUNDLE_SHORT_VERSION_STRING "${SDK_VERSION}"
+        )
+    elseif(UNIX AND NOT APPLE)
         set_target_properties(${STUDIO_NAME} PROPERTIES
             INSTALL_RPATH "$ORIGIN/../lib"
         )
@@ -97,5 +115,12 @@ if(desktop)
     install(TARGETS ${STUDIO_NAME}
         DESTINATION "${BIN_PATH}"
     )
+
+    # Install macOS icon (matching QBS behavior)
+    if(APPLE)
+        install(FILES "res/icons/thunder.icns"
+            DESTINATION "${BIN_PATH}/${STUDIO_NAME}.app/Contents/Resources"
+        )
+    endif()
 
 endif()

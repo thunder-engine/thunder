@@ -41,42 +41,19 @@ set(${PROJECT_NAME}_incPaths
     "../../thirdparty/next/inc"
     "../../thirdparty/next/inc/math"
     "../../thirdparty/next/inc/core"
+    "../../thirdparty/next/inc/os"
     "../../thirdparty/openal/include"
     "../../thirdparty/libogg/src"
     "../../thirdparty/libvorbis/src"
     "../../thirdparty/miniaudio"
 )
 
-# find where OpenAL is installed on user's system
-if(UNIX AND NOT APPLE)
-    find_package(OpenAL REQUIRED)
-    set(${PROJECT_NAME}_incPaths
-        ${${PROJECT_NAME}_incPaths}
-        ${OPENAL_INCLUDE_DIR}
-    )
-
-    # This path is only needed on the BSDs
-    if(NOT LINUX)
-        set(${PROJECT_NAME}_incPaths
-            ${${PROJECT_NAME}_incPaths}
-            "/usr/local/include"
-        )
-    endif()
-endif()
-
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/../.. FILES ${${PROJECT_NAME}_srcFiles})
 
 # Dynamic Library
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "includes/converters/*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
-        ${MOC_SRCS}
         "src/converters/audioconverter.cpp"
     )
 
@@ -84,13 +61,16 @@ if(desktop)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE 
             ${CMAKE_CURRENT_SOURCE_DIR}/../../thirdparty/openal/windows/x64/OpenAL32.lib
         )
+	elseif(APPLE)
+		target_link_libraries(${PROJECT_NAME}-editor PRIVATE
+			"-framework OpenAL"
+		)
     endif()
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         next-editor
         engine-editor
         editor
-        Qt::Gui
     )
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE
         SHARED_DEFINE
@@ -152,8 +132,6 @@ if(NOT desktop)
 endif()
 
 if(UNIX AND NOT APPLE)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${OPENAL_LIBRARY})
-
     # Solve build error using Clang on BSDs
     if(NOT LINUX)
         target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)

@@ -19,13 +19,14 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/next/inc/os"
     "../thirdparty/assimp/include"
     "../thirdparty/pugixml/src"
-    "../thirdparty/glsl"
     "../thirdparty/spirvcross/src"
+	"../thirdparty/ssl/include"
+    "../thirdparty/glsl"
 )
 
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
+    -DSTUDIO_NAME="${STUDIO_NAME}"
     -DSDK_VERSION="${SDK_VERSION}"
 )
 
@@ -34,9 +35,6 @@ if(desktop)
     if(UNIX AND NOT APPLE AND NOT LINUX)
         set(${PROJECT_NAME}_incPaths
             ${${PROJECT_NAME}_incPaths}
-            ${Qt5Gui_INCLUDE_DIRS}
-            ${Qt5Svg_INCLUDE_DIRS}
-            ${Qt5Widgets_INCLUDE_DIRS}
             "/usr/local/include"
         )
     endif()
@@ -48,10 +46,6 @@ if(desktop)
         "../thirdparty/assimp/include"
     )
 
-    file(GLOB MOC_HEADERS
-        "includes/viewport/*.h"
-    )
-
     file(GLOB EDITOR_SOURCES
         "src/coverters/*.cpp"
         "src/editor/*.cpp"
@@ -59,19 +53,8 @@ if(desktop)
         "generated/*.cpp"
     )
 
-    QT_WRAP_CPP(MOC_SRCS
-        "includes/editor/legacyasseteditor.h"
-        "includes/editor/assetmanager.h"
-        "includes/editor/baseassetprovider.h"
-        "includes/editor/legacyeditorgadget.h"
-        "includes/editor/editorplatform.h"
-        "includes/editor/legacypropertyedit.h"
-        "src/legacydocumentmodel.h"
-        ${MOC_HEADERS}
-    )
-
     # Dynamic Library
-    add_library(${PROJECT_NAME} SHARED ${MOC_SRCS} ${EDITOR_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${EDITOR_SOURCES})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         assimp
@@ -81,7 +64,16 @@ if(desktop)
         zlib-editor
         glsl
         spirvcross
+		ssl
+		crypto
     )
+
+if(APPLE)
+	target_link_directories(${PROJECT_NAME} PRIVATE "/opt/homebrew/opt/openssl/lib")
+elseif(WIN32)
+    target_link_directories(${PROJECT_NAME} PRIVATE "../thirdparty/ssl/lib")
+    target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
+endif()
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         SHARED_DEFINE

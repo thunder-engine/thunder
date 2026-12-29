@@ -15,6 +15,10 @@ file(GLOB ${PROJECT_NAME}_osFiles CONFIGURE_DEPENDS
     "src/os/*.cpp"
 )
 
+file(GLOB ${PROJECT_NAME}_osOSXFiles CONFIGURE_DEPENDS
+    "src/os/*.mm"
+)
+
 set(${PROJECT_NAME}_incPaths
     "inc"
     "inc/core"
@@ -42,6 +46,11 @@ if(desktop)
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE SHARED_DEFINE NEXT_LIBRARY)
     target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths})
 
+	target_link_libraries(${PROJECT_NAME}-editor PRIVATE
+		ssl
+		crypto
+	)
+
     # macOS-specific configurations
     if(APPLE)
         set_source_files_properties(src/os/nativedragdrop.mm PROPERTIES COMPILE_FLAGS "-fblocks")
@@ -50,15 +59,10 @@ if(desktop)
             SUFFIX ".dylib"
         )
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE NEXT_LIBRARY)
+		target_link_directories(${PROJECT_NAME}-editor PRIVATE "/opt/homebrew/opt/openssl/lib")
 
         enable_language(OBJCXX)
-        target_sources(${PROJECT_NAME}-editor PRIVATE
-            src/os/clipboard.mm
-            src/os/nativemenubar.mm
-            src/os/nativedragcursor.mm
-            src/os/nativedragdrop.mm
-            src/os/standardpaths.mm
-        )
+        target_sources(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_osOSXFiles})
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework Foundation" "-framework AppKit" objc)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         find_package(PkgConfig REQUIRED)
@@ -66,7 +70,7 @@ if(desktop)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
         target_link_directories(${PROJECT_NAME}-editor PRIVATE "../ssl/lib")
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32 ssl crypto)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
     endif()
 
     # Solve build error using Clang on BSDs
@@ -101,25 +105,16 @@ endif()
 add_library(${PROJECT_NAME} STATIC ${${PROJECT_NAME}_srcFiles})
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
 
+# Add OS-specific sources only for desktop platforms (matching QBS behavior)
 if(desktop)
-    target_sources(${PROJECT_NAME} PRIVATE
-        src/os/clipboard.cpp
-        src/os/nativedragdrop.cpp
-        src/os/nativedragcursor.cpp
-        src/os/systeminfo.cpp
-    )
+    target_sources(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_osFiles})
     if(APPLE)
-        target_sources(${PROJECT_NAME} PRIVATE
-            src/os/clipboard.mm
-            src/os/nativedragcursor.mm
-            src/os/nativedragdrop.mm
-        )
+        target_sources(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_osOSXFiles})
         target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Foundation" "-framework AppKit" objc)
     elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::GTK3 X11 Xcursor)
     elseif(WIN32)
-        target_link_directories(${PROJECT_NAME} PRIVATE "../ssl/lib")
-        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32 ssl crypto)
+        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
     endif()
 endif()
 
@@ -133,6 +128,9 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 if(UNIX AND NOT APPLE AND NOT LINUX)
     target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
 endif()
+
+# Enable position independent code for shared library linking
+set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Install
 install(TARGETS ${PROJECT_NAME}

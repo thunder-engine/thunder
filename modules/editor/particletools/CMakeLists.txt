@@ -20,14 +20,12 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
     "../../../modules/editor/grapheditor/editor"
     "../../../modules/uikit/includes"
-)
-
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
+    "../../../modules/uikit/includes/resources"
+    "../../../modules/uikit/includes/components"
 )
 
 # This path is only needed on the BSDs

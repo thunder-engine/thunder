@@ -17,7 +17,9 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../thirdparty/pugixml/src"
+	"../../../thirdparty/zlib/src"
 )
 
 # This path is only needed on the BSDs
@@ -28,18 +30,6 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DPRODUCT_NAME="${PRODUCT_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-    -DBUILDER_NAME="${BUILDER_NAME}"
-    -DSDK_VERSION="${SDK_VERSION}"
-    -DCOPYRIGHT_YEAR=${COPYRIGHT_YEAR}
-    -DCOPYRIGHT_AUTHOR="${COPYRIGHT_AUTHOR}"
-    -DREVISION="${REVISION}"
-    -DLEGAL="${LEGAL}"
-)
-
 # Dynamic Library
 if (desktop)
     add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
@@ -48,6 +38,7 @@ if (desktop)
         next-editor
         engine-editor
         editor
+		zlib
     )
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE

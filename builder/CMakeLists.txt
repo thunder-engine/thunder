@@ -43,13 +43,7 @@ add_definitions (
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${${PROJECT_NAME}_srcFiles})
 
 if(desktop)
-    file(GLOB MOC_HEADERS
-        "*.h"
-    )
-
-    QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
-    add_executable(${BUILDER_NAME} ${${PROJECT_NAME}_srcFiles} ${MOC_SRCS})
+    add_executable(${BUILDER_NAME} ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${BUILDER_NAME} PRIVATE
         zlib-editor
@@ -83,8 +77,10 @@ if(desktop)
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../${BIN_PATH}"
     )
 
-    install(TARGETS ${BUILDER_NAME}
-        DESTINATION "${BIN_PATH}"
-    )
+	if(APPLE)
+		install(TARGETS ${BUILDER_NAME} DESTINATION "${BIN_PATH}${BUNDLE}")
+	else()
+		install(TARGETS ${BUILDER_NAME} DESTINATION "${BIN_PATH}")
+	endif()
 
 endif()

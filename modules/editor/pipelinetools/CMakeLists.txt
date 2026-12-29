@@ -16,7 +16,11 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
+    "../../../thirdparty/next/inc/os"
     "../../../modules/editor/grapheditor/editor"
+    "../../../modules/uikit/includes"
+    "../../../modules/uikit/includes/components"
+    "../../../modules/uikit/includes/resources"
 )
 
 # This path is only needed on the BSDs
@@ -27,43 +31,14 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
     )
 endif()
 
-file(GLOB ${PROJECT_NAME}_ui
-    "editor/*.ui"
-)
-
-file(GLOB MOC_HEADERS
-    "*.h"
-    "converter/*.h"
-    "editor/*.h"
-)
-
-set( RESOURCES
-    # pipeline.qrc  # TODO: file not found
-)
-
-QT_ADD_RESOURCES(RES_SOURCES ${RESOURCES})
-QT_WRAP_UI(UI_HEADERS ${${PROJECT_NAME}_ui})
-QT_WRAP_CPP(MOC_SRCS ${MOC_HEADERS})
-
-add_definitions (
-    -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DPRODUCT_NAME="${PRODUCT_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
-    -DBUILDER_NAME="${BUILDER_NAME}"
-    -DSDK_VERSION="${SDK_VERSION}"
-    -DCOPYRIGHT_YEAR=${COPYRIGHT_YEAR}
-    -DCOPYRIGHT_AUTHOR="${COPYRIGHT_AUTHOR}"
-    -DREVISION="${REVISION}"
-    -DLEGAL="${LEGAL}"
-)
-
 if (desktop)
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles} ${UI_HEADERS} ${MOC_SRCS} ${RES_SOURCES})
+    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_srcFiles})
 
     target_link_libraries(${PROJECT_NAME} PRIVATE
         next-editor
         engine-editor
         graph-editor
+		uikit-editor
         editor
     )
 

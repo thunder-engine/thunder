@@ -11,7 +11,6 @@ file(GLOB ${PROJECT_NAME}_srcFiles
     "src/filters/*.cpp"
     "src/pipelinetasks/*.cpp"
     "src/utils/*.cpp"
-    "src/window/*.cpp"
     "src/adapters/platform*.cpp"
     "src/adapters/handlers/*.cpp"
 )
@@ -60,9 +59,20 @@ set(freetypeFiles
     "../thirdparty/freetype/src/winfonts/winfnt.c"
 )
 
+file(GLOB physfsOSX_srcFiles
+    "../thirdparty/physfs/src/*.m"
+)
+
 file(GLOB physfs_srcFiles
     "../thirdparty/physfs/src/*.c"
 )
+
+if(APPLE)
+	set(physfs_srcFiles
+        ${physfs_srcFiles}
+        ${physfsOSX_srcFiles}
+    )
+endif()
 
 set(glfwFiles
     "../thirdparty/glfw/src/context.c"
@@ -103,6 +113,7 @@ elseif (APPLE)
         "../thirdparty/glfw/src/cocoa_joystick.m"
         "../thirdparty/glfw/src/cocoa_monitor.m"
         "../thirdparty/glfw/src/cocoa_time.c"
+		"../thirdparty/glfw/src/posix_module.c"
         "../thirdparty/glfw/src/posix_poll.c"
         "../thirdparty/glfw/src/posix_thread.c"
         "../thirdparty/glfw/src/cocoa_window.m"
@@ -148,7 +159,6 @@ set(${PROJECT_NAME}_incPaths
 
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"
-    -DEDITOR_NAME="${EDITOR_NAME}"
     -DSDK_VERSION="${SDK_VERSION}"
 )
 
@@ -159,9 +169,6 @@ if(desktop)
     if(UNIX AND NOT APPLE AND NOT LINUX)
         set(${PROJECT_NAME}_incPaths
             ${${PROJECT_NAME}_incPaths}
-            ${Qt5Gui_INCLUDE_DIRS}
-            ${Qt5Svg_INCLUDE_DIRS}
-            ${Qt5Widgets_INCLUDE_DIRS}
             "/usr/local/include"
         )
     endif()
@@ -171,9 +178,15 @@ if(desktop)
         "includes/editor"
         "../thirdparty/pugixml/src"
     )
+	
+	set(${PROJECT_NAME}_editor
+        "src/window/window.cpp"
+		"src/adapters/desktopadaptor.cpp"
+		"src/adapters/handlers/embeddedfilehandler.cpp"
+    ) 
 
     # Dynamic Library
-    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_platform})
+    add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
 
     target_link_libraries(${PROJECT_NAME}-editor PRIVATE
         assimp
@@ -261,15 +274,23 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     PHYSFS_NO_CDROM_SUPPORT
 )
 
-if(WIN32)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_WIN32)
-elseif(UNIX AND NOT APPLE)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_X11)
-elseif(APPLE)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_COCOA)
-endif()
-
 target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
+
+# Add GLFW and platform-specific sources only for desktop platforms (matching QBS behavior)
+if(desktop)
+    target_sources(${PROJECT_NAME} PRIVATE
+        ${glfwFiles}
+        ${${PROJECT_NAME}_platform}
+    )
+
+    if(WIN32)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_WIN32)
+    elseif(UNIX AND NOT APPLE)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_X11)
+    elseif(APPLE)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_COCOA)
+    endif()
+endif()
 
 if(NOT desktop)
     target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -279,6 +300,13 @@ if(NOT desktop)
     target_sources(${PROJECT_NAME} PRIVATE
         "src/adapters/mobileadaptor.cpp"
     )
+
+    # Add Apple platform support for macOS, iOS, tvOS (matching QBS behavior)
+    if(APPLE)
+        target_sources(${PROJECT_NAME} PRIVATE
+            "src/adapters/appleplatform.mm"
+        )
+    endif()
 
     if(EMSCRIPTEN)
         target_sources(${PROJECT_NAME} PRIVATE

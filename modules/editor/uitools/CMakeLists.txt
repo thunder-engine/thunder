@@ -4,7 +4,10 @@ project(uitools)
 
 file(GLOB ${PROJECT_NAME}_srcFiles
     "*.cpp"
+	"converters/*.cpp"
     "editor/*.cpp"
+	"editor/actions/*.cpp"
+	"editor/tools/*.cpp"
     "generated/*.cpp"
     "../../../thirdparty/pugixml/src/*.cpp"
 )
@@ -16,8 +19,8 @@ set(${PROJECT_NAME}_incPaths
     "../../../engine/includes/components"
     "../../../editor/includes"
     "../../../modules/uikit/includes"
-    "../../../modules/uikit/resources"
-    "../../../modules/uikit/components"
+    "../../../modules/uikit/includes/resources"
+    "../../../modules/uikit/includes/components"
     "../../../thirdparty/next/inc"
     "../../../thirdparty/next/inc/math"
     "../../../thirdparty/next/inc/core"
@@ -66,7 +69,7 @@ if (desktop)
     )
 
     install(TARGETS ${PROJECT_NAME}
-            DESTINATION "${PLUGINS_PATH}"
+        DESTINATION "${PLUGINS_PATH}"
     )
 
     if (desktop AND APPLE)

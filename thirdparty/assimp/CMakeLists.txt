@@ -194,6 +194,9 @@ if(desktop)
     )
     target_include_directories(${PROJECT_NAME} PRIVATE ${${PROJECT_NAME}_incPaths})
     target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_14)
+    
+    # Enable position independent code for shared library linking
+    set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
     set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "thirdparty")
 
