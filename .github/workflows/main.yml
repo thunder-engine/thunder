@@ -184,7 +184,7 @@ jobs:
 
     - name: Pack Thunder
       run: |
-        7z a -t7z ThunderEngine-android.7z install-root/sdk/${VERSION}/android
+        7z a -t7z ThunderEngine-android.7z release/install-root/sdk/${VERSION}/android
 
     - name: Upload Thunder
       uses: actions/upload-artifact@v4
