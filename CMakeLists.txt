@@ -92,7 +92,7 @@ set(SDK_PATH "sdk/${SDK_VERSION}")
 set(PLATFORM_PATH "${SDK_PATH}/${PLATFORM}")
 set(BIN_PATH "${PLATFORM_PATH}/bin")
 
-if(APLLE)
+if(APPLE)
 	set(LIB_PATH "${BIN_PATH}${BUNDLE}")
 elseif(LINUX)
     set(LIB_PATH "${PLATFORM_PATH}/lib")
