@@ -121,6 +121,13 @@ endif()
 
 if(APPLE AND desktop)
     install(CODE "
-        execute_process(COMMAND codesign --force --deep --sign - \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
+        message(STATUS \"Signing app bundle: \${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
+        execute_process(
+            COMMAND codesign --force --deep --verbose --sign - \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\"
+            RESULT_VARIABLE SIGN_RESULT
+        )
+        if(NOT SIGN_RESULT EQUAL 0)
+            message(FATAL_ERROR \"Codesign failed with exit code \${SIGN_RESULT}\")
+        endif()
     ")
 endif()
