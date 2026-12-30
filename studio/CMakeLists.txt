@@ -186,35 +186,46 @@ if(desktop)
                     string(REGEX MATCHALL \"[^\\r\\n]+\" dependency_lines \"\${dependencies}\")
                     foreach(dependency_line IN LISTS dependency_lines)
                         string(STRIP \"\${dependency_line}\" dependency_line)
+                        message(STATUS \"[Studio bundle] Dependency line: \${dependency_line}\")
                         if(dependency_line MATCHES \"^([^ \\t]+)\")
                             set(dependency_path \"\${CMAKE_MATCH_1}\")
 
-                            if(dependency_path MATCHES \"/libssl[^/]*\\\\.dylib$\")
+                            if(dependency_path MATCHES \"libssl\")
                                 execute_process(
                                     COMMAND install_name_tool -change
                                         \"\${dependency_path}\"
                                         \"@executable_path/libssl.dylib\"
                                         \"\${target_file}\"
                                     RESULT_VARIABLE ssl_patch_result
+                                    OUTPUT_VARIABLE ssl_patch_output
+                                    ERROR_VARIABLE ssl_patch_error
                                 )
                                 if(NOT ssl_patch_result EQUAL 0)
                                     message(FATAL_ERROR \"Failed to patch SSL dependency in \${target_file}\")
                                 endif()
                                 math(EXPR patched_ssl_files \"\${patched_ssl_files} + 1\")
                                 message(STATUS \"[Studio bundle] Patched SSL dependency in \${target_file}: \${dependency_path}\")
-                            elseif(dependency_path MATCHES \"/libcrypto[^/]*\\\\.dylib$\")
+                                if(ssl_patch_output OR ssl_patch_error)
+                                    message(STATUS \"[Studio bundle] install_name_tool SSL output: \${ssl_patch_output}\${ssl_patch_error}\")
+                                endif()
+                            elseif(dependency_path MATCHES \"libcrypto\")
                                 execute_process(
                                     COMMAND install_name_tool -change
                                         \"\${dependency_path}\"
                                         \"@executable_path/libcrypto.dylib\"
                                         \"\${target_file}\"
                                     RESULT_VARIABLE crypto_patch_result
+                                    OUTPUT_VARIABLE crypto_patch_output
+                                    ERROR_VARIABLE crypto_patch_error
                                 )
                                 if(NOT crypto_patch_result EQUAL 0)
                                     message(FATAL_ERROR \"Failed to patch crypto dependency in \${target_file}\")
                                 endif()
                                 math(EXPR patched_crypto_files \"\${patched_crypto_files} + 1\")
                                 message(STATUS \"[Studio bundle] Patched crypto dependency in \${target_file}: \${dependency_path}\")
+                                if(crypto_patch_output OR crypto_patch_error)
+                                    message(STATUS \"[Studio bundle] install_name_tool crypto output: \${crypto_patch_output}\${crypto_patch_error}\")
+                                endif()
                             endif()
                         endif()
                     endforeach()
