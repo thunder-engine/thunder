@@ -23,7 +23,7 @@ set(${PROJECT_NAME}_incPaths
     "../../../thirdparty/next/inc/core"
     "../../../thirdparty/zlib/src"
     "../../../thirdparty/minizip"
-	"../../../thirdparty/ssl/include"
+    "../../../thirdparty/ssl/include"
 )
 
 # This path is only needed on the BSDs
@@ -44,21 +44,23 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 if(APPLE)
-    # Link OpenSSL from Homebrew
-    target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-        INSTALL_RPATH "@executable_path/../Frameworks"
-        BUILD_WITH_INSTALL_RPATH TRUE
-    )
+    # Link OpenSSL from Homebrew (only if found)
+    if(OPENSSL_FOUND)
+        target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            INSTALL_RPATH "@executable_path/../Frameworks"
+            BUILD_WITH_INSTALL_RPATH TRUE
+        )
+    endif()
 elseif(WIN32)
-	target_link_directories(${PROJECT_NAME} PRIVATE "../../../thirdparty/ssl/lib")
-	target_link_libraries(${PROJECT_NAME} PRIVATE
-		Ws2_32
-		Crypt32
-		Advapi32
-		User32
-		Gdi32
-	)
+    target_link_directories(${PROJECT_NAME} PRIVATE "../../../thirdparty/ssl/lib")
+    target_link_libraries(${PROJECT_NAME} PRIVATE
+        Ws2_32
+        Crypt32
+        Advapi32
+        User32
+        Gdi32
+    )
 endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
