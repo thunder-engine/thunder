@@ -106,6 +106,13 @@ set(PLUGINS_PATH "${BIN_PATH}${BUNDLE}/plugins")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+# Find OpenSSL on macOS (Homebrew)
+if(APPLE)
+    find_package(OpenSSL REQUIRED)
+    message(STATUS "Found OpenSSL: ${OPENSSL_SSL_LIBRARY}")
+    message(STATUS "Found OpenSSL Crypto: ${OPENSSL_CRYPTO_LIBRARY}")
+endif()
+
 # Add subdirectories
 add_subdirectory(thirdparty)
 add_subdirectory(engine)
@@ -117,17 +124,4 @@ if(desktop)
     add_subdirectory(tests)
     add_subdirectory(build)
     add_subdirectory(studio)
-endif()
-
-if(APPLE AND desktop)
-    install(CODE "
-        message(STATUS \"Signing app bundle: \${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
-        execute_process(
-            COMMAND codesign --force --deep --verbose --sign - \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\"
-            RESULT_VARIABLE SIGN_RESULT
-        )
-        if(NOT SIGN_RESULT EQUAL 0)
-            message(FATAL_ERROR \"Codesign failed with exit code \${SIGN_RESULT}\")
-        endif()
-    ")
 endif()

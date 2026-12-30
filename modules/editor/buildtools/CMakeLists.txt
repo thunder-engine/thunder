@@ -41,12 +41,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     engine-editor
     minizip
     editor
-	ssl
-	crypto
 )
 
 if(APPLE)
-	target_link_directories(${PROJECT_NAME} PRIVATE "/opt/homebrew/opt/openssl/lib")
+    # Link OpenSSL from Homebrew
+    target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        INSTALL_RPATH "@executable_path/../Frameworks"
+        BUILD_WITH_INSTALL_RPATH TRUE
+    )
 elseif(WIN32)
 	target_link_directories(${PROJECT_NAME} PRIVATE "../../../thirdparty/ssl/lib")
 	target_link_libraries(${PROJECT_NAME} PRIVATE

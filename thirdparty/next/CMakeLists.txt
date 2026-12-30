@@ -57,9 +57,13 @@ if(desktop)
         set_target_properties(${PROJECT_NAME}-editor PROPERTIES
             MACOSX_RPATH TRUE
             SUFFIX ".dylib"
+            INSTALL_RPATH "@executable_path/../Frameworks"
+            BUILD_WITH_INSTALL_RPATH TRUE
         )
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE NEXT_LIBRARY)
-		target_link_directories(${PROJECT_NAME}-editor PRIVATE "/opt/homebrew/opt/openssl/lib")
+        
+        # Link OpenSSL from Homebrew
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE OpenSSL::SSL OpenSSL::Crypto)
 
         enable_language(OBJCXX)
         target_sources(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_osOSXFiles})

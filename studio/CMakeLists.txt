@@ -96,6 +96,75 @@ if(desktop)
             MACOSX_BUNDLE_BUNDLE_VERSION "${SDK_VERSION}"
             MACOSX_BUNDLE_SHORT_VERSION_STRING "${SDK_VERSION}"
             INSTALL_RPATH "@executable_path;@executable_path/../Frameworks"
+            BUILD_WITH_INSTALL_RPATH TRUE
+        )
+        
+        # Copy OpenSSL libraries to bundle and fix paths
+        add_custom_command(TARGET ${STUDIO_NAME} POST_BUILD
+            # Create Frameworks directory
+            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/Frameworks"
+            
+            # Copy libssl
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${OPENSSL_SSL_LIBRARY}"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/Frameworks/libssl.dylib"
+            
+            # Copy libcrypto
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${OPENSSL_CRYPTO_LIBRARY}"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/Frameworks/libcrypto.dylib"
+            
+            # Fix paths in main executable
+            COMMAND install_name_tool -change
+                "${OPENSSL_SSL_LIBRARY}"
+                "@executable_path/../Frameworks/libssl.dylib"
+                "$<TARGET_FILE:${STUDIO_NAME}>"
+            
+            COMMAND install_name_tool -change
+                "${OPENSSL_CRYPTO_LIBRARY}"
+                "@executable_path/../Frameworks/libcrypto.dylib"
+                "$<TARGET_FILE:${STUDIO_NAME}>"
+            
+            # Fix paths in editor library
+            COMMAND install_name_tool -change
+                "${OPENSSL_SSL_LIBRARY}"
+                "@executable_path/../Frameworks/libssl.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/libeditor.dylib"
+            
+            COMMAND install_name_tool -change
+                "${OPENSSL_CRYPTO_LIBRARY}"
+                "@executable_path/../Frameworks/libcrypto.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/libeditor.dylib"
+            
+            # Fix paths in next library
+            COMMAND install_name_tool -change
+                "${OPENSSL_SSL_LIBRARY}"
+                "@executable_path/../Frameworks/libssl.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/libnext-editor.dylib"
+            
+            COMMAND install_name_tool -change
+                "${OPENSSL_CRYPTO_LIBRARY}"
+                "@executable_path/../Frameworks/libcrypto.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/libnext-editor.dylib"
+            
+            # Fix paths in buildtools plugin
+            COMMAND install_name_tool -change
+                "${OPENSSL_SSL_LIBRARY}"
+                "@executable_path/../Frameworks/libssl.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/plugins/libbuildtools.dylib"
+            
+            COMMAND install_name_tool -change
+                "${OPENSSL_CRYPTO_LIBRARY}"
+                "@executable_path/../Frameworks/libcrypto.dylib"
+                "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/../Frameworks/plugins/libbuildtools.dylib"
+            
+            COMMENT "Bundling OpenSSL libraries and fixing paths"
+        )
+        
+        # Re-sign the bundle after modifying libraries
+        add_custom_command(TARGET ${STUDIO_NAME} POST_BUILD
+            COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>"
+            COMMENT "Re-signing bundle after bundling OpenSSL"
         )
     elseif(UNIX AND NOT APPLE)
         set_target_properties(${STUDIO_NAME} PROPERTIES

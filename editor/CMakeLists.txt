@@ -64,16 +64,19 @@ if(desktop)
         zlib-editor
         glsl
         spirvcross
-		ssl
-		crypto
     )
 
-if(APPLE)
-	target_link_directories(${PROJECT_NAME} PRIVATE "/opt/homebrew/opt/openssl/lib")
-elseif(WIN32)
-    target_link_directories(${PROJECT_NAME} PRIVATE "../thirdparty/ssl/lib")
-    target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
-endif()
+    if(APPLE)
+        # Link OpenSSL from Homebrew
+        target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            INSTALL_RPATH "@executable_path/../Frameworks"
+            BUILD_WITH_INSTALL_RPATH TRUE
+        )
+    elseif(WIN32)
+        target_link_directories(${PROJECT_NAME} PRIVATE "../thirdparty/ssl/lib")
+        target_link_libraries(${PROJECT_NAME} PRIVATE User32 Comctl32 Ole32 Uuid Ws2_32 Crypt32 Advapi32 Shell32)
+    endif()
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE
         SHARED_DEFINE
