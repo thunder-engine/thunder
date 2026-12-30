@@ -66,10 +66,16 @@ if(desktop)
         spirvcross
     )
 
+    # Link OpenSSL: use CMake targets on macOS, plain names elsewhere
+    if(APPLE AND OPENSSL_FOUND)
+        target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+    else()
+        target_link_libraries(${PROJECT_NAME} PRIVATE ssl crypto)
+    endif()
+
     if(APPLE)
-        # Link OpenSSL from Homebrew (only if found)
+        # Set RPATH for bundled OpenSSL (only if found)
         if(OPENSSL_FOUND)
-            target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
             set_target_properties(${PROJECT_NAME} PROPERTIES
                 INSTALL_RPATH "@executable_path/../Frameworks"
                 BUILD_WITH_INSTALL_RPATH TRUE

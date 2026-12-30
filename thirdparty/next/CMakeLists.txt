@@ -46,10 +46,12 @@ if(desktop)
     target_compile_definitions(${PROJECT_NAME}-editor PRIVATE SHARED_DEFINE NEXT_LIBRARY)
     target_include_directories(${PROJECT_NAME}-editor PRIVATE ${${PROJECT_NAME}_incPaths})
 
-    target_link_libraries(${PROJECT_NAME}-editor PRIVATE
-        ssl
-        crypto
-    )
+    # Link OpenSSL: use CMake targets on macOS, plain names elsewhere
+    if(APPLE AND OPENSSL_FOUND)
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+    else()
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE ssl crypto)
+    endif()
 
     # macOS-specific configurations
     if(APPLE)
@@ -60,9 +62,8 @@ if(desktop)
         )
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE NEXT_LIBRARY)
         
-        # Link OpenSSL from Homebrew (only if found)
+        # Set RPATH for bundled OpenSSL (only if found)
         if(OPENSSL_FOUND)
-            target_link_libraries(${PROJECT_NAME}-editor PRIVATE OpenSSL::SSL OpenSSL::Crypto)
             set_target_properties(${PROJECT_NAME}-editor PROPERTIES
                 INSTALL_RPATH "@executable_path/../Frameworks"
                 BUILD_WITH_INSTALL_RPATH TRUE
