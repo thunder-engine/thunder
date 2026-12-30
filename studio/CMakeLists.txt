@@ -156,6 +156,32 @@ if(desktop)
                 endif()
                 message(STATUS \"[Studio bundle] Copied libcrypto.dylib\")
 
+                execute_process(
+                    COMMAND install_name_tool -id
+                        \"@executable_path/libssl.dylib\"
+                        \"\${bundle_dir}/libssl.dylib\"
+                    RESULT_VARIABLE ssl_id_result
+                    OUTPUT_VARIABLE ssl_id_output
+                    ERROR_VARIABLE ssl_id_error
+                )
+                if(NOT ssl_id_result EQUAL 0)
+                    message(FATAL_ERROR \"Failed to set libssl.dylib install name: \${ssl_id_output}\${ssl_id_error}\")
+                endif()
+                message(STATUS \"[Studio bundle] Set libssl.dylib install name\")
+
+                execute_process(
+                    COMMAND install_name_tool -id
+                        \"@executable_path/libcrypto.dylib\"
+                        \"\${bundle_dir}/libcrypto.dylib\"
+                    RESULT_VARIABLE crypto_id_result
+                    OUTPUT_VARIABLE crypto_id_output
+                    ERROR_VARIABLE crypto_id_error
+                )
+                if(NOT crypto_id_result EQUAL 0)
+                    message(FATAL_ERROR \"Failed to set libcrypto.dylib install name: \${crypto_id_output}\${crypto_id_error}\")
+                endif()
+                message(STATUS \"[Studio bundle] Set libcrypto.dylib install name\")
+
                 file(GLOB_RECURSE bundle_mach_o \"\${bundle_app}/*\")
                 foreach(target_file IN LISTS bundle_mach_o)
                     if(NOT EXISTS \"\${target_file}\")
@@ -248,9 +274,31 @@ if(desktop)
                         message(FATAL_ERROR \"Failed to verify dependency paths in \${target_file}: \${dependencies_after_patch_error}\")
                     endif()
 
-                    if(dependencies_after_patch MATCHES \"/opt/homebrew/[^\\r\\n]*lib(ssl|crypto)[^\\r\\n]*\\\\.dylib\")
-                        math(EXPR remaining_openssl_dependencies \"\${remaining_openssl_dependencies} + 1\")
-                        message(STATUS \"[Studio bundle] Remaining Homebrew OpenSSL dependency in \${target_file}:\\n\${dependencies_after_patch}\")
+                    string(REGEX MATCHALL \"[^\\r\\n]+\" dependency_lines_after_patch \"\${dependencies_after_patch}\")
+                    foreach(dependency_line_after_patch IN LISTS dependency_lines_after_patch)
+                        if(dependency_line_after_patch MATCHES \"^[\\t ]+([^ \\t]+)\")
+                            set(dependency_path_after_patch \"\${CMAKE_MATCH_1}\")
+                            if(dependency_path_after_patch MATCHES \"^/opt/homebrew/.*lib(ssl|crypto)[^/]*\\\\.dylib$\")
+                                math(EXPR remaining_openssl_dependencies \"\${remaining_openssl_dependencies} + 1\")
+                                message(STATUS \"[Studio bundle] Remaining Homebrew OpenSSL dependency in \${target_file}: \${dependency_path_after_patch}\")
+                            endif()
+                        endif()
+                    endforeach()
+
+                    if(target_file MATCHES \"/(libssl|libcrypto)\\\\.dylib$")
+                        execute_process(
+                            COMMAND otool -D \"\${target_file}\"
+                            OUTPUT_VARIABLE install_names
+                            ERROR_VARIABLE install_names_error
+                            RESULT_VARIABLE install_names_result
+                        )
+                        if(NOT install_names_result EQUAL 0)
+                            message(FATAL_ERROR \"Failed to verify install name in \${target_file}: \${install_names_error}\")
+                        endif()
+                        if(install_names MATCHES \"/opt/homebrew/.*lib(ssl|crypto)[^/]*\\\\.dylib\")
+                            math(EXPR remaining_openssl_dependencies \"\${remaining_openssl_dependencies} + 1\")
+                            message(STATUS \"[Studio bundle] Remaining Homebrew OpenSSL install name in \${target_file}:\\n\${install_names}\")
+                        endif()
                     endif()
                 endforeach()
 
