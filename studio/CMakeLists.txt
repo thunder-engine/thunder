@@ -157,10 +157,6 @@ if(desktop)
                 message(STATUS \"[Studio bundle] Copied libcrypto.dylib\")
 
                 file(GLOB_RECURSE bundle_mach_o \"\${bundle_app}/*\")
-                list(APPEND bundle_mach_o
-                    \"\${bundle_dir}/${STUDIO_NAME}\"
-                )
-
                 foreach(target_file IN LISTS bundle_mach_o)
                     if(NOT EXISTS \"\${target_file}\")
                         continue()
@@ -185,9 +181,8 @@ if(desktop)
 
                     string(REGEX MATCHALL \"[^\\r\\n]+\" dependency_lines \"\${dependencies}\")
                     foreach(dependency_line IN LISTS dependency_lines)
-                        string(STRIP \"\${dependency_line}\" dependency_line)
                         message(STATUS \"[Studio bundle] Dependency line: \${dependency_line}\")
-                        if(dependency_line MATCHES \"^([^ \\t]+)\")
+                        if(dependency_line MATCHES \"^[\\t ]+([^ \\t]+)\")
                             set(dependency_path \"\${CMAKE_MATCH_1}\")
 
                             if(dependency_path MATCHES \"libssl\")
