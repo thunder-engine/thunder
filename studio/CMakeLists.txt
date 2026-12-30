@@ -130,6 +130,9 @@ if(desktop)
                 "
                 set(bundle_dir \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app/Contents/MacOS\")
                 set(bundle_app \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
+                set(patched_ssl_files 0)
+                set(patched_crypto_files 0)
+                message(STATUS \"[Studio bundle] Starting OpenSSL install processing: \${bundle_app}\")
 
                 execute_process(
                     COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different
@@ -140,6 +143,7 @@ if(desktop)
                 if(NOT ssl_copy_result EQUAL 0)
                     message(FATAL_ERROR \"Failed to copy libssl.dylib to the Studio bundle\")
                 endif()
+                message(STATUS \"[Studio bundle] Copied libssl.dylib\")
 
                 execute_process(
                     COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different
@@ -150,36 +154,72 @@ if(desktop)
                 if(NOT crypto_copy_result EQUAL 0)
                     message(FATAL_ERROR \"Failed to copy libcrypto.dylib to the Studio bundle\")
                 endif()
+                message(STATUS \"[Studio bundle] Copied libcrypto.dylib\")
 
-                foreach(target_file
-                    \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app/Contents/MacOS/Studio\"
-                    \"\${bundle_dir}/libeditor.dylib\"
-                    \"\${bundle_dir}/libnext-editor.dylib\"
-                    \"\${bundle_dir}/plugins/libbuildtools.dylib\")
-                    if(EXISTS \"\${target_file}\")
-                        execute_process(
-                            COMMAND install_name_tool -change
-                                \"${OPENSSL_SSL_LIBRARY}\"
-                                \"@executable_path/libssl.dylib\"
-                                \"\${target_file}\"
-                            RESULT_VARIABLE ssl_patch_result
-                        )
-                        if(NOT ssl_patch_result EQUAL 0)
-                            message(FATAL_ERROR \"Failed to patch OpenSSL SSL path in \${target_file}\")
-                        endif()
+                file(GLOB_RECURSE bundle_mach_o \"\${bundle_app}/*\")
+                list(APPEND bundle_mach_o
+                    \"\${bundle_dir}/${STUDIO_NAME}\"
+                )
 
-                        execute_process(
-                            COMMAND install_name_tool -change
-                                \"${OPENSSL_CRYPTO_LIBRARY}\"
-                                \"@executable_path/libcrypto.dylib\"
-                                \"\${target_file}\"
-                            RESULT_VARIABLE crypto_patch_result
-                        )
-                        if(NOT crypto_patch_result EQUAL 0)
-                            message(FATAL_ERROR \"Failed to patch OpenSSL crypto path in \${target_file}\")
-                        endif()
+                foreach(target_file IN LISTS bundle_mach_o)
+                    if(NOT EXISTS \"\${target_file}\")
+                        continue()
                     endif()
+
+                    if(NOT target_file MATCHES \"\\.dylib$\" AND
+                       NOT target_file MATCHES \"${STUDIO_NAME}$\")
+                        continue()
+                    endif()
+                    message(STATUS \"[Studio bundle] Inspecting dependency paths: \${target_file}\")
+
+                    execute_process(
+                        COMMAND otool -L \"\${target_file}\"
+                        OUTPUT_VARIABLE dependencies
+                        OUTPUT_STRIP_TRAILING_WHITESPACE
+                        RESULT_VARIABLE otool_result
+                    )
+                    if(NOT otool_result EQUAL 0)
+                        message(FATAL_ERROR \"Failed to inspect \${target_file}\")
+                    endif()
+                    message(STATUS \"[Studio bundle] otool -L output for \${target_file}:\\n\${dependencies}\")
+
+                    string(REGEX MATCHALL \"[^\\r\\n]+\" dependency_lines \"\${dependencies}\")
+                    foreach(dependency_line IN LISTS dependency_lines)
+                        string(STRIP \"\${dependency_line}\" dependency_line)
+                        if(dependency_line MATCHES \"^([^ \\t]+)\")
+                            set(dependency_path \"\${CMAKE_MATCH_1}\")
+
+                            if(dependency_path MATCHES \"/libssl[^/]*\\\\.dylib$\")
+                                execute_process(
+                                    COMMAND install_name_tool -change
+                                        \"\${dependency_path}\"
+                                        \"@executable_path/libssl.dylib\"
+                                        \"\${target_file}\"
+                                    RESULT_VARIABLE ssl_patch_result
+                                )
+                                if(NOT ssl_patch_result EQUAL 0)
+                                    message(FATAL_ERROR \"Failed to patch SSL dependency in \${target_file}\")
+                                endif()
+                                math(EXPR patched_ssl_files \"\${patched_ssl_files} + 1\")
+                                message(STATUS \"[Studio bundle] Patched SSL dependency in \${target_file}: \${dependency_path}\")
+                            elseif(dependency_path MATCHES \"/libcrypto[^/]*\\\\.dylib$\")
+                                execute_process(
+                                    COMMAND install_name_tool -change
+                                        \"\${dependency_path}\"
+                                        \"@executable_path/libcrypto.dylib\"
+                                        \"\${target_file}\"
+                                    RESULT_VARIABLE crypto_patch_result
+                                )
+                                if(NOT crypto_patch_result EQUAL 0)
+                                    message(FATAL_ERROR \"Failed to patch crypto dependency in \${target_file}\")
+                                endif()
+                                math(EXPR patched_crypto_files \"\${patched_crypto_files} + 1\")
+                                message(STATUS \"[Studio bundle] Patched crypto dependency in \${target_file}: \${dependency_path}\")
+                            endif()
+                        endif()
+                    endforeach()
                 endforeach()
+                message(STATUS \"[Studio bundle] OpenSSL patch summary: SSL=\${patched_ssl_files}, crypto=\${patched_crypto_files}\")
 
                 execute_process(
                     COMMAND codesign --force --deep --sign -
@@ -189,6 +229,7 @@ if(desktop)
                 if(NOT codesign_result EQUAL 0)
                     message(FATAL_ERROR \"Failed to re-sign the Studio bundle\")
                 endif()
+                message(STATUS \"[Studio bundle] Re-signed bundle successfully: \${bundle_app}\")
                 "
             )
         endif()
