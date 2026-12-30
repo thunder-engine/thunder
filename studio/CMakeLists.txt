@@ -227,6 +227,38 @@ if(desktop)
                 endforeach()
                 message(STATUS \"[Studio bundle] OpenSSL patch summary: SSL=\${patched_ssl_files}, crypto=\${patched_crypto_files}\")
 
+                set(remaining_openssl_dependencies 0)
+                foreach(target_file IN LISTS bundle_mach_o)
+                    if(NOT EXISTS \"\${target_file}\")
+                        continue()
+                    endif()
+
+                    if(NOT target_file MATCHES \"\\.dylib$\" AND
+                       NOT target_file MATCHES \"${STUDIO_NAME}$\")
+                        continue()
+                    endif()
+
+                    execute_process(
+                        COMMAND otool -L \"\${target_file}\"
+                        OUTPUT_VARIABLE dependencies_after_patch
+                        ERROR_VARIABLE dependencies_after_patch_error
+                        RESULT_VARIABLE verify_otool_result
+                    )
+                    if(NOT verify_otool_result EQUAL 0)
+                        message(FATAL_ERROR \"Failed to verify dependency paths in \${target_file}: \${dependencies_after_patch_error}\")
+                    endif()
+
+                    if(dependencies_after_patch MATCHES \"/opt/homebrew/[^\\r\\n]*lib(ssl|crypto)[^\\r\\n]*\\\\.dylib\")
+                        math(EXPR remaining_openssl_dependencies \"\${remaining_openssl_dependencies} + 1\")
+                        message(STATUS \"[Studio bundle] Remaining Homebrew OpenSSL dependency in \${target_file}:\\n\${dependencies_after_patch}\")
+                    endif()
+                endforeach()
+
+                if(NOT remaining_openssl_dependencies EQUAL 0)
+                    message(FATAL_ERROR \"OpenSSL patch verification failed: \${remaining_openssl_dependencies} Mach-O file(s) still reference Homebrew OpenSSL\")
+                endif()
+                message(STATUS \"[Studio bundle] Verified no Homebrew OpenSSL dependencies remain\")
+
                 execute_process(
                     COMMAND codesign --force --deep --sign -
                         \"\${bundle_app}\"
