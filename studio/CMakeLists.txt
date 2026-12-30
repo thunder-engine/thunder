@@ -98,73 +98,7 @@ if(desktop)
             INSTALL_RPATH "@executable_path;@executable_path/../Frameworks"
             BUILD_WITH_INSTALL_RPATH TRUE
         )
-        
-        # Copy OpenSSL libraries to bundle and fix paths (only if OpenSSL was found)
-        if(OPENSSL_FOUND)
-            add_custom_command(TARGET ${STUDIO_NAME} POST_BUILD
-                # Copy libssl
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${OPENSSL_SSL_LIBRARY}"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libssl.dylib"
-                
-                # Copy libcrypto
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${OPENSSL_CRYPTO_LIBRARY}"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libcrypto.dylib"
-                
-                # Fix paths in main executable
-                COMMAND install_name_tool -change
-                    "${OPENSSL_SSL_LIBRARY}"
-                    "@executable_path/libssl.dylib"
-                    "$<TARGET_FILE:${STUDIO_NAME}>"
-                
-                COMMAND install_name_tool -change
-                    "${OPENSSL_CRYPTO_LIBRARY}"
-                    "@executable_path/libcrypto.dylib"
-                    "$<TARGET_FILE:${STUDIO_NAME}>"
-                
-                # Fix paths in editor library
-                COMMAND install_name_tool -change
-                    "${OPENSSL_SSL_LIBRARY}"
-                    "@executable_path/libssl.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libeditor.dylib"
-                
-                COMMAND install_name_tool -change
-                    "${OPENSSL_CRYPTO_LIBRARY}"
-                    "@executable_path/libcrypto.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libeditor.dylib"
-                
-                # Fix paths in next library
-                COMMAND install_name_tool -change
-                    "${OPENSSL_SSL_LIBRARY}"
-                    "@executable_path/libssl.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libnext-editor.dylib"
-                
-                COMMAND install_name_tool -change
-                    "${OPENSSL_CRYPTO_LIBRARY}"
-                    "@executable_path/libcrypto.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/libnext-editor.dylib"
-                
-                # Fix paths in buildtools plugin
-                COMMAND install_name_tool -change
-                    "${OPENSSL_SSL_LIBRARY}"
-                    "@executable_path/libssl.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/plugins/libbuildtools.dylib"
-                
-                COMMAND install_name_tool -change
-                    "${OPENSSL_CRYPTO_LIBRARY}"
-                    "@executable_path/libcrypto.dylib"
-                    "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>/Contents/MacOS/plugins/libbuildtools.dylib"
-                
-                COMMENT "Bundling OpenSSL libraries and fixing paths"
-            )
-            
-            # Re-sign the bundle after modifying libraries
-            add_custom_command(TARGET ${STUDIO_NAME} POST_BUILD
-                COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:${STUDIO_NAME}>"
-                COMMENT "Re-signing bundle after bundling OpenSSL"
-            )
-        endif()
+
     elseif(UNIX AND NOT APPLE)
         set_target_properties(${STUDIO_NAME} PROPERTIES
             INSTALL_RPATH "$ORIGIN/../lib"
@@ -190,6 +124,74 @@ if(desktop)
         install(FILES "res/icons/thunder.icns"
             DESTINATION "${BIN_PATH}/${STUDIO_NAME}.app/Contents/Resources"
         )
+
+        if(OPENSSL_FOUND)
+            install(CODE
+                "
+                set(bundle_dir \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app/Contents/MacOS\")
+                set(bundle_app \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
+
+                execute_process(
+                    COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different
+                        \"${OPENSSL_SSL_LIBRARY}\"
+                        \"\${bundle_dir}/libssl.dylib\"
+                    RESULT_VARIABLE ssl_copy_result
+                )
+                if(NOT ssl_copy_result EQUAL 0)
+                    message(FATAL_ERROR \"Failed to copy libssl.dylib to the Studio bundle\")
+                endif()
+
+                execute_process(
+                    COMMAND \"${CMAKE_COMMAND}\" -E copy_if_different
+                        \"${OPENSSL_CRYPTO_LIBRARY}\"
+                        \"\${bundle_dir}/libcrypto.dylib\"
+                    RESULT_VARIABLE crypto_copy_result
+                )
+                if(NOT crypto_copy_result EQUAL 0)
+                    message(FATAL_ERROR \"Failed to copy libcrypto.dylib to the Studio bundle\")
+                endif()
+
+                foreach(target_file
+                    \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app/Contents/MacOS/Studio\"
+                    \"\${bundle_dir}/libeditor.dylib\"
+                    \"\${bundle_dir}/libnext-editor.dylib\"
+                    \"\${bundle_dir}/plugins/libbuildtools.dylib\")
+                    if(EXISTS \"\${target_file}\")
+                        execute_process(
+                            COMMAND install_name_tool -change
+                                \"${OPENSSL_SSL_LIBRARY}\"
+                                \"@executable_path/libssl.dylib\"
+                                \"\${target_file}\"
+                            RESULT_VARIABLE ssl_patch_result
+                        )
+                        if(NOT ssl_patch_result EQUAL 0)
+                            message(FATAL_ERROR \"Failed to patch OpenSSL SSL path in \${target_file}\")
+                        endif()
+
+                        execute_process(
+                            COMMAND install_name_tool -change
+                                \"${OPENSSL_CRYPTO_LIBRARY}\"
+                                \"@executable_path/libcrypto.dylib\"
+                                \"\${target_file}\"
+                            RESULT_VARIABLE crypto_patch_result
+                        )
+                        if(NOT crypto_patch_result EQUAL 0)
+                            message(FATAL_ERROR \"Failed to patch OpenSSL crypto path in \${target_file}\")
+                        endif()
+                    endif()
+                endforeach()
+
+                execute_process(
+                    COMMAND codesign --force --deep --sign -
+                        \"\${bundle_app}\"
+                    RESULT_VARIABLE codesign_result
+                )
+                if(NOT codesign_result EQUAL 0)
+                    message(FATAL_ERROR \"Failed to re-sign the Studio bundle\")
+                endif()
+                "
+            )
+        endif()
     endif()
 
 endif()
