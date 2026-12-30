@@ -24,13 +24,21 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/pugixml/src"
 )
 
-# This path is only needed on the BSDs
-if(UNIX AND NOT APPLE AND NOT LINUX)
-    set(${PROJECT_NAME}_incPaths
-        ${${PROJECT_NAME}_incPaths}
-        "/usr/local/include"
+if(APPLE)
+    set_target_properties(${BUILDER_NAME} PROPERTIES
+        INSTALL_RPATH "@executable_path;@executable_path/../Frameworks"
     )
+elseif(UNIX)
+    set_target_properties(${BUILDER_NAME} PROPERTIES
+        INSTALL_RPATH "$ORIGIN/../lib"
+    )
+
+    # Solve build error using Clang on BSDs
+    if(NOT LINUX)
+        target_compile_options(${BUILDER_NAME} PRIVATE -fPIC)
+    endif()
 endif()
+
 
 add_definitions (
     -DCOMPANY_NAME="${COMPANY_NAME}"

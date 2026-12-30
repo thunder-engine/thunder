@@ -95,6 +95,7 @@ if(desktop)
             MACOSX_BUNDLE_GUI_IDENTIFIER "org.thunderengine.${STUDIO_NAME}"
             MACOSX_BUNDLE_BUNDLE_VERSION "${SDK_VERSION}"
             MACOSX_BUNDLE_SHORT_VERSION_STRING "${SDK_VERSION}"
+            INSTALL_RPATH "@executable_path;@executable_path/../Frameworks"
         )
     elseif(UNIX AND NOT APPLE)
         set_target_properties(${STUDIO_NAME} PROPERTIES

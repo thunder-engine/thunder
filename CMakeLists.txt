@@ -118,3 +118,9 @@ if(desktop)
     add_subdirectory(build)
     add_subdirectory(studio)
 endif()
+
+if(APPLE AND desktop)
+    install(CODE "
+        execute_process(COMMAND codesign --force --deep --sign - \"\${CMAKE_INSTALL_PREFIX}/${BIN_PATH}/${STUDIO_NAME}.app\")
+    ")
+endif()
