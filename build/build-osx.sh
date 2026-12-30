@@ -1,22 +1,35 @@
 #!/usr/bin/env bash
 
-export QT_INSTALL_DIR=~/Qt
-export QT_VERSION=6.7.3
-export QTCREATOR_VERSION=13.0.1
-export QT_BIN=$QT_INSTALL_DIR/$QT_VERSION/clang_64/bin
-export PATH="$QT_INSTALL_DIR/Qt Creator.app/Contents/MacOS:$QT_BIN:$PATH"
+# Build script for macOS (arm64)
+# Requires: CMake, Xcode Command Line Tools, OpenSSL (via Homebrew)
 
-./build/install-qt.sh -d $QT_INSTALL_DIR --version $QT_VERSION qtbase qtsvg qtimageformats qttools qtxmlpatterns qtdeclarative
-./build/install-qt.sh -d $QT_INSTALL_DIR --version $QTCREATOR_VERSION qtcreator
+set -e
 
-qbs --version
-qbs setup-toolchains --detect
-qbs config defaultProfile xcode
-qbs config --list
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+PROJECT_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
 
-qbs install --all-products config:release
+# Install dependencies if needed
+if ! command -v brew &> /dev/null; then
+    echo "Error: Homebrew is required. Install it from https://brew.sh"
+    exit 1
+fi
 
-qbs resolve config:release profile:xcode-iphoneos-arm64
-qbs install --all-products config:release profile:xcode-iphoneos-arm64
-qbs resolve config:release profile:xcode-appletvos-arm64
-qbs install --all-products config:release profile:xcode-appletvos-arm64
+if ! brew list openssl &> /dev/null; then
+    echo "Installing OpenSSL..."
+    brew install openssl
+fi
+
+# Configure and build
+cd "$PROJECT_ROOT"
+mkdir -p release
+cd release
+
+cmake .. -G "Xcode" \
+    -DCMAKE_INSTALL_PREFIX=../release/install-root \
+    -DCMAKE_OSX_ARCHITECTURES=arm64 \
+    -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+
+cmake --build . --config Release
+cmake --install . --config Release
+
+echo "Build completed. Installation directory: $PROJECT_ROOT/release/install-root"

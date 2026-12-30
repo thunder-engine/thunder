@@ -95,7 +95,10 @@ if(desktop)
             MACOSX_BUNDLE_GUI_IDENTIFIER "org.thunderengine.${STUDIO_NAME}"
             MACOSX_BUNDLE_BUNDLE_VERSION "${SDK_VERSION}"
             MACOSX_BUNDLE_SHORT_VERSION_STRING "${SDK_VERSION}"
+            INSTALL_RPATH "@executable_path;@executable_path/../Frameworks"
+            BUILD_WITH_INSTALL_RPATH TRUE
         )
+
     elseif(UNIX AND NOT APPLE)
         set_target_properties(${STUDIO_NAME} PROPERTIES
             INSTALL_RPATH "$ORIGIN/../lib"
@@ -121,6 +124,15 @@ if(desktop)
         install(FILES "res/icons/thunder.icns"
             DESTINATION "${BIN_PATH}/${STUDIO_NAME}.app/Contents/Resources"
         )
+
+        if(OPENSSL_FOUND)
+            configure_file(
+                "${CMAKE_CURRENT_SOURCE_DIR}/macos-bundle.cmake.in"
+                "${CMAKE_CURRENT_BINARY_DIR}/macos-bundle.cmake"
+                @ONLY
+            )
+            install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/macos-bundle.cmake")
+        endif()
     endif()
 
 endif()

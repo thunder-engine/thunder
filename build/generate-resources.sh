@@ -7,8 +7,23 @@
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
 
-# Builder executable path (adjust if needed)
-BUILDER_EXE="$PROJECT_ROOT/build/Desktop_Qt_6_7_3_MSVC2022_64bit-Debug/Debug_Desktop__68a0a659f753b38d/install-root/sdk/2027.1/windows/x86_64/bin/Builder.exe"
+# Read SDK version from version.cfg
+SDK_VERSION=$(cat "$PROJECT_ROOT/version.cfg" 2>/dev/null || echo "2027.1")
+
+# Determine platform and architecture
+if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" || "$OSTYPE" == "win32" ]]; then
+    OS_NAME="windows"
+    ARCH="x86_64"
+    BUILDER_EXE="$PROJECT_ROOT/release/install-root/sdk/$SDK_VERSION/$OS_NAME/$ARCH/bin/Builder.exe"
+elif [[ "$OSTYPE" == "darwin"* ]]; then
+    OS_NAME="macos"
+    ARCH="arm64"
+    BUILDER_EXE="$PROJECT_ROOT/release/install-root/sdk/$SDK_VERSION/$OS_NAME/$ARCH/bin/Builder"
+else
+    OS_NAME="linux"
+    ARCH="x86_64"
+    BUILDER_EXE="$PROJECT_ROOT/release/install-root/sdk/$SDK_VERSION/$OS_NAME/$ARCH/bin/Builder"
+fi
 
 # Convert Windows paths to Unix-style if needed (for Git Bash/MSYS2)
 if [[ "$OSTYPE" == "msys" || "$OSTYPE" == "cygwin" ]]; then
@@ -20,7 +35,7 @@ if [ ! -f "$BUILDER_EXE" ]; then
     echo "Error: Builder executable not found at:"
     echo "  $BUILDER_EXE"
     echo ""
-    echo "Please build the project first or update BUILDER_EXE path in this script."
+    echo "Please build the project first using build-win.sh, build-osx.sh, or build-android.sh"
     exit 1
 fi
 

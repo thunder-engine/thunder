@@ -93,7 +93,7 @@ set(PLATFORM_PATH "${SDK_PATH}/${PLATFORM}")
 set(BIN_PATH "${PLATFORM_PATH}/bin")
 
 if(APPLE)
-	set(LIB_PATH "${BIN_PATH}${BUNDLE}")
+    set(LIB_PATH "${BIN_PATH}${BUNDLE}")
 elseif(LINUX)
     set(LIB_PATH "${PLATFORM_PATH}/lib")
 else()
@@ -105,6 +105,18 @@ set(INC_PATH "${SDK_PATH}/include")
 set(PLUGINS_PATH "${BIN_PATH}${BUNDLE}/plugins")
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+# Find OpenSSL on macOS (Homebrew) - only for desktop macOS, not iOS/tvOS
+if(APPLE AND desktop)
+    # Try to find OpenSSL, but don't fail if not found
+    find_package(OpenSSL)
+    if(OPENSSL_FOUND)
+        message(STATUS "Found OpenSSL: ${OPENSSL_SSL_LIBRARY}")
+        message(STATUS "Found OpenSSL Crypto: ${OPENSSL_CRYPTO_LIBRARY}")
+    else()
+        message(WARNING "OpenSSL not found. SSL support will be disabled.")
+    endif()
+endif()
 
 # Add subdirectories
 add_subdirectory(thirdparty)
