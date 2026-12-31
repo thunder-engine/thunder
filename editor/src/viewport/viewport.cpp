@@ -384,36 +384,54 @@ void Viewport::setGridEnabled(bool enabled) {
     }
 }
 
+/*!
+    Enables or disables the gizmo rendering.
+ */
 void Viewport::setGizmoEnabled(bool enabled) {
     if(m_gizmoRender) {
         m_gizmoRender->setEnabled(enabled);
     }
 }
 
+/*!
+    Enables or disables the outline rendering.
+ */
 void Viewport::setOutlineEnabled(bool enabled) {
     if(m_outlinePass) {
         m_outlinePass->setEnabled(enabled);
     }
 }
 
+/*!
+    Enables or disables the GUI layer.
+ */
 void Viewport::setGuiEnabled(bool enabled) {
     if(m_guiLayer) {
         m_guiLayer->setEnabled(enabled);
     }
 }
 
+/*!
+    Shows or hides the cube gizmo.
+ */
 void Viewport::showCube(bool enabled) {
     if(m_gizmoRender) {
         m_gizmoRender->showCube(enabled);
     }
 }
 
+/*!
+    Shows or hides the gizmos.
+ */
 void Viewport::showGizmos(bool enabled) {
     if(m_gizmoRender) {
         m_gizmoRender->showGizmos(enabled);
     }
 }
 
+/*!
+    Adds a render task to the pipeline.
+ */
 void Viewport::addRenderTask(PipelineTask *task) {
     if(m_pipelineContext && task) {
         const auto &tasks = m_pipelineContext->renderTasks();
@@ -421,6 +439,9 @@ void Viewport::addRenderTask(PipelineTask *task) {
     }
 }
 
+/*!
+    Handles the render task toggle event.
+ */
 void Viewport::onRenderTaskToggled() {
     Action *action = dynamic_cast<Action *>(sender());
     if(!action || !m_pipelineContext) {
@@ -435,6 +456,9 @@ void Viewport::onRenderTaskToggled() {
     aWarning() << "Unable to find the render task for menu action" << action->name();
 }
 
+/*!
+    Handles the buffer toggle event.
+ */
 void Viewport::onBufferToggled() {
     Action *action = dynamic_cast<Action *>(sender());
     if(!action || !m_debugRender) {
@@ -443,6 +467,9 @@ void Viewport::onBufferToggled() {
     m_debugRender->trackBuffer(action->name().data(), action->isChecked());
 }
 
+/*!
+    Creates a submenu with the given \a title under the \a parent menu.
+ */
 Menu *Viewport::createSubmenu(Menu *parent, const TString &title) {
     if(!parent) {
         return nullptr;
@@ -456,6 +483,11 @@ Menu *Viewport::createSubmenu(Menu *parent, const TString &title) {
     return submenu;
 }
 
+/*!
+    Adds an action with the given \a name to the \a menu. The \a checked parameter
+    sets the initial checked state, and \a slot is the slot to connect to the
+    triggered() signal.
+ */
 Action *Viewport::addAction(Menu *menu, const TString &name, bool checked, const char *slot) {
     if(!menu) {
         return nullptr;

@@ -31,6 +31,18 @@
 #include <components/transform.h>
 #include <components/renderable.h>
 
+/*!
+    \class CameraController
+    \brief The CameraController class provides camera control for the viewport.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    CameraController manages the camera in the viewport, including movement,
+    rotation, zoom, and selection. It supports multiple camera presets and
+    smooth transitions between them.
+
+    \sa Viewport
+ */
 namespace {
     const char *gCamera("Camera");
 
@@ -45,6 +57,9 @@ namespace {
     const char *gGridAxis("gridAxis");
 }
 
+/*!
+    Constructs a new camera controller.
+ */
 CameraController::CameraController() :
         m_activeCamera(nullptr),
         m_activeRootObject(nullptr),
@@ -69,6 +84,9 @@ CameraController::CameraController() :
     resetCamera();
 }
 
+/*!
+    Draws the handles for the active root object and selected objects.
+ */
 void CameraController::drawHandles() {
     if(m_activeRootObject) {
         drawHelpers(m_activeRootObject, false);
@@ -79,18 +97,30 @@ void CameraController::drawHandles() {
     }
 }
 
+/*!
+    Resizes the camera controller to the given \a width and \a height.
+ */
 void CameraController::resize(int32_t width, int32_t height) {
     m_screenSize = Vector2(width, height);
 }
 
+/*!
+    Returns the list of selected objects.
+ */
 Object::ObjectList CameraController::selected() {
     return Object::ObjectList();
 }
 
+/*!
+    Selects the given \a object.
+ */
 void CameraController::select(Object &object) {
     A_UNUSED(object);
 }
 
+/*!
+    Updates the camera controller based on user input.
+ */
 void CameraController::update() {
     const bool modifierPressed =
             Input::isKey(Input::KEY_LEFT_SHIFT) || Input::isKey(Input::KEY_RIGHT_SHIFT) ||
@@ -178,6 +208,9 @@ void CameraController::update() {
     }
 }
 
+/*!
+    Moves the camera based on user input.
+ */
 void CameraController::move() {
     // Linear movements
     if(m_activeCamera) {
@@ -226,10 +259,17 @@ void CameraController::move() {
     }
 }
 
+/*!
+    Handles the orthographic mode change. The \a flag parameter sets the
+    orthographic mode.
+ */
 void CameraController::onOrthographic(bool flag) {
     m_activeCamera->setOrthographic(flag);
 }
 
+/*!
+    Performs a rotation with the given \a rotation vector.
+ */
 void CameraController::doRotation(const Vector3 &rotation) {
     CameraData &data = m_cameras[m_currentCamera];
     data.rotation = rotation;
@@ -240,6 +280,10 @@ void CameraController::doRotation(const Vector3 &rotation) {
     m_transferProgress = 0.0f;
 }
 
+/*!
+    Activates the camera at the given \a index. The \a force parameter indicates
+    whether the activation should be forced.
+ */
 void CameraController::activateCamera(int index, bool force) {
     if(index < m_cameras.size()) {
         if(m_currentCamera >= 0 && !force) {
@@ -270,6 +314,9 @@ void CameraController::activateCamera(int index, bool force) {
     }
 }
 
+/*!
+    Resets the camera to the default position.
+ */
 void CameraController::resetCamera() {
     float dist = 10.0f;
 
@@ -293,6 +340,10 @@ void CameraController::resetCamera() {
     m_activeCamera->setOrthographic(m_cameras[m_currentCamera].ortho);
 }
 
+/*!
+    Sets the focus on the given \a actor. The \a bottom parameter receives
+    the bottom position of the actor's bounding box.
+ */
 void CameraController::setFocusOn(Actor *actor, float &bottom) {
     bottom = 0.0f;
     if(actor) {
@@ -333,6 +384,9 @@ void CameraController::setFocusOn(Actor *actor, float &bottom) {
     }
 }
 
+/*!
+    Zooms the camera by the given \a delta.
+ */
 void CameraController::cameraZoom(float delta) {
     if(m_activeCamera) {
         if(m_activeCamera->orthographic()) {
@@ -357,6 +411,9 @@ void CameraController::cameraZoom(float delta) {
     }
 }
 
+/*!
+    Rotates the camera by the given \a delta vector.
+ */
 void CameraController::cameraRotate(const Vector3 &delta) {
     Transform *t = m_activeCamera->transform();
     Vector3 euler = t->rotation() - delta;
@@ -371,11 +428,17 @@ void CameraController::cameraRotate(const Vector3 &delta) {
     t->setRotation(euler);
 }
 
+/*!
+    Moves the camera by the given \a delta vector.
+ */
 void CameraController::cameraMove(const Vector3 &delta) {
     Transform *t = m_activeCamera->transform();
     t->setPosition(t->position() - delta * ((m_activeCamera->orthographic()) ? m_activeCamera->orthoSize() : m_activeCamera->focalDistance()));
 }
 
+/*!
+    Restores the camera controller state from the given \a state map.
+ */
 void CameraController::restoreState(const VariantMap &state) {
     if(m_activeCamera) {
         int currentCamera = 0;
@@ -445,6 +508,9 @@ void CameraController::restoreState(const VariantMap &state) {
     }
 }
 
+/*!
+    Saves the camera controller state and returns it as a VariantMap.
+ */
 VariantMap CameraController::saveState() {
     VariantMap result;
     if(m_activeCamera) {
@@ -477,14 +543,24 @@ VariantMap CameraController::saveState() {
     return result;
 }
 
+/*!
+    Sets the active root object to \a object.
+ */
 void CameraController::setActiveRootObject(Object *object) {
     m_activeRootObject = object;
 }
 
+/*!
+    Sets the zoom limits to the given \a limit vector.
+ */
 void CameraController::setZoomLimits(const Vector2 &limit) {
     m_zoomLimit = limit;
 }
 
+/*!
+    Draws the helpers for the given \a object. The \a selected parameter indicates
+    whether the object is selected.
+ */
 void CameraController::drawHelpers(Object *object, bool selected) {
     if(object == nullptr) {
         return;

@@ -22,6 +22,19 @@
 
 #include <float.h>
 
+/*!
+    \class HandleTools
+    \brief The HandleTools class provides utility functions for handle interaction.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    HandleTools provides static methods for calculating distances between
+    screen coordinates and 3D objects, and for testing whether a point is
+    inside a rectangle. These functions are used by the Handles class for
+    gizmo interaction.
+
+    \sa Handles
+ */
 float HandleTools::distanceToPoint(const Matrix4 &matrix, const Vector3 &point, const Vector2 &screen, bool world) {
     Vector3 p(matrix * point);
     if(world) {
@@ -30,6 +43,11 @@ float HandleTools::distanceToPoint(const Matrix4 &matrix, const Vector3 &point, 
     return (screen - p).length();
 }
 
+/*!
+    Returns the distance from the screen \a screen position to the path defined
+    by \a points with the given \a matrix. If \a world is true, the points are
+    treated as world coordinates; otherwise they are treated as screen coordinates.
+ */
 float HandleTools::distanceToPath(const Matrix4 &matrix, const Vector3Vector &points, const Vector2 &screen, bool world) {
     float result = FLT_MAX;
     bool first = true;
@@ -49,6 +67,12 @@ float HandleTools::distanceToPath(const Matrix4 &matrix, const Vector3Vector &po
     return sqrtf(result);
 }
 
+/*!
+    Returns the distance from the screen \a screen position to the mesh defined
+    by \a indices and \a vertices with the given \a matrix. If \a world is true,
+    the vertices are treated as world coordinates; otherwise they are treated as
+    screen coordinates.
+ */
 float HandleTools::distanceToMesh(const Matrix4 &matrix, const IndexVector &indices, const Vector3Vector &vertices, const Vector2 &screen, bool world) {
     if(indices.empty()) {
         return distanceToPath(matrix, vertices, screen);
@@ -69,6 +93,12 @@ float HandleTools::distanceToMesh(const Matrix4 &matrix, const IndexVector &indi
     return sqrtf(result);
 }
 
+/*!
+    Returns true if the screen \a screen position is inside the rectangle defined
+    by \a tl (top-left) and \a br (bottom-right) with the given \a matrix.
+    If \a world is true, the rectangle coordinates are treated as world coordinates;
+    otherwise they are treated as screen coordinates.
+ */
 bool HandleTools::pointInRect(const Matrix4 &matrix, const Vector3 &tl, const Vector3 &br, const Vector2 &screen, bool world) {
     if(world) {
         Vector3 sstl = Camera::current()->project(matrix * tl);

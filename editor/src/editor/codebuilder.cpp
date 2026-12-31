@@ -34,6 +34,17 @@
     Builds the generated project.
 */
 
+/*!
+    \class BuilderSettings
+    \brief The BuilderSettings class provides settings for code builders.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    BuilderSettings stores the settings for generating project code. It
+    specifies the project file, source files, and output directory.
+
+    \sa CodeBuilder
+ */
 BuilderSettings::BuilderSettings(CodeBuilder *builder) :
         m_builder(builder) {
 
