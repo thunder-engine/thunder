@@ -17,6 +17,17 @@
 */
 #include "components/dialog.h"
 
+/*!
+    \class Dialog
+    \brief The Dialog class provides a dialog window.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    Dialog is a top-most window that appears above other windows. It is
+    typically used for modal dialogs that require user interaction.
+
+    \sa TopMost
+ */
 Dialog::Dialog() {
     setLevel(TopMost::DialogLevel);
 }

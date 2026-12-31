@@ -23,6 +23,17 @@
 
 #include <algorithm>
 
+/*!
+    \class TopMost
+    \brief The TopMost class provides a top-most widget.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    TopMost is a widget that is always displayed on top of other widgets.
+    It is useful for tooltips, popups, and other overlay elements.
+
+    \sa Widget, Canvas
+ */
 TopMost::TopMost() = default;
 
 TopMost::~TopMost() {
@@ -30,18 +41,25 @@ TopMost::~TopMost() {
         canvas->hideTopMost(this);
     }
 }
-
+/*!
+    \brief Returns the top-most level.
+ */
 int TopMost::level() const {
     return m_level;
 }
-
+/*!
+    \brief Sets the top-most \a level.
+ */
 void TopMost::setLevel(int level) {
     if(m_level != level) {
         m_level = level;
         repaint();
     }
 }
-
+/*!
+    \brief Shows the top-most widget anchored to the given \a anchor with the given \a offset.
+    Returns true if the widget was shown; otherwise returns false.
+ */
 bool TopMost::show(Widget *anchor, const Vector2 &offset) {
     if(!anchor) {
         aWarning() << "Unable to show a topmost widget without an anchor.";
@@ -140,14 +158,18 @@ bool TopMost::show(Widget *anchor, const Vector2 &offset) {
     root->showTopMost(this);
     return true;
 }
-
+/*!
+    \brief Hides the top-most widget.
+ */
 void TopMost::hide() {
     if(Canvas *root = canvas()) {
         root->hideTopMost(this);
     }
     setVisible(false);
 }
-
+/*!
+    \brief Draws the top-most widget.
+ */
 void TopMost::draw() {
     Canvas *root = canvas();
     if(root && root->isDrawingTopMost()) {

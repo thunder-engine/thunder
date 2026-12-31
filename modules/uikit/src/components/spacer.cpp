@@ -17,6 +17,17 @@
 */
 #include "spacer.h"
 
+/*!
+    \class Spacer
+    \brief The Spacer class provides an empty space widget.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    Spacer is an invisible widget that expands to fill available space.
+    It is useful for layout management.
+
+    \sa Widget
+ */
 Spacer::Spacer() {
     setHorizontalPolicy(Widget::Expanding);
     setVerticalPolicy(Widget::Expanding);

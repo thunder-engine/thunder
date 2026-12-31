@@ -32,6 +32,17 @@
 #include <cstdint>
 #include <string>
 
+/*!
+    \class ItemViewDelegate
+    \brief The ItemViewDelegate class provides a delegate for rendering items in an item view.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    ItemViewDelegate is responsible for rendering items in an AbstractItemView.
+    It handles drawing items, icons, text, and drop indicators.
+
+    \sa AbstractItemView, ListView, TreeView
+ */
 namespace {
     const float kIconModeTextHeight = 16.0f;
     const float kIconModeTextOffset = 5.0f;
@@ -42,6 +53,9 @@ namespace {
     const TString kFontShader(".engine/DefaultFont.shader");
     const TString kUiShader(".engine/DefaultUI.shader");
 }
+/*!
+    Constructs a new item view delegate.
+ */
 ItemViewDelegate::ItemViewDelegate() :
         m_view(nullptr),
         m_font(Engine::loadResource<Font>(kFontResource)),
@@ -68,7 +82,9 @@ ItemViewDelegate::ItemViewDelegate() :
         m_textMaterial->setInteger(kSdfUniform, &sdf);
     }
 }
-
+/*!
+    Destroys the item view delegate.
+ */
 ItemViewDelegate::~ItemViewDelegate() {
     delete m_backgroundMesh;
     delete m_textMesh;
@@ -82,19 +98,28 @@ ItemViewDelegate::~ItemViewDelegate() {
     delete m_backgroundMaterial;
     delete m_textMaterial;
 }
-
+/*!
+    Sets the \a view for the delegate.
+ */
 void ItemViewDelegate::setView(AbstractItemView *view) {
     m_view = view;
 }
-
+/*!
+    Sets the \a items to be rendered by the delegate.
+ */
 void ItemViewDelegate::setItems(const std::vector<Item> &items) {
     m_items = items;
 }
-
+/*!
+    Updates the given \a item.
+ */
 void ItemViewDelegate::updateItem(Item &item) const {
     A_UNUSED(item);
 }
-
+/*!
+    Begins editing the item at the given \a index in the specified \a view.
+    Returns true if editing was started; otherwise returns false.
+ */
 bool ItemViewDelegate::beginEditing(AbstractItemView *view, const ModelIndex &index) {
     auto it = std::find_if(m_items.begin(), m_items.end(), [&index](const Item &item) {
         return item.index == index;
@@ -113,15 +138,21 @@ bool ItemViewDelegate::beginEditing(AbstractItemView *view, const ModelIndex &in
     }
     return view->beginEditing(index, position, size);
 }
-
+/*!
+    Returns the font used by the delegate.
+ */
 Font *ItemViewDelegate::font() const {
     return m_font;
 }
-
+/*!
+    Returns the font size used by the delegate.
+ */
 int ItemViewDelegate::fontSize() const {
     return m_fontSize;
 }
-
+/*!
+    Returns the hit test result for the given \a item at the specified \a position.
+ */
 TString ItemViewDelegate::hitTest(const Item &item, const Vector2 &position) const {
     if(item.hasChildren) {
         const float left = item.position.x + item.depth * item.indentation;
@@ -131,7 +162,9 @@ TString ItemViewDelegate::hitTest(const Item &item, const Vector2 &position) con
     }
     return TString();
 }
-
+/*!
+    Appends icons for the given \a item to the \a icons list.
+ */
 void ItemViewDelegate::appendIcons(const Item &item, std::vector<Icon> &icons) const {
     if(item.index.isValid() && item.index.model()) {
         Variant decoration = item.index.model()->data(item.index, AbstractItemModel::DecorationRole);
@@ -190,12 +223,16 @@ void ItemViewDelegate::appendQuad(Mesh *mesh, const Vector2 &position, const Vec
         first, first + 1, first + 2, first, first + 2, first + 3
     });
 }
-
+/*!
+    Draws the delegate.
+ */
 void ItemViewDelegate::draw() {
     draw(canvas(), worldTransform());
     Widget::draw();
 }
-
+/*!
+    Draws the delegate with the given \a canvas and \a transform.
+ */
 void ItemViewDelegate::draw(Canvas *canvas, const Matrix4 &transform) {
     if(!canvas || !m_backgroundMaterial || !m_textMaterial || !m_font) {
         return;
