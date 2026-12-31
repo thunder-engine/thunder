@@ -505,6 +505,9 @@ TString TString::trimmed() const {
     return trim(" \t\n\r\f\v");
 }
 
+/*!
+    Returns a string that has all characters from \a t removed from the start and the end.
+ */
 TString TString::trim(const char *t) const {
     std::string ret = m_data;
 

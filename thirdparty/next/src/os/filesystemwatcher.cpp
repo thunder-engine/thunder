@@ -188,11 +188,17 @@ public:
     monitored. When a watched file or directory changes, the appropriate
     signal (`fileChanged` or `directoryChanged`) is emitted.
 */
+/*!
+    Constructs a filesystem watcher.
+ */
 FileSystemWatcher::FileSystemWatcher() :
         m_ptr(new FileSystemWatcherPrivate(this)) {
 
 }
 
+/*!
+    Destroys the filesystem watcher and stops watching.
+ */
 FileSystemWatcher::~FileSystemWatcher() {
     m_ptr->stop();
     delete m_ptr;

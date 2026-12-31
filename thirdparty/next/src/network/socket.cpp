@@ -34,6 +34,21 @@
 #include <fcntl.h>
 #endif
 
+/*!
+    \class Socket
+    \brief The Socket class provides a base class for network sockets.
+    \since Next 1.0
+    \inmodule Network
+
+    Socket is a base class for network socket implementations.
+    It provides basic socket operations such as binding, closing,
+    and checking socket validity.
+
+    \sa TcpSocket, UdpSocket
+ */
+/*!
+    Constructs a socket object.
+ */
 Socket::Socket() :
         m_socket(0) {
 
@@ -46,10 +61,17 @@ Socket::Socket() :
 #endif
 }
 
+/*!
+    Destroys the socket and closes it.
+ */
 Socket::~Socket() {
     close();
 }
 
+/*!
+    Binds the socket to the specified \a address.
+    Returns true if the socket was bound successfully; otherwise returns false.
+ */
 bool Socket::bind(const NetworkAddress &address) {
     if(m_socket <= 0) {
         m_socket = 0;
@@ -87,6 +109,9 @@ bool Socket::bind(const NetworkAddress &address) {
     return true;
 }
 
+/*!
+    Closes the socket.
+ */
 void Socket::close() {
     if(m_socket != 0) {
 #if defined(PLATFORM_MAC) || defined(PLATFORM_LINUX)
@@ -98,10 +123,16 @@ void Socket::close() {
     }
 }
 
+/*!
+    Returns true if the socket is valid; otherwise returns false.
+ */
 bool Socket::isValid() const {
     return m_socket != 0;
 }
 
+/*!
+    Returns true if data is available for reading on the socket; otherwise returns false.
+ */
 bool Socket::isDataAvailable() const {
     unsigned long flag = 0;
 #if defined(PLATFORM_MAC) || defined(PLATFORM_LINUX)

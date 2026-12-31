@@ -25,17 +25,43 @@
 
 class PoolWorker;
 
+/*!
+    \class Runable
+    \brief The Runable class defines the interface for tasks that can be run in a thread pool.
+    \since Next 1.0
+    \inmodule Core
+
+    Runable is an abstract interface for tasks executed by the ThreadPool.
+    Subclasses must implement the run() method.
+
+    \sa ThreadPool
+ */
+/*!
+    Virtual destructor.
+ */
 Runable::~Runable() {
 
 }
 
+/*!
+    Returns true if the task will be deleted automatically after execution; otherwise returns false.
+ */
 bool Runable::autoDelete() const {
     return m_autoDelete;
 }
 
+/*!
+    Sets \a autoDelete flag. If true the task will be deleted automatically after execution.
+ */
 void Runable::setAutoDelete(bool autoDelete) {
     m_autoDelete = autoDelete;
 }
+
+/*!
+    \fn virtual void Runable::run()
+
+    Runs the task. Must be implemented in subclasses.
+ */
 
 class ThreadPoolPrivate {
 public:
@@ -143,6 +169,9 @@ protected:
     \since Next 1.0
     \inmodule Core
 */
+/*!
+    Constructs a thread pool.
+ */
 ThreadPool::ThreadPool() :
         p_ptr(new ThreadPoolPrivate) {
 
@@ -150,6 +179,9 @@ ThreadPool::ThreadPool() :
     setMaxThreads(optimalThreadCount());
 }
 
+/*!
+    Destroys the thread pool and deletes all worker threads.
+ */
 ThreadPool::~ThreadPool() {
     PROFILE_FUNCTION();
     for(auto it : p_ptr->m_workers) {

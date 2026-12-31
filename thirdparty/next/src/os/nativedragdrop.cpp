@@ -22,6 +22,10 @@
 #include <TargetConditionals.h>
 #endif
 
+/*!
+    Dispatches a drag-and-drop \a event at the specified \a x and \a y coordinates.
+    Returns true if the event was accepted; otherwise returns false.
+ */
 bool NativeDragDrop::dispatch(int32_t x, int32_t y, NativeDragEvent event) {
     if(!m_active || !m_callback) {
         return false;
@@ -33,18 +37,30 @@ bool NativeDragDrop::dispatch(int32_t x, int32_t y, NativeDragEvent event) {
     return accepted;
 }
 
+/*!
+    Returns the current drag operation.
+ */
 NativeDragOperation NativeDragDrop::operation() const {
     return m_operation;
 }
 
+/*!
+    Returns true if a drag operation is active; otherwise returns false.
+ */
 bool NativeDragDrop::active() const {
     return m_active;
 }
 
+/*!
+    Returns true if a native drag session has been started; otherwise returns false.
+ */
 bool NativeDragDrop::sessionStarted() const {
     return m_sessionStarted;
 }
 
+/*!
+    Finishes the current drag operation.
+ */
 void NativeDragDrop::finish() {
     m_active = false;
 }
@@ -389,9 +405,18 @@ private:
     ULONG m_references;
 };
 
+/*!
+    Begins a native drag session.
+    The \a event parameter is platform-specific.
+ */
 void NativeDragDrop::beginNativeSession(void *) {
 }
 
+/*!
+    Sets the native \a window for drag-and-drop operations.
+    The \a display parameter is platform-specific and may be nullptr.
+    Returns true if the window was set successfully; otherwise returns false.
+ */
 bool NativeDragDrop::setNativeWindow(std::uintptr_t window, void *) {
     std::lock_guard<std::mutex> lock(m_mutex);
     if(window == 0) {
@@ -420,6 +445,10 @@ bool NativeDragDrop::setNativeWindow(std::uintptr_t window, void *) {
     return true;
 }
 
+/*!
+    Starts a native drag-and-drop operation.
+    Returns the result of the drag operation.
+ */
 NativeDragResult NativeDragDrop::start(int32_t width, int32_t height,
                                        NativeDragCallback callback, void *context,
                                        NativeDragOperation operation) {
@@ -487,6 +516,18 @@ NativeDragResult NativeDragDrop::start(int32_t width, int32_t height,
     return NativeDragNotStarted;
 }
 
+/*!
+    \class NativeDragDrop
+    \brief The NativeDragDrop class provides native drag-and-drop support.
+    \since Next 1.0
+    \inmodule OS
+
+    NativeDragDrop provides a platform-independent interface for
+    initiating and managing native drag-and-drop operations.
+ */
+/*!
+    Constructs a native drag-and-drop object.
+ */
 NativeDragDrop::NativeDragDrop() :
         m_window(0),
         m_display(nullptr),
@@ -503,6 +544,9 @@ NativeDragDrop::NativeDragDrop() :
         m_dropAccepted(false) {
 }
 
+/*!
+    Destroys the native drag-and-drop object.
+ */
 NativeDragDrop::~NativeDragDrop() {
     setNativeWindow(0);
 }

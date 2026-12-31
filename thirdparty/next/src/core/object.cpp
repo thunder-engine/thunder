@@ -265,6 +265,9 @@ Object::Object() :
 
 }
 
+/*!
+    Constructs a copy of \a origin.
+ */
 Object::Object(const Object &origin) :
         m_parent(origin.m_parent),
         m_children(origin.m_children),
@@ -281,6 +284,12 @@ Object::Object(const Object &origin) :
 
 }
 
+/*!
+    Destroys the object.
+
+    Removes the object from the ObjectSystem, deletes all pending events,
+    disconnects all signal-slot connections and deletes all child objects.
+ */
 Object::~Object() {
     PROFILE_FUNCTION();
 
@@ -816,6 +825,12 @@ void Object::emitSignal(const char *signal, const Variant &args) {
     }
 }
 
+/*!
+    \overload
+    Emits the \a signal with two arguments \a first and \a second.
+
+    \sa emitSignal()
+ */
 void Object::emitSignal(const char *signal, const Variant &first, const Variant &second) {
     VariantList args;
     args.push_back(first);
@@ -823,6 +838,12 @@ void Object::emitSignal(const char *signal, const Variant &first, const Variant 
     emitSignal(signal, Variant(args));
 }
 
+/*!
+    \overload
+    Emits the \a signal with three arguments \a first, \a second and \a third.
+
+    \sa emitSignal()
+ */
 void Object::emitSignal(const char *signal, const Variant &first, const Variant &second, const Variant &third) {
     VariantList args;
     args.push_back(first);

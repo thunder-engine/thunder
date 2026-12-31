@@ -38,6 +38,21 @@
 
 #include <log.h>
 
+/*!
+    \class TcpSocket
+    \brief The TcpSocket class provides a TCP network socket.
+    \since Next 1.0
+    \inmodule Network
+
+    TcpSocket provides a TCP socket for network communication.
+    It supports optional SSL/TLS encryption.
+
+    \sa Socket, UdpSocket
+ */
+/*!
+    Constructs a TCP socket.
+    If \a ssl is true, SSL/TLS encryption is enabled for the socket.
+ */
 TcpSocket::TcpSocket(bool ssl) :
         Socket(),
         m_ssl(nullptr) {
@@ -68,6 +83,9 @@ TcpSocket::TcpSocket(bool ssl) :
     }
 }
 
+/*!
+    Destroys the TCP socket and shuts down the SSL connection if active.
+ */
 TcpSocket::~TcpSocket() {
     if(m_ssl) {
         SSL_shutdown(m_ssl);
@@ -76,6 +94,10 @@ TcpSocket::~TcpSocket() {
     }
 }
 
+/*!
+    Connects the socket to the specified \a address.
+    Returns true if the connection was established successfully; otherwise returns false.
+ */
 bool TcpSocket::connect(const NetworkAddress &address) {
     // Check if socket is valid.
     if(m_socket == 0) {
@@ -100,10 +122,17 @@ bool TcpSocket::connect(const NetworkAddress &address) {
     return result;
 }
 
+/*!
+    Disconnects the socket.
+ */
 void TcpSocket::disconnect() {
     close();
 }
 
+/*!
+    Reads data from the socket into the \a data byte array.
+    Returns the number of bytes read, or 0 on error.
+ */
 uint64_t TcpSocket::read(ByteArray &data) {
     // Check if socket is valid.
     if(m_socket == 0) {
@@ -121,6 +150,10 @@ uint64_t TcpSocket::read(ByteArray &data) {
     return (result < 0) ? 0 : static_cast<uint64_t>(result);
 }
 
+/*!
+    Writes the \a data byte array to the socket.
+    Returns the number of bytes written, or 0 on error.
+ */
 uint64_t TcpSocket::write(const ByteArray &data) {
     // Check if socket is valid.
     if(m_socket == 0) {

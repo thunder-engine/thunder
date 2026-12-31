@@ -68,11 +68,17 @@ Vector2::Vector2(const Vector2 &vector) :
     y(vector.y) {
 }
 
+/*!
+    Constructs a 2D vector from the specified 3D \a vector.
+ */
 Vector2::Vector2(const Vector3 &vector) :
     x(vector.x),
     y(vector.y) {
 }
 
+/*!
+    Constructs a 2D vector from the specified 4D \a vector.
+ */
 Vector2::Vector2(const Vector4 &vector) :
     x(vector.x),
     y(vector.y) {

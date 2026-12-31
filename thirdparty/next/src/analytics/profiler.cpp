@@ -29,27 +29,53 @@ static ThreadMap m_threads;
 static StatsMap  m_stats;
 static std::mutex s_profilerMutex;
 
+/*!
+    \class Profiler
+    \brief The Profiler class provides a profiling utility.
+    \since Next 1.0
+    \inmodule Analytics
+
+    Profiler provides a simple profiling mechanism to measure
+    the execution time of code blocks. It is only available when
+    PROFILING_ENABLED is defined.
+ */
+/*!
+    Constructs a profiler with the specified \a name.
+    The profiler starts timing immediately.
+ */
 Profiler::Profiler(const char *name) {
     m_current.name = name;
     m_current.started = std::chrono::high_resolution_clock::now();
 }
 
+/*!
+    Destroys the profiler and records the call point.
+ */
 Profiler::~Profiler() {
     m_current.stoped = std::chrono::high_resolution_clock::now();
     std::lock_guard<std::mutex> lock(s_profilerMutex);
     m_threads[this_thread::get_id()].push_back(m_current);
 }
 
+/*!
+    Returns the statistic value for the specified \a name.
+ */
 uint32_t Profiler::stat(const char *name) {
     std::lock_guard<std::mutex> lock(s_profilerMutex);
     return m_stats[name];
 }
 
+/*!
+    Adds the specified \a value to the statistic for the given \a name.
+ */
 void Profiler::statAdd(const char *name, uint32_t value) {
     std::lock_guard<std::mutex> lock(s_profilerMutex);
     m_stats[name] += value;
 }
 
+/*!
+    Resets the statistic for the specified \a name to zero.
+ */
 void Profiler::statReset(const char *name) {
     std::lock_guard<std::mutex> lock(s_profilerMutex);
     m_stats[name] = 0;

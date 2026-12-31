@@ -82,6 +82,8 @@ protected:
 
 class NEXT_LIBRARY_EXPORT FileHandler {
 public:
+    virtual ~FileHandler();
+
     virtual bool mount(const char *path, bool writable = false) = 0;
 
     virtual void unmount(const char *path) = 0;

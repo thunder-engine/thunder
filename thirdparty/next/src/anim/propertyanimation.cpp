@@ -39,12 +39,18 @@
     \endcode
 */
 
+/*!
+    Constructs a property animation.
+ */
 PropertyAnimation::PropertyAnimation() :
     m_object(nullptr),
     m_property(nullptr) {
 
 }
 
+/*!
+    Destroys the property animation and restores the default value of the animated property.
+ */
 PropertyAnimation::~PropertyAnimation() {
     // Only write to property if both object and property are valid
     // This prevents writing to a destroyed object

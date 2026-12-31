@@ -34,12 +34,31 @@
 #include <fcntl.h>
 #endif
 
+/*!
+    \class UdpSocket
+    \brief The UdpSocket class provides a UDP network socket.
+    \since Next 1.0
+    \inmodule Network
+
+    UdpSocket provides a UDP socket for connectionless network communication.
+
+    \sa Socket, TcpSocket
+ */
+/*!
+    Binds the socket to the specified \a address.
+    Returns true if the socket was bound successfully; otherwise returns false.
+ */
 bool UdpSocket::bind(const NetworkAddress &address) {
     m_socket = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 
     return Socket::bind(address);
 }
 
+/*!
+    Reads data from the socket into the \a data byte array.
+    If \a address is not nullptr, the sender's address is stored in it.
+    Returns the number of bytes read, or 0 on error.
+ */
 uint64_t UdpSocket::read(ByteArray &data, NetworkAddress *address) {
     if(m_socket == 0) {
         return 0;
@@ -66,6 +85,10 @@ uint64_t UdpSocket::read(ByteArray &data, NetworkAddress *address) {
     return receivedBytes >= 0 ? static_cast<uint64_t>(receivedBytes) : 0;
 }
 
+/*!
+    Writes the \a data byte array to the specified \a address.
+    Returns the number of bytes written, or 0 on error.
+ */
 uint64_t UdpSocket::write(const ByteArray &data, const NetworkAddress &address) {
     if(m_socket) {
         sockaddr_in addr;

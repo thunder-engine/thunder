@@ -40,11 +40,17 @@
     \endlist
 */
 
+/*!
+    Constructs a variant animation.
+ */
 VariantAnimation::VariantAnimation() :
         m_duration(-1) {
 
 }
 
+/*!
+    Destroys the variant animation.
+ */
 VariantAnimation::~VariantAnimation() {
 
 }
@@ -76,6 +82,9 @@ void VariantAnimation::setCurrentValue(const Variant &value) {
     m_currentValue = value;
 }
 
+/*!
+    Returns the animation curve.
+ */
 const AnimationCurve &VariantAnimation::curve() const {
     return m_keyFrames;
 }

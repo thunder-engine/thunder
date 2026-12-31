@@ -48,6 +48,10 @@ Plane &Plane::operator=(const Plane &value) {
     return *this;
 }
 
+/*!
+    Constructs a plane by the given \a pos and \a norm.
+    The \a norm will be normalized.
+ */
 Plane::Plane(const Vector3 &pos, const Vector3 &norm) {
     normal = norm;
     normal.normalize();

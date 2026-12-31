@@ -26,7 +26,7 @@ static std::mutex s_handlersMutex;
 /*!
     \class Log
     \brief The Log class provides an output stream for logging information.
-    \inmodule Engine
+    \inmodule Core
 
     The Log is used whenever the developer needs to write out debugging or tracing information to a file or console.
 
@@ -173,6 +173,10 @@ Log &Log::operator<<(const TString &string) {
     m_stream << " " << string.toStdString();
     return *this;
 }
+/*!
+    Writes the \a object name and type name to the stream and returns a reference to the stream.
+    If the \a object is null writes "NULL".
+ */
 Log &Log::operator<<(const Object *object) {
     m_stream << " " << (object ? (object->name().toStdString() + "(" + object->typeName().toStdString() + ")") : "NULL");
     return *this;

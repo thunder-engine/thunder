@@ -22,6 +22,37 @@
 #include <cmath>
 #include <iterator>
 
+/*!
+    \class SortFilterProxyModel
+    \brief The SortFilterProxyModel class filters and sorts the items of a source model.
+    \since Next 1.0
+    \inmodule Core
+
+    SortFilterProxyModel is a proxy model that provides filtering and sorting
+    of the items from the source model. It can be used to display a subset of
+    the source model data in a sorted order.
+
+    \sa AbstractItemModel, ModelIndex
+ */
+/*!
+    \enum SortFilterProxyModel::SortOrder
+
+    This enum defines the sort order.
+
+    \value AscendingOrder \c Sort in ascending order.
+    \value DescendingOrder \c Sort in descending order.
+ */
+/*!
+    \enum SortFilterProxyModel::CaseSensitivity
+
+    This enum defines the case sensitivity for filtering.
+
+    \value CaseSensitive \c The filter is case sensitive.
+    \value CaseInsensitive \c The filter is case insensitive.
+ */
+/*!
+    Constructs a sort-filter proxy model.
+ */
 SortFilterProxyModel::SortFilterProxyModel() :
         m_sourceModel(nullptr),
         m_sortColumn(-1),
@@ -32,59 +63,102 @@ SortFilterProxyModel::SortFilterProxyModel() :
         m_filterCaseSensitivity(CaseSensitive) {
 }
 
+/*!
+    Sets the \a sourceModel for the proxy model.
+ */
 void SortFilterProxyModel::setSourceModel(AbstractItemModel *sourceModel) {
     m_sourceModel = sourceModel;
 }
 
+/*!
+    Returns the source model.
+ */
 AbstractItemModel *SortFilterProxyModel::sourceModel() const {
     return m_sourceModel;
 }
 
+/*!
+    Sorts the model by the \a column in the specified \a order.
+ */
 void SortFilterProxyModel::sort(int column, SortOrder order) {
     m_sortColumn = column;
     m_sortOrder = order;
 }
 
+/*!
+    Returns the role used for sorting.
+ */
 int SortFilterProxyModel::sortRole() const {
     return m_sortRole;
 }
 
+/*!
+    Sets the \a role used for sorting.
+ */
 void SortFilterProxyModel::setSortRole(int role) {
     m_sortRole = role;
 }
 
+/*!
+    Returns the column used for filtering.
+ */
 int SortFilterProxyModel::filterKeyColumn() const {
     return m_filterKeyColumn;
 }
 
+/*!
+    Sets the \a column used for filtering.
+ */
 void SortFilterProxyModel::setFilterKeyColumn(int column) {
     m_filterKeyColumn = column;
 }
 
+/*!
+    Returns the role used for filtering.
+ */
 int SortFilterProxyModel::filterRole() const {
     return m_filterRole;
 }
 
+/*!
+    Sets the \a role used for filtering.
+ */
 void SortFilterProxyModel::setFilterRole(int role) {
     m_filterRole = role;
 }
 
+/*!
+    Returns the case sensitivity used for filtering.
+ */
 SortFilterProxyModel::CaseSensitivity SortFilterProxyModel::filterCaseSensitivity() const {
     return m_filterCaseSensitivity;
 }
 
+/*!
+    Sets the \a sensitivity of the case for filtering.
+ */
 void SortFilterProxyModel::setFilterCaseSensitivity(CaseSensitivity sensitivity) {
     m_filterCaseSensitivity = sensitivity;
 }
 
+/*!
+    Returns the fixed string used for filtering.
+ */
 TString SortFilterProxyModel::filterFixedString() const {
     return m_filter;
 }
 
+/*!
+    Sets the fixed \a filter string.
+ */
 void SortFilterProxyModel::setFilterFixedString(const TString &filter) {
     m_filter = filter;
 }
 
+/*!
+    Maps the \a proxyIndex from the proxy model to the source model.
+    Returns an invalid ModelIndex if the mapping is not possible.
+ */
 ModelIndex SortFilterProxyModel::mapToSource(const ModelIndex &proxyIndex) const {
     if(!m_sourceModel || !proxyIndex.isValid() || proxyIndex.model() != this) {
         return ModelIndex();
@@ -106,6 +180,10 @@ ModelIndex SortFilterProxyModel::mapToSource(const ModelIndex &proxyIndex) const
     return m_sourceModel->index(rows[proxyIndex.row()], proxyIndex.column(), sourceParent);
 }
 
+/*!
+    Maps the \a sourceIndex from the source model to the proxy model.
+    Returns an invalid ModelIndex if the mapping is not possible.
+ */
 ModelIndex SortFilterProxyModel::mapFromSource(const ModelIndex &sourceIndex) const {
     if(!m_sourceModel || !sourceIndex.isValid() || sourceIndex.model() != m_sourceModel) {
         return ModelIndex();
@@ -127,6 +205,9 @@ ModelIndex SortFilterProxyModel::mapFromSource(const ModelIndex &sourceIndex) co
                        sourceIndex.column(), sourceIndex.internalId(), proxyParent);
 }
 
+/*!
+    Returns the number of rows for the given \a parentIndex.
+ */
 int SortFilterProxyModel::rowCount(const ModelIndex &parentIndex) const {
     if(!m_sourceModel || (parentIndex.isValid() && parentIndex.model() != this)) {
         return 0;
@@ -143,6 +224,9 @@ int SortFilterProxyModel::rowCount(const ModelIndex &parentIndex) const {
     return static_cast<int>(mappedRows(sourceParent).size());
 }
 
+/*!
+    Returns the number of columns for the given \a parentIndex.
+ */
 int SortFilterProxyModel::columnCount(const ModelIndex &parentIndex) const {
     if(!m_sourceModel || (parentIndex.isValid() && parentIndex.model() != this)) {
         return 0;
@@ -158,6 +242,9 @@ int SortFilterProxyModel::columnCount(const ModelIndex &parentIndex) const {
     return m_sourceModel->columnCount(sourceParent);
 }
 
+/*!
+    Returns the ModelIndex for the item with the given \a row and \a column under the \a parentIndex.
+ */
 ModelIndex SortFilterProxyModel::index(int row, int column, const ModelIndex &parentIndex) const {
     if(!m_sourceModel || row < 0 || column < 0 ||
        (parentIndex.isValid() && parentIndex.model() != this)) {
@@ -184,6 +271,9 @@ ModelIndex SortFilterProxyModel::index(int row, int column, const ModelIndex &pa
     return createIndex(row, column, sourceIndex.internalId(), parentIndex);
 }
 
+/*!
+    Returns the parent ModelIndex of the \a proxyIndex.
+ */
 ModelIndex SortFilterProxyModel::parent(const ModelIndex &proxyIndex) const {
     if(!proxyIndex.isValid() || proxyIndex.model() != this) {
         return ModelIndex();
@@ -193,21 +283,37 @@ ModelIndex SortFilterProxyModel::parent(const ModelIndex &proxyIndex) const {
     return sourceIndex.isValid() ? mapFromSource(sourceIndex.parent()) : ModelIndex();
 }
 
+/*!
+    Returns the data for the \a proxyIndex with the specified \a role.
+ */
 Variant SortFilterProxyModel::data(const ModelIndex &proxyIndex, int role) const {
     ModelIndex sourceIndex = mapToSource(proxyIndex);
     return sourceIndex.isValid() ? m_sourceModel->data(sourceIndex, role) : Variant();
 }
 
+/*!
+    Sets the data for the \a proxyIndex with the specified \a role to \a value.
+    Returns true if the data was set successfully; otherwise returns false.
+ */
 bool SortFilterProxyModel::setData(const ModelIndex &proxyIndex, const Variant &value, int role) {
     ModelIndex sourceIndex = mapToSource(proxyIndex);
     return sourceIndex.isValid() && m_sourceModel->setData(sourceIndex, value, role);
 }
 
+/*!
+    Returns the item flags for the \a proxyIndex.
+ */
 int SortFilterProxyModel::flags(const ModelIndex &proxyIndex) const {
     ModelIndex sourceIndex = mapToSource(proxyIndex);
     return sourceIndex.isValid() ? m_sourceModel->flags(sourceIndex) : NoItemFlags;
 }
 
+/*!
+    Returns true if the row with the \a sourceRow under the \a sourceParent is accepted by the filter;
+    otherwise returns false.
+
+    Reimplement this method to provide a custom filtering logic.
+ */
 bool SortFilterProxyModel::filterAcceptsRow(int sourceRow, const ModelIndex &sourceParent) const {
     if(m_filter.isEmpty()) {
         return true;
@@ -237,6 +343,11 @@ bool SortFilterProxyModel::filterAcceptsRow(int sourceRow, const ModelIndex &sou
     return false;
 }
 
+/*!
+    Returns true if the \a left item is less than the \a right item; otherwise returns false.
+
+    Reimplement this method to provide a custom sorting logic.
+ */
 bool SortFilterProxyModel::lessThan(const ModelIndex &left, const ModelIndex &right) const {
     const Variant leftValue = m_sourceModel->data(left, m_sortRole);
     const Variant rightValue = m_sourceModel->data(right, m_sortRole);

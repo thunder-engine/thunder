@@ -198,16 +198,38 @@ bool triggerMenuShortcut(NativeMenu *menu, int key, int modifiers) {
     }
 #endif
 
+/*!
+    \class NativeMenuBar
+    \brief The NativeMenuBar class provides a native menu bar.
+    \since Next 1.0
+    \inmodule OS
+
+    NativeMenuBar provides a platform-independent interface for creating
+    and managing native menu bars. It supports attaching to native windows
+    and handling menu shortcuts.
+
+    \sa NativeMenu
+ */
+/*!
+    Constructs a native menu bar.
+ */
 NativeMenuBar::NativeMenuBar() :
         m_nativeWindow(nullptr),
         m_nativeMenu(nullptr),
         m_nextSubscription(1) {
 }
 
+/*!
+    Destroys the native menu bar and detaches it from the window.
+ */
 NativeMenuBar::~NativeMenuBar() {
     detach();
 }
 
+/*!
+    Adds a menu with the specified \a title to the menu bar.
+    Returns a pointer to the added menu.
+ */
 NativeMenu *NativeMenuBar::addMenu(const TString &title) {
     std::unique_ptr<NativeMenu> menu(new NativeMenu(title));
     menu->setMenuBar(this);
@@ -217,10 +239,17 @@ NativeMenu *NativeMenuBar::addMenu(const TString &title) {
     return result;
 }
 
+/*!
+    Returns the list of menus in the menu bar.
+ */
 const std::vector<std::unique_ptr<NativeMenu>> &NativeMenuBar::menus() const {
     return m_menus;
 }
 
+/*!
+    Attaches the menu bar to the specified \a nativeWindow.
+    Returns true if the menu bar was attached successfully; otherwise returns false.
+ */
 bool NativeMenuBar::attach(void *nativeWindow) {
     detach();
     if(!nativeWindow) {
@@ -235,6 +264,9 @@ bool NativeMenuBar::attach(void *nativeWindow) {
     return true;
 }
 
+/*!
+    Detaches the menu bar from the window.
+ */
 void NativeMenuBar::detach() {
     if(m_nativeWindow) {
         menuBarNativeDetach(m_nativeWindow, m_nativeMenu);
@@ -243,18 +275,31 @@ void NativeMenuBar::detach() {
     }
 }
 
+/*!
+    Returns true if the menu bar is attached to a window; otherwise returns false.
+ */
 bool NativeMenuBar::isAttached() const {
     return m_nativeWindow != nullptr;
 }
 
+/*!
+    Returns true if the menu bar is attached to the specified \a nativeWindow; otherwise returns false.
+ */
 bool NativeMenuBar::isAttachedTo(void *nativeWindow) const {
     return nativeWindow && m_nativeWindow == nativeWindow;
 }
 
+/*!
+    Returns true if native menu bars are supported on the current platform; otherwise returns false.
+ */
 bool NativeMenuBar::isNativeSupported() {
     return menuBarNativeSupported();
 }
 
+/*!
+    Triggers the menu action for the specified \a key and \a modifiers.
+    Returns true if a matching action was found and triggered; otherwise returns false.
+ */
 bool NativeMenuBar::triggerShortcut(int key, int modifiers) {
     for(const auto &menu : m_menus) {
         if(triggerMenuShortcut(menu.get(), key, modifiers)) {
@@ -264,6 +309,10 @@ bool NativeMenuBar::triggerShortcut(int key, int modifiers) {
     return false;
 }
 
+/*!
+    Subscribes to menu bar changes with the specified \a handler.
+    Returns a subscription identifier, or 0 if the subscription failed.
+ */
 NativeMenuBar::ChangeSubscription NativeMenuBar::subscribeChanged(const ChangedHandler &handler) {
     if(!handler) {
         return 0;
@@ -273,6 +322,9 @@ NativeMenuBar::ChangeSubscription NativeMenuBar::subscribeChanged(const ChangedH
     return subscription;
 }
 
+/*!
+    Unsubscribes from menu bar changes using the specified \a subscription.
+ */
 void NativeMenuBar::unsubscribeChanged(ChangeSubscription subscription) {
     if(subscription != 0) {
         m_changedHandlers.erase(subscription);

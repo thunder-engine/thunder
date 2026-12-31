@@ -26,6 +26,20 @@
     \brief Contains classes for math operations.
 */
 
+/*!
+    \class Mathf
+    \brief The Mathf class provides math utility functions.
+    \since Next 1.0
+    \inmodule Math
+
+    Mathf provides static utility functions for common math operations
+    such as noise generation, hashing, and geometric calculations.
+ */
+/*!
+    Generates a Gaussian kernel with the specified \a radius.
+    The kernel is stored in the \a samples array with a maximum of \a maxSamples samples.
+    Returns the number of samples generated.
+ */
 int Mathf::gausianKernel(areal radius, areal *samples, uint8_t maxSamples) {
     if(samples) {
         int32_t integerRadius = maxSamples - 1;
@@ -74,6 +88,9 @@ inline areal smoothed(int x, int y) {
     return corners + sides + center;
 }
 
+/*!
+    Returns Perlin noise value at the specified \a x and \a y coordinates.
+ */
 areal Mathf::perlinNoise(areal x, areal y) {
     int intx = int(x);
     areal fractionalx = x - intx;
@@ -93,6 +110,14 @@ areal Mathf::perlinNoise(areal x, areal y) {
     return MIX(i1, i2, (1.0f - (areal)cos(fractionaly * PI)) * 0.5f);
 }
 
+/*!
+    Generates points along an arc.
+    The arc is centered at \a center, rotated by \a rotation, with \a size radius,
+    starting at \a start angle and spanning \a angle degrees.
+    The \a sides parameter specifies the number of sides.
+    If \a startCenter is true, the center point is included as the first point.
+    Returns a vector of points along the arc.
+ */
 Vector3Vector Mathf::pointsArc(const Vector3 &center, const Quaternion &rotation, float size, float start, float angle, int steps, bool startCenter) {
     Vector3Vector result;
     int sides = abs(steps / 360.0f * angle);
@@ -139,6 +164,13 @@ Vector3Vector Mathf::pointsArc(const Vector3 &center, const Quaternion &rotation
     return result;
 }
 
+/*!
+    Generates points along a cubic Bezier curve.
+    The curve starts at \a startPosition with \a startTangent and ends at
+    \a endPosition with \a endTangent. The \a steps parameter specifies
+    the number of points to generate.
+    Returns a vector of points along the curve.
+ */
 Vector3Vector Mathf::pointsCurve(const Vector3 &startPosition, const Vector3 &endPosition, const Vector3 &startTangent, const Vector3 &endTangent, int steps) {
     Vector3Vector points;
     

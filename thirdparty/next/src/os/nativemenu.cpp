@@ -21,11 +21,28 @@
 
 #include <utility>
 
+/*!
+    \class NativeMenu
+    \brief The NativeMenu class provides a native menu.
+    \since Next 1.0
+    \inmodule OS
+
+    NativeMenu represents a menu in a native menu bar. It supports
+    actions, submenus, separators, and keyboard shortcuts.
+
+    \sa NativeMenuBar
+ */
+/*!
+    Constructs a native menu with the specified \a title.
+ */
 NativeMenu::NativeMenu(const TString &title) :
         m_title(title),
         m_menuBar(nullptr) {
 }
 
+/*!
+    Destroys the native menu and all its submenus.
+ */
 NativeMenu::~NativeMenu() {
     // Delete all submenus to prevent memory leaks.
     for(NativeMenu *menu : m_menus) {
@@ -34,10 +51,16 @@ NativeMenu::~NativeMenu() {
     m_menus.clear();
 }
 
+/*!
+    Returns the menu title.
+ */
 TString NativeMenu::title() const {
     return m_title;
 }
 
+/*!
+    Sets the menu \a title.
+ */
 void NativeMenu::setTitle(const TString &title) {
     if(m_title != title) {
         m_title = title;
@@ -45,6 +68,10 @@ void NativeMenu::setTitle(const TString &title) {
     }
 }
 
+/*!
+    Adds an action with the specified \a text and \a handler.
+    Returns a pointer to the added action item.
+ */
 NativeMenu::Item *NativeMenu::addAction(const TString &text, const std::function<void()> &handler,
                                         bool checkable, bool checked,
                                         int shortcut, int shortcutModifiers) {
@@ -60,6 +87,9 @@ NativeMenu::Item *NativeMenu::addAction(const TString &text, const std::function
     return &m_items.back();
 }
 
+/*!
+    Sets the text of the action at the specified \a index.
+ */
 void NativeMenu::setActionText(size_t index, const TString &text) {
     if(index >= m_items.size()) {
         return;
@@ -72,6 +102,9 @@ void NativeMenu::setActionText(size_t index, const TString &text) {
     notifyChanged();
 }
 
+/*!
+    Sets the enabled state of the action at the specified \a index.
+ */
 void NativeMenu::setActionEnabled(size_t index, bool enabled) {
     if(index >= m_items.size()) {
         return;
@@ -84,6 +117,9 @@ void NativeMenu::setActionEnabled(size_t index, bool enabled) {
     notifyChanged();
 }
 
+/*!
+    Sets the checked state of the action at the specified \a index.
+ */
 void NativeMenu::setActionChecked(size_t index, bool checked) {
     if(index >= m_items.size()) {
         return;
@@ -96,6 +132,10 @@ void NativeMenu::setActionChecked(size_t index, bool checked) {
     notifyChanged();
 }
 
+/*!
+    Adds a submenu with the specified \a title.
+    Returns a pointer to the added submenu.
+ */
 NativeMenu *NativeMenu::addMenu(const TString &title) {
     NativeMenu *menu = new NativeMenu(title);
     menu->setMenuBar(m_menuBar);
@@ -108,6 +148,9 @@ NativeMenu *NativeMenu::addMenu(const TString &title) {
     return menu;
 }
 
+/*!
+    Adds a separator to the menu.
+ */
 void NativeMenu::addSeparator() {
     Item item;
     item.separator = true;
@@ -115,10 +158,16 @@ void NativeMenu::addSeparator() {
     notifyChanged();
 }
 
+/*!
+    Returns the list of menu items.
+ */
 const std::deque<NativeMenu::Item> &NativeMenu::items() const {
     return m_items;
 }
 
+/*!
+    Clears all menu items and submenus.
+ */
 void NativeMenu::clear() {
     // Delete all submenus to prevent memory leaks.
     for(NativeMenu *menu : m_menus) {
@@ -129,6 +178,9 @@ void NativeMenu::clear() {
     notifyChanged();
 }
 
+/*!
+    Triggers the action at the specified \a index.
+ */
 void NativeMenu::triggerAction(size_t index) {
     if(index >= m_items.size()) {
         return;
