@@ -43,6 +43,9 @@ enum State {
     This class supports both regular HTTP and HTTPS protocols.
 */
 
+/*!
+    Constructs a web request.
+ */
 WebRequest::WebRequest() :
         m_socket(nullptr),
         m_downloadTotal(0),
@@ -54,6 +57,9 @@ WebRequest::WebRequest() :
 
 }
 
+/*!
+    Destroys the web request and closes the connection.
+ */
 WebRequest::~WebRequest() {
     delete m_socket;
 }

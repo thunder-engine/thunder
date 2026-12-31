@@ -89,6 +89,9 @@ Vector3::Vector3(const Vector3 &vector) :
     z(vector.z) {
 }
 
+/*!
+    Constructs a 3D vector from the specified 4D \a vector.
+ */
 Vector3::Vector3(const Vector4 &vector) :
     x(vector.x),
     y(vector.y),

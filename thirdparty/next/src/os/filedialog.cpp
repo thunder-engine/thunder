@@ -503,11 +503,36 @@ bool FileDialogPrivate::execLinux() {
 }
 #endif // __linux__
 
+/*!
+    \class FileDialog
+    \brief The FileDialog class provides a native file dialog.
+    \since Next 1.0
+    \inmodule OS
+
+    FileDialog provides a platform-independent interface for selecting
+    files and directories using native file dialogs.
+ */
+/*!
+    \enum FileDialog::Mode
+
+    This enum defines the modes for the file dialog.
+
+    \value OpenFile Open a single file.
+    \value SaveFile Save a file.
+    \value OpenDirectory Open a directory.
+    \value OpenFiles Open multiple files.
+ */
+/*!
+    Constructs a file dialog.
+ */
 FileDialog::FileDialog() :
     m_ptr(new FileDialogPrivate) {
 
 }
 
+/*!
+    Destroys the file dialog.
+ */
 FileDialog::~FileDialog() {
     delete m_ptr;
 }
@@ -515,40 +540,68 @@ FileDialog::~FileDialog() {
 FileDialog::FileDialog(FileDialog&&) noexcept = default;
 FileDialog& FileDialog::operator=(FileDialog&&) noexcept = default;
 
+/*!
+    Sets the dialog \a mode.
+ */
 void FileDialog::setMode(Mode m) {
     m_ptr->m_mode = m;
 }
 
+/*!
+    Sets whether to show hidden files in the dialog.
+ */
 void FileDialog::setShowHidden(bool show) {
     m_ptr->m_showHidden = show;
 }
 
+/*!
+    Sets the dialog window \a title.
+ */
 void FileDialog::setWindowTitle(const TString &title) {
     m_ptr->m_windowTitle = title;
 }
 
+/*!
+    Adds a file filter with the specified \a name and \a extensions.
+ */
 void FileDialog::addFilter(const TString &name, const StringList &extensions) {
     m_ptr->m_filters.push_back({name, extensions});
 }
 
+/*!
+    Clears all file filters.
+ */
 void FileDialog::clearFilters() {
     m_ptr->m_filters.clear();
 }
 
+/*!
+    Sets the initial \a directory for the dialog.
+ */
 void FileDialog::setDirectory(const TString &dir) {
     if(fs::exists(dir.toStdString()) && fs::is_directory(dir.toStdString())) {
         m_ptr->m_initialDir = dir;
     }
 }
 
+/*!
+    Returns the first selected file.
+ */
 TString FileDialog::getSelectedFile() const {
     return m_ptr->m_selectedFiles.empty() ? TString() : m_ptr->m_selectedFiles.front();
 }
 
+/*!
+    Returns the list of selected files.
+ */
 StringList FileDialog::getSelectedFiles() const {
     return m_ptr->m_selectedFiles;
 }
 
+/*!
+    Executes the file dialog.
+    Returns true if the user selected a file or directory; otherwise returns false.
+ */
 bool FileDialog::exec() {
     return m_ptr->exec();
 }

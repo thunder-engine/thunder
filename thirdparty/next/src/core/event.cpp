@@ -58,6 +58,9 @@ Event::Event(uint32_t type) :
     PROFILE_FUNCTION();
 }
 
+/*!
+    Destroys the event.
+ */
 Event::~Event() {
 
 }

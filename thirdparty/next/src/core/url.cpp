@@ -27,20 +27,32 @@
     \inmodule Core
 */
 
+/*!
+    Constructs an empty Url.
+ */
 Url::Url() {
 
 }
 
+/*!
+    Constructs a Url from the \a url string and parses it.
+ */
 Url::Url(const TString &url) {
     PROFILE_FUNCTION();
 
     parse(url.toStdString());
 }
 
+/*!
+    Destroys the Url.
+ */
 Url::~Url() {
 
 }
 
+/*!
+    Parses the \a url string and updates the Url components.
+ */
 void Url::parse(const std::string &url) {
     m_url = url;
 

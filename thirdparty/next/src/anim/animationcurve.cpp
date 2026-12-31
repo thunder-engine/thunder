@@ -21,10 +21,48 @@
 #include <metatype.h>
 #include <float.h>
 
+/*!
+    \class AnimationCurve
+    \brief The AnimationCurve class provides an animation curve.
+    \since Next 1.0
+    \inmodule Animation
+
+    AnimationCurve represents a curve defined by key frames.
+    It supports interpolation between key frames using different
+    interpolation types (constant, linear, cubic).
+
+    \sa AnimationCurve::KeyFrame
+ */
+/*!
+    \class AnimationCurve::KeyFrame
+    \brief The AnimationCurve::KeyFrame class represents a key frame in an animation curve.
+    \since Next 1.0
+    \inmodule Animation
+
+    KeyFrame represents a single key frame in an animation curve.
+    It defines the position, value, and tangents for interpolation.
+
+    \sa AnimationCurve
+ */
+/*!
+    \enum AnimationCurve::KeyFrame::Type
+
+    This enum defines the interpolation types for key frames.
+
+    \value Constant Constant interpolation (no interpolation).
+    \value Linear Linear interpolation.
+    \value Cubic Cubic interpolation using tangents.
+ */
+/*!
+    Returns true if this key frame is equal to the given \a left key frame; otherwise returns false.
+ */
 bool AnimationCurve::KeyFrame::operator ==(const KeyFrame &left) const {
     return abs(m_position - left.m_position) <= FLT_EPSILON  && (m_value == left.m_value);
 }
 
+/*!
+    Returns the interpolated float value at the specified \a pos position.
+ */
 float AnimationCurve::valueFloat(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
@@ -37,6 +75,9 @@ float AnimationCurve::valueFloat(float pos) const {
     return (m_keys.empty()) ? 0.0f : m_keys.front().m_value[0];
 }
 
+/*!
+    Returns the interpolated Vector2 value at the specified \a pos position.
+ */
 Vector2 AnimationCurve::valueVector2(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
@@ -51,6 +92,9 @@ Vector2 AnimationCurve::valueVector2(float pos) const {
     return result;
 }
 
+/*!
+    Returns the interpolated Vector3 value at the specified \a pos position.
+ */
 Vector3 AnimationCurve::valueVector3(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
@@ -65,6 +109,9 @@ Vector3 AnimationCurve::valueVector3(float pos) const {
     return result;
 }
 
+/*!
+    Returns the interpolated Vector4 value at the specified \a pos position.
+ */
 Vector4 AnimationCurve::valueVector4(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
@@ -79,6 +126,9 @@ Vector4 AnimationCurve::valueVector4(float pos) const {
     return result;
 }
 
+/*!
+    Returns the interpolated Quaternion value at the specified \a pos position.
+ */
 Quaternion AnimationCurve::valueQuaternion(float pos) const {
     int32_t a, b;
     frames(a, b, pos);
@@ -101,6 +151,10 @@ Quaternion AnimationCurve::valueQuaternion(float pos) const {
     return result;
 }
 
+/*!
+    Returns the interpolated value between key frames \a a and \a b at the specified \a f factor.
+    The \a c parameter specifies the component index.
+ */
 float AnimationCurve::value(int32_t a, int32_t b, int c, float f) const {
     const KeyFrame &keyA = m_keys[a];
     const KeyFrame &keyB = m_keys[b];
@@ -121,6 +175,11 @@ float AnimationCurve::value(int32_t a, int32_t b, int c, float f) const {
     return (f >= 0.99f) ? keyB.m_value[c] : keyA.m_value[c];
 }
 
+/*!
+    Finds the key frame indices surrounding the specified \a pos position.
+    The \a b parameter receives the index of the key frame before \a pos.
+    The \a e parameter receives the index of the key frame after \a pos.
+ */
 void AnimationCurve::frames(int32_t &b, int32_t &e, float pos) const {
     b = e = -1;
     if(m_keys.size() >= 2) {

@@ -54,6 +54,18 @@ bool queryWindowsVersion(OSVERSIONINFOW &version) {
 
 } // namespace
 
+/*!
+    \class SystemInfo
+    \brief The SystemInfo class provides system information.
+    \since Next 1.0
+    \inmodule OS
+
+    SystemInfo provides static methods to query information about
+    the operating system and CPU architecture.
+ */
+/*!
+    Returns the CPU architecture of the build target.
+ */
 TString SystemInfo::buildCpuArchitecture() {
 #if defined(_M_X64) || defined(__x86_64__)
     return TString("x86_64");
@@ -70,6 +82,9 @@ TString SystemInfo::buildCpuArchitecture() {
 #endif
 }
 
+/*!
+    Returns the name of the operating system.
+ */
 TString SystemInfo::operatingSystemName() {
 #ifdef _WIN32
     OSVERSIONINFOW version = {};
@@ -119,6 +134,9 @@ TString SystemInfo::operatingSystemName() {
 #endif
 }
 
+/*!
+    Returns the CPU architecture of the current system.
+ */
 TString SystemInfo::cpuArchitecture() {
 #ifdef _WIN32
     SYSTEM_INFO info = {};
@@ -138,6 +156,9 @@ TString SystemInfo::cpuArchitecture() {
 #endif
 }
 
+/*!
+    Returns the kernel version of the current system.
+ */
 TString SystemInfo::kernelVersion() {
 #ifdef _WIN32
     OSVERSIONINFOW version = {};

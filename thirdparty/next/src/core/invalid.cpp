@@ -19,22 +19,47 @@
 #include "invalid.h"
 #include "objectsystem.h"
 
+/*!
+    \class Invalid
+    \brief The Invalid class represents an invalid object.
+    \since Next 1.0
+    \inmodule Core
+
+    The Invalid class is used to store data of objects that can not be
+    created by the ObjectSystem factory. It keeps the serialized data
+    and provides the type name of the original object.
+ */
+/*!
+    Constructs an invalid object.
+ */
 Invalid::Invalid() {
 
 }
 
+/*!
+    Destroys the invalid object and removes it from the ObjectSystem.
+ */
 Invalid::~Invalid() {
     ObjectSystem::removeInvalid(this);
 }
 
+/*!
+    Sets the serialized \a data.
+ */
 void Invalid::loadData(const VariantList &data) {
     m_data = data;
 }
 
+/*!
+    Returns the serialized data.
+ */
 VariantList Invalid::saveData() const {
     return m_data;
 }
 
+/*!
+    Returns the type name of the original object.
+ */
 TString Invalid::typeName() const {
     if(m_data.empty()) {
         return TString();

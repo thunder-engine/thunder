@@ -131,6 +131,16 @@ Every `\value` needs a description. Place the enum block near the class block or
 */
 ```
 
+## Anti-loop rules (hard limits on surveying)
+
+Surveying is data collection, not an end in itself. Obey these limits strictly:
+
+1. **One command per question.** Never run the same (or near-identical) shell command twice. If a command returned output, use that output — do not re-run it "to be sure". If it returned nothing, change the approach (different pattern, different file, read the file directly) instead of repeating it.
+2. **Batch the survey.** Collect all data for a module in a small number of commands (ideally ≤ 5–8 total): one for the exported-class list, one for `\class` blocks, one for per-class method gaps. Do not iterate class-by-class with one command per class.
+3. **Stop when the report can be written.** If you already have: the class list, the documented/undocumented split, and approximate method gaps — that is enough. Write the report; do not polish counts further. Approximate numbers are acceptable in the report (mark them as approximate); exact per-method audits happen only during the actual documentation work.
+4. **If stuck twice on the same check, switch strategy.** E.g. if a PowerShell loop misbehaves, read the specific file with the `read` tool or use `grep` instead of retrying the loop. Never retry the identical command a third time.
+5. **No silent re-verification.** Spot-checking an existing report means checking a few classes, not re-running the whole survey.
+
 ## Workflow
 
 0. **Check for an existing coverage report.** Before surveying, look for a saved report in `.agents/reports/` named `documentation-<module>.md` (e.g. `.agents/reports/documentation-uikit.md`). If one exists for the requested area, read it and use it as the baseline — verify it is still current (spot-check a few classes) instead of re-surveying from scratch. After completing a survey or documenting a module, **save/update the report in `.agents/reports/documentation-<module>.md`** so future sessions can reuse it. Note: do NOT use the `coverage-<module>.md` or `test-automation-<module>.md` names — those belong to other skills (test automation, code review); documentation reports always use the `documentation-` prefix.
@@ -197,6 +207,7 @@ How we verify: run qdoc, list expected warnings/pages.
 
 Rules:
 - Always ground the plan in actual repo state — grep the sources before proposing; never claim a class is undocumented without checking.
+- Obey the "Anti-loop rules" section: one command per question, batch the survey, stop when the report can be written.
 - Scope discipline: document only exported (`*_EXPORT`) classes; within them — all **public and protected** methods (exported classes are meant to be subclassed, so protected API is public-facing for inheritors). Skip private methods, `\internal` methods, and tooling/editor code unless the user explicitly overrides.
 - Comment-only changes: never modify code logic, signatures, or formatting while documenting.
 - Keep `\inmodule` values consistent with existing module blocks; if a module has no `\module` block yet, add it as a plan item.

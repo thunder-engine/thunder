@@ -112,6 +112,18 @@ namespace {
 }
 #endif
 
+/*!
+    \class NativeDragCursor
+    \brief The NativeDragCursor class provides a native drag cursor.
+    \since Next 1.0
+    \inmodule OS
+
+    NativeDragCursor provides a platform-independent interface for
+    setting the drag cursor during drag-and-drop operations.
+ */
+/*!
+    Constructs a native drag cursor.
+ */
 NativeDragCursor::NativeDragCursor() :
         m_window(0),
         m_cursor(0),
@@ -119,10 +131,18 @@ NativeDragCursor::NativeDragCursor() :
         m_active(false) {
 }
 
+/*!
+    Destroys the native drag cursor and deactivates it.
+ */
 NativeDragCursor::~NativeDragCursor() {
     setActive(false);
 }
 
+/*!
+    Sets the native \a window for the drag cursor.
+    The \a display parameter is platform-specific and may be nullptr.
+    Returns true if the window was set successfully; otherwise returns false.
+ */
 bool NativeDragCursor::setNativeWindow(std::uintptr_t window, void *display) {
     if(m_active && !setActive(false)) {
         return false;
@@ -133,6 +153,10 @@ bool NativeDragCursor::setNativeWindow(std::uintptr_t window, void *display) {
     return m_window != 0;
 }
 
+/*!
+    Sets the drag cursor \a active state with the specified \a operation.
+    Returns true if the state was set successfully; otherwise returns false.
+ */
 bool NativeDragCursor::setActive(bool active, NativeDragOperation operation) {
     if(m_active == active) {
         return true;
@@ -144,6 +168,9 @@ bool NativeDragCursor::setActive(bool active, NativeDragOperation operation) {
     return applied;
 }
 
+/*!
+    Returns true if the drag cursor is active; otherwise returns false.
+ */
 bool NativeDragCursor::isActive() const {
     return m_active;
 }

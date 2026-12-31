@@ -234,6 +234,9 @@ Variant::Variant(uint32_t type, void *copy) {
     }
 }
 
+/*!
+    Destroys the variant and releases the owned data.
+ */
 Variant::~Variant() {
     PROFILE_FUNCTION();
     clear();

@@ -45,6 +45,9 @@
     \value PAUSED \c Animation paused if resume() is triggered the animation will continue from place before pause().
 */
 
+/*!
+    Constructs an animation.
+ */
 Animation::Animation() :
     m_state(Animation::STOPPED),
     m_currentLoop(0),
@@ -55,6 +58,9 @@ Animation::Animation() :
 
 }
 
+/*!
+    Destroys the animation.
+ */
 Animation::~Animation() {
 
 }

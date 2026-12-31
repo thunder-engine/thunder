@@ -96,6 +96,9 @@ bool openClipboard() {
 } // namespace
 #endif
 
+/*!
+    Returns the text currently stored in the system clipboard.
+ */
 TString Clipboard::text() {
 #ifdef _WIN32
     if(!openClipboard()) {
@@ -131,6 +134,10 @@ TString Clipboard::text() {
 #endif
 }
 
+/*!
+    Replaces the clipboard contents with the specified \a text.
+    Returns true if the text was set successfully; otherwise returns false.
+ */
 bool Clipboard::setText(const TString &text) {
 #ifdef _WIN32
     const std::wstring value = toWide(text);
@@ -185,6 +192,10 @@ bool Clipboard::setText(const TString &text) {
 #endif
 }
 
+/*!
+    Clears the system clipboard.
+    Returns true if the clipboard was cleared successfully; otherwise returns false.
+ */
 bool Clipboard::clear() {
 #ifdef _WIN32
     if(!openClipboard()) {

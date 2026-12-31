@@ -36,6 +36,9 @@
 Matrix4::Matrix4() {
     identity();
 }
+/*!
+    Copy constructor.
+ */
 Matrix4::Matrix4(const Matrix4 &matrix) {
     mat[0] = matrix[0]; mat[4] = matrix[4]; mat[ 8] = matrix[8]; mat[12] = matrix[12];
     mat[1] = matrix[1]; mat[5] = matrix[5]; mat[ 9] = matrix[9]; mat[13] = matrix[13];
