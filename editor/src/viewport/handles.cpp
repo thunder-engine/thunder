@@ -29,6 +29,19 @@
 
 #include <cfloat>
 
+/*!
+    \class Handles
+    \brief The Handles class provides gizmo handles for manipulating objects in the viewport.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    Handles provides static methods for drawing and interacting with gizmo handles
+    such as move, rotate, and scale tools. It manages the visual representation
+    of transformation handles and calculates the resulting transformations based
+    on mouse input.
+
+    \sa HandleTools, CameraController
+ */
 #define ALPHA 0.3f
 
 #define CONTROL_SIZE 90.0f
@@ -78,6 +91,9 @@ enum {
     CIRCLE
 };
 
+/*!
+    Initializes the handles meshes.
+ */
 void Handles::init() {
     if(s_Cone == nullptr) {
         s_Cone = Engine::loadResource<Mesh>(".editor/cone.fbx/Cone001");
@@ -123,6 +139,9 @@ void Handles::init() {
     }
 }
 
+/*!
+    Draws an arrow with the given \a transform.
+ */
 void Handles::drawArrow(const Matrix4 &transform) {
     Gizmos::drawLines({Vector3(), Vector3(0, 4, 0)}, {0, 1}, s_Color, &transform);
 
@@ -132,6 +151,9 @@ void Handles::drawArrow(const Matrix4 &transform) {
     Gizmos::drawSolidMesh(*s_Cone, s_Second, &t);
 }
 
+/*!
+    Draws a bone between the \a begin and \a end transforms.
+ */
 void Handles::drawBone(const Transform *begin, const Transform *end) {
     Vector3 p0 = begin->worldPosition();
     Vector3 p1 = end->worldPosition();
@@ -141,6 +163,10 @@ void Handles::drawBone(const Transform *begin, const Transform *end) {
     Gizmos::drawSolidMesh(*s_Bone, s_Color, &b);
 }
 
+/*!
+    Returns the move tool position based on the given \a position, \a rotation,
+    and \a locked state.
+ */
 Vector3 Handles::moveTool(const Vector3 &position, const Quaternion &rotation, bool locked) {
     Vector3 result = position;
     Camera *camera = Camera::current();
@@ -308,6 +334,10 @@ Vector3 Handles::moveTool(const Vector3 &position, const Quaternion &rotation, b
     return result;
 }
 
+/*!
+    Returns the rotation tool angle based on the given \a position, \a rotation,
+    and \a locked state.
+ */
 float Handles::rotationTool(const Vector3 &position, const Quaternion &rotation, bool locked) {
     Camera *camera = Camera::current();
     if(camera) {
@@ -446,6 +476,10 @@ float Handles::rotationTool(const Vector3 &position, const Quaternion &rotation,
     return s_AngleTotal;
 }
 
+/*!
+    Returns the scale tool position based on the given \a position, \a rotation,
+    and \a locked state.
+ */
 Vector3 Handles::scaleTool(const Vector3 &position, const Quaternion &rotation, bool locked) {
     Vector3 result;
     Camera *camera = Camera::current();
@@ -590,6 +624,11 @@ Vector3 Handles::scaleTool(const Vector3 &position, const Quaternion &rotation, 
     return result;
 }
 
+/*!
+    Returns the rectangle tool position based on the given \a center, \a box,
+    \a axis, \a side, and \a locked state. The \a axis parameter receives the
+    active axis.
+ */
 Vector3 Handles::rectTool(const Vector3 &center, const Vector3 &box, int &axis, bool side, bool locked) {
     Vector3 result;
     Camera *camera = Camera::current();

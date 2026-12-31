@@ -26,6 +26,18 @@
 #include <sstream>
 #include <pugixml.hpp>
 
+/*!
+    \class ShaderBuilderSettings
+    \brief The ShaderBuilderSettings class provides settings for shader building.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    ShaderBuilderSettings stores the settings for building shaders from shader
+    source files. It specifies the target RHI (Rendering Hardware Interface)
+    and other shader compilation options.
+
+    \sa ShaderBuilder, AssetConverterSettings
+ */
 #define SHADER_FORMAT_VERSION 15
 #define ASSET_FORMAT_VERSION 16
 
@@ -131,6 +143,9 @@ namespace  {
     }
 };
 
+/*!
+    Constructs a new shader builder settings object.
+ */
 ShaderBuilderSettings::ShaderBuilderSettings() {
     setVersion(ASSET_FORMAT_VERSION);
 }
@@ -139,15 +154,34 @@ StringList ShaderBuilderSettings::typeNames() const {
     return { MetaType::name<Material>() };
 }
 
+/*!
+    \class ShaderBuilder
+    \brief The ShaderBuilder class converts shader source files to materials.
+    \since Thunder 1.0
+    \inmodule Editor
+
+    ShaderBuilder is an asset converter that compiles shader source files
+    (.shader and .compute) into Material resources. It supports multiple
+    RHI targets (OpenGL, Vulkan, Metal) and handles shader includes,
+    pragmas, and material properties.
+
+    \sa ShaderBuilderSettings, AssetConverter
+ */
 AssetConverterSettings *ShaderBuilder::createSettings() {
     return new ShaderBuilderSettings();
 }
 
+/*!
+    Constructs a new shader builder.
+ */
 ShaderBuilder::ShaderBuilder() :
         AssetConverter() {
 
 }
 
+/*!
+    Returns the current RHI (Rendering Hardware Interface).
+ */
 ShaderBuilderSettings::Rhi ShaderBuilder::currentRhi() {
     static RhiMap rhiMap = {
         {"RenderGL", ShaderBuilderSettings::Rhi::OpenGL},
@@ -172,6 +206,10 @@ ShaderBuilderSettings::Rhi ShaderBuilder::currentRhi() {
     return rhi;
 }
 
+/*!
+    Packs the shader data for the given \a rhi into the \a data map.
+    Returns true if the data was packed successfully; otherwise returns false.
+ */
 bool ShaderBuilder::packShaderData(VariantMap &data, ShaderBuilderSettings::Rhi rhi) {
     static const std::map<ShaderBuilderSettings::Rhi, std::string> rhiNames = {
         {ShaderBuilderSettings::Rhi::OpenGL, "RenderGL"},
@@ -271,6 +309,9 @@ TString uniformDataHelper(const Uniform &uniform, int &offset, int &sub) {
     return prefix + "instance.data[_instanceOffset + " + std::to_string(offset) + "]" + comp;
 }
 
+/*!
+    Builds instance data from the given \a user map and adds the result to \a pragmas.
+ */
 void ShaderBuilder::buildInstanceData(const VariantMap &user, PragmaMap &pragmas) {
     TString result;
 
@@ -341,6 +382,9 @@ void ShaderBuilder::buildInstanceData(const VariantMap &user, PragmaMap &pragmas
     pragmas["skinOffset"] = "const int skinOffset = " + std::to_string(offset) + ";\n";
 }
 
+/*!
+    Returns the RHI defines for the given \a rhi.
+ */
 TString ShaderBuilder::rhiDefines(ShaderBuilderSettings::Rhi rhi) {
     TString result;
     if(rhi == ShaderBuilderSettings::Rhi::Vulkan) {
@@ -351,6 +395,9 @@ TString ShaderBuilder::rhiDefines(ShaderBuilderSettings::Rhi rhi) {
     return result;
 }
 
+/*!
+    Sets the material properties in the \a data map.
+ */
 void ShaderBuilder::setMaterialProperties(VariantMap &data, int materialType, bool doubleSided, int lightingModel) {
     VariantList properties;
     properties.push_back(materialType);
@@ -359,31 +406,54 @@ void ShaderBuilder::setMaterialProperties(VariantMap &data, int materialType, bo
     data[PROPERTIES] = properties;
 }
 
+/*!
+    Sets the material blend state in the \a data map.
+ */
 void ShaderBuilder::setMaterialBlendState(VariantMap &data, const Material::BlendState &state) {
     data[BLENDSTATE] = toVariant(state);
 }
 
+/*!
+    Sets the material depth state in the \a data map.
+ */
 void ShaderBuilder::setMaterialDepthState(VariantMap &data, const Material::DepthState &state) {
     data[DEPTHSTATE] = toVariant(state);
 }
 
+/*!
+    Sets the material stencil state in the \a data map.
+ */
 void ShaderBuilder::setMaterialStencilState(VariantMap &data, const Material::StencilState &state) {
     data[STENCILSTATE] = toVariant(state);
 }
 
+/*!
+    Sets the material resources (textures and uniforms) in the \a data map.
+ */
 void ShaderBuilder::setMaterialResources(VariantMap &data, const VariantList &textures, const VariantList &uniforms) {
     data[TEXTURES] = textures;
     data[UNIFORMS] = uniforms;
 }
 
+/*!
+    Returns a VariantList representing a material texture with the given \a path,
+    \a name, \a binding, and \a flags.
+ */
 VariantList ShaderBuilder::materialTexture(const TString &path, const TString &name, int32_t binding, int32_t flags) {
     return {path, name, binding, flags};
 }
 
+/*!
+    Returns a VariantList representing a material uniform with the given \a value,
+    \a size, and \a name.
+ */
 VariantList ShaderBuilder::materialUniform(const Variant &value, uint32_t size, const TString &name) {
     return {value, size, name};
 }
 
+/*!
+    Creates an actor for the shader asset with the given \a settings and \a guid.
+ */
 Actor *ShaderBuilder::createActor(const AssetConverterSettings *settings, const TString &guid) const {
     Actor *object = Engine::composeActor<MeshRender>("");
     MeshRender *mesh = object->getComponent<MeshRender>();
@@ -401,14 +471,24 @@ Actor *ShaderBuilder::createActor(const AssetConverterSettings *settings, const 
     return object;
 }
 
+/*!
+    Returns the template path for the shader builder.
+ */
 TString ShaderBuilder::templatePath() const {
     return "";
 }
 
+/*!
+    Returns the list of file suffixes handled by the shader builder.
+ */
 StringList ShaderBuilder::suffixes() const {
     return {"shader", "compute"};
 }
 
+/*!
+    Converts the shader file specified by \a settings to a material.
+    Returns the conversion result code.
+ */
 AssetConverter::ReturnCode ShaderBuilder::convertFile(AssetConverterSettings *settings) {
     ShaderBuilderSettings *builderSettings = static_cast<ShaderBuilderSettings *>(settings);
     static const RhiMap rhis = {
@@ -484,6 +564,11 @@ AssetConverter::ReturnCode ShaderBuilder::convertFile(AssetConverterSettings *se
     return settings->saveBinary(material, settings->absoluteDestination());
 }
 
+/*!
+    Compiles the shader data for the given \a rhi. The \a data map is updated
+    with the compiled shader data. Returns true if the compilation succeeded;
+    otherwise returns false.
+ */
 bool ShaderBuilder::compileData(ShaderBuilderSettings::Rhi rhi, VariantMap &data) {
     uint32_t version = 430;
     bool es = false;
@@ -585,6 +670,11 @@ bool ShaderBuilder::compileDataForAllRhis(VariantMap &data) {
     return true;
 }
 
+/*!
+    Creates a material from the shader body stored in \a shaderBody and saves
+    it to the given \a destination. Returns true if the material was created
+    successfully; otherwise returns false.
+ */
 bool ShaderBuilder::createMaterialFromShaderBody(const TString &destination, const VariantMap &shaderBody) {
     // Извлекаем функциональное тело шейдера из графа
     TString vertexCode = shaderBody.at("vertex").toString();
@@ -1185,10 +1275,16 @@ void ShaderBuilder::parsePassV11(const pugi::xml_node &parent, VariantMap &user)
     }
 }
 
+/*!
+    Returns the shader format version.
+ */
 uint32_t ShaderBuilder::version() {
     return SHADER_FORMAT_VERSION;
 }
 
+/*!
+    Initializes the shader builder.
+ */
 void ShaderBuilder::init() {
     AssetConverter::init();
 
@@ -1197,6 +1293,10 @@ void ShaderBuilder::init() {
     }
 }
 
+/*!
+    Loads the shader includes from the given \a path with the \a define and
+    \a pragmas. Returns the loaded shader source.
+ */
 TString ShaderBuilder::loadIncludes(const TString &path, const TString &define, const PragmaMap &pragmas) {
     StringList paths;
     paths.push_back(Editor::project()->contentPath() + "/");
@@ -1246,6 +1346,9 @@ TString ShaderBuilder::loadShader(const TString &data, const TString &define, co
     return output;
 }
 
+/*!
+    Converts a Material::BlendState to a VariantList.
+ */
 VariantList ShaderBuilder::toVariant(Material::BlendState blendState) {
     VariantList result;
     result.push_back(blendState.alphaOperation);
@@ -1259,6 +1362,9 @@ VariantList ShaderBuilder::toVariant(Material::BlendState blendState) {
     return result;
 }
 
+/*!
+    Converts a Material::DepthState to a VariantList.
+ */
 VariantList ShaderBuilder::toVariant(Material::DepthState depthState) {
     VariantList result;
     result.push_back(depthState.compareFunction);
@@ -1268,6 +1374,9 @@ VariantList ShaderBuilder::toVariant(Material::DepthState depthState) {
     return result;
 }
 
+/*!
+    Converts a Material::StencilState to a VariantList.
+ */
 VariantList ShaderBuilder::toVariant(Material::StencilState stencilState) {
     VariantList result;
     result.push_back(stencilState.compareFunctionBack);
@@ -1286,6 +1395,9 @@ VariantList ShaderBuilder::toVariant(Material::StencilState stencilState) {
     return result;
 }
 
+/*!
+    Converts a material type key to its integer representation.
+ */
 int32_t ShaderBuilder::toMaterialType(const TString &key) {
     static const std::map<TString, int> materialTypes = {
         {"Surface", Material::Surface},
@@ -1301,6 +1413,9 @@ int32_t ShaderBuilder::toMaterialType(const TString &key) {
     return Material::Surface;
 }
 
+/*!
+    Converts a material type integer to its string representation.
+ */
 TString ShaderBuilder::toMaterialType(uint32_t key) {
     static const std::map<int, TString> materialTypes = {
         {Material::Surface, "Surface"},
@@ -1316,6 +1431,9 @@ TString ShaderBuilder::toMaterialType(uint32_t key) {
     return TString();
 }
 
+/*!
+    Converts a lighting model key to its integer representation.
+ */
 int32_t ShaderBuilder::toLightModel(const TString &key) {
     static const std::map<TString, int> lightingModels = {
         {"Unlit", Material::Unlit},
@@ -1331,6 +1449,9 @@ int32_t ShaderBuilder::toLightModel(const TString &key) {
     return Material::Unlit;
 }
 
+/*!
+    Converts a lighting model integer to its string representation.
+ */
 TString ShaderBuilder::toLightModel(uint32_t key) {
     static const std::map<int, TString> lightingModels = {
         {Material::Unlit, "Unlit"},
@@ -1346,6 +1467,9 @@ TString ShaderBuilder::toLightModel(uint32_t key) {
     return TString();
 }
 
+/*!
+    Converts a blend operation key to its integer representation.
+ */
 int32_t ShaderBuilder::toBlendOp(const TString &key) {
     const std::map<TString, uint32_t> blendMode = {
         { "Add",            Material::Add },
@@ -1363,6 +1487,9 @@ int32_t ShaderBuilder::toBlendOp(const TString &key) {
     return Material::Add;
 }
 
+/*!
+    Converts a blend operation integer to its string representation.
+ */
 TString ShaderBuilder::toBlendOp(uint32_t key) {
     const std::map<uint32_t, TString> blendMode = {
         { Material::Add,            "Add" },
@@ -1380,6 +1507,9 @@ TString ShaderBuilder::toBlendOp(uint32_t key) {
     return "Add";
 }
 
+/*!
+    Converts a blend factor key to its integer representation.
+ */
 int32_t ShaderBuilder::toBlendFactor(const TString &key) {
     const std::map<TString, uint32_t> blendFactor = {
         { "Zero",                       Material::Zero },
@@ -1407,6 +1537,9 @@ int32_t ShaderBuilder::toBlendFactor(const TString &key) {
     return Material::One;
 }
 
+/*!
+    Converts a blend factor integer to its string representation.
+ */
 TString ShaderBuilder::toBlendFactor(uint32_t key) {
     const std::map<uint32_t, TString> blendFactor = {
         { Material::Zero,                       "Zero" },
@@ -1434,6 +1567,9 @@ TString ShaderBuilder::toBlendFactor(uint32_t key) {
     return "One";
 }
 
+/*!
+    Converts a test function key to its integer representation.
+ */
 int32_t ShaderBuilder::toTestFunction(const TString &key) {
     const std::map<TString, uint32_t> functions = {
         { "Never",          Material::Never },
@@ -1454,6 +1590,9 @@ int32_t ShaderBuilder::toTestFunction(const TString &key) {
     return Material::Less;
 }
 
+/*!
+    Converts a test function integer to its string representation.
+ */
 TString ShaderBuilder::toTestFunction(uint32_t key) {
     const std::map<uint32_t, TString> functions = {
         { Material::Never,          "Never" },
@@ -1474,6 +1613,9 @@ TString ShaderBuilder::toTestFunction(uint32_t key) {
     return "Less";
 }
 
+/*!
+    Converts an action type key to its integer representation.
+ */
 int32_t ShaderBuilder::toActionType(const TString &key) {
     const std::map<TString, uint32_t> actionType = {
         { "Keep",           Material::Keep },
@@ -1494,6 +1636,9 @@ int32_t ShaderBuilder::toActionType(const TString &key) {
     return Material::Keep;
 }
 
+/*!
+    Converts an action type integer to its string representation.
+ */
 TString ShaderBuilder::toActionType(uint32_t key) {
     const std::map<uint32_t, TString> actionType = {
         { Material::Keep,           "Keep" },
@@ -1514,6 +1659,9 @@ TString ShaderBuilder::toActionType(uint32_t key) {
     return "Keep";
 }
 
+/*!
+    Converts a blend mode to a Material::BlendState.
+ */
 Material::BlendState ShaderBuilder::fromBlendMode(uint32_t mode) {
     Material::BlendState blendState;
 
@@ -1548,6 +1696,9 @@ Material::BlendState ShaderBuilder::fromBlendMode(uint32_t mode) {
     return blendState;
 }
 
+/*!
+    Loads a Material::BlendState from the given XML \a element.
+ */
 Material::BlendState ShaderBuilder::loadBlendState(const pugi::xml_node &element) {
     Material::BlendState blendState;
 
@@ -1581,6 +1732,9 @@ Material::BlendState ShaderBuilder::loadBlendState(const pugi::xml_node &element
     return blendState;
 }
 
+/*!
+    Saves a Material::BlendState to the given XML \a parent node.
+ */
 void ShaderBuilder::saveBlendState(const Material::BlendState &state, pugi::xml_node &parent) {
     if(state.enabled) {
         pugi::xml_node blend = parent.append_child("blend");
@@ -1608,6 +1762,9 @@ void ShaderBuilder::saveBlendState(const Material::BlendState &state, pugi::xml_
     }
 }
 
+/*!
+    Loads a Material::DepthState from the given XML \a element.
+ */
 Material::DepthState ShaderBuilder::loadDepthState(const pugi::xml_node &element) {
     Material::DepthState depthState;
 
@@ -1620,6 +1777,9 @@ Material::DepthState ShaderBuilder::loadDepthState(const pugi::xml_node &element
     return depthState;
 }
 
+/*!
+    Saves a Material::DepthState to the given XML \a parent node.
+ */
 void ShaderBuilder::saveDepthState(const Material::DepthState &state, pugi::xml_node &parent) {
     pugi::xml_node depth = parent.append_child("depth");
 
@@ -1628,6 +1788,9 @@ void ShaderBuilder::saveDepthState(const Material::DepthState &state, pugi::xml_
     depth.append_attribute(gTest) = state.enabled;
 }
 
+/*!
+    Loads a Material::StencilState from the given XML \a element.
+ */
 Material::StencilState ShaderBuilder::loadStencilState(const pugi::xml_node &element) {
     Material::StencilState stencilState;
 
@@ -1673,6 +1836,9 @@ Material::StencilState ShaderBuilder::loadStencilState(const pugi::xml_node &ele
     return stencilState;
 }
 
+/*!
+    Saves a Material::StencilState to the given XML \a parent node.
+ */
 void ShaderBuilder::saveStencilState(const Material::StencilState &state, pugi::xml_node &parent) {
     pugi::xml_node stencil = parent.append_child("stencil");
 
