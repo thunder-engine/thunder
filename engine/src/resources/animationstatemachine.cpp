@@ -26,6 +26,17 @@ namespace {
     }
 }
 
+/*!
+    \class AnimationTransitionCondition
+    \brief The AnimationTransitionCondition class represents a condition for animation transitions.
+    \since Thunder 1.0
+    \inmodule Resources
+
+    AnimationTransitionCondition defines a rule for comparing a variable value
+    to determine if a transition should occur.
+
+    \sa AnimationTransition, AnimationStateMachine
+ */
 bool AnimationTransitionCondition::check(const Variant &value) {
     switch(m_rule) {
         case Equals: return value == m_value;
@@ -50,6 +61,30 @@ bool AnimationTransitionCondition::check(const Variant &value) {
     }
     return false;
 }
+
+/*!
+    \class AnimationTransition
+    \brief The AnimationTransition class represents a transition between animation states.
+    \since Thunder 1.0
+    \inmodule Resources
+
+    AnimationTransition defines a transition from one animation state to another,
+    including the target state, duration, and conditions that must be met.
+
+    \sa AnimationState, AnimationStateMachine
+ */
+
+/*!
+    \class AnimationState
+    \brief The AnimationState class represents a state in an animation state machine.
+    \since Thunder 1.0
+    \inmodule Resources
+
+    AnimationState represents a single state in an animation state machine,
+    containing an animation clip, loop flag, and transitions to other states.
+
+    \sa AnimationStateMachine, AnimationClip
+ */
 
 /*!
     \class AnimationStateMachine
