@@ -33,7 +33,7 @@ void main() {
     color = rgb * _color * mainColor;
 }
 ]]></fragment>
-    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
+    <pass vertexVariants="" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
     </pass>
 </shader>

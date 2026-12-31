@@ -46,7 +46,7 @@ void main(void) {
     gl_Position = cameraWorldToScreen() * vec4(_vertex, 1.0);
 }
 ]]></vertex>
-    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
+    <pass vertexVariants="" type="Surface" twoSided="true" lightModel="Unlit">
         <depth comp="Less" write="true" test="true" />
     </pass>
 </shader>

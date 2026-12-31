@@ -11,7 +11,7 @@
 
 #define STATIC      "Static"
 #define SKINNED     "Skinned"
-#define PARTICLE    "Particle"
+#define SPRITE      "Sprite"
 
 #define GEOMETRY    "Geometry"
 
@@ -23,7 +23,6 @@
 #define DEPTHSTATE "DepthState"
 #define STENCILSTATE "StencilState"
 
-// Флаги текстур (копия из ShaderGraph для независимости)
 enum TextureFlags {
     Cube   = (1<<0),
     Target = (1<<1)
@@ -126,7 +125,6 @@ public:
 
     static bool compileData(ShaderBuilderSettings::Rhi rhi, VariantMap &data);
     
-    // Создаёт материал из функционального тела шейдера
     static bool createMaterialFromShaderBody(const TString &destination, const VariantMap &shaderBody);
 
 private:

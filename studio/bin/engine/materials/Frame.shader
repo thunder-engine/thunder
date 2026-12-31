@@ -84,7 +84,7 @@ void main(void) {
     rgb = mix(vec4(backgroundColor.xyz, backgroundColor.w * surface), borderColor, border);
 }
 ]]></fragment>
-    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
+    <pass vertexVariants="" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
     </pass>
 </shader>
