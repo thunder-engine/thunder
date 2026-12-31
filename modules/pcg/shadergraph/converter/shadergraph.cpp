@@ -551,7 +551,7 @@ VariantMap ShaderGraph::dataForRhi(int32_t rhi, bool editor, ShaderRootNode *roo
         if(root->useWithParticles()) {
             Variant data = ShaderBuilder::loadIncludes("Billboard.vert", define, m_pragmas);
             if(data.isValid()) {
-                user[PARTICLE] = data;
+                user[SPRITE] = data;
             }
         }
     }

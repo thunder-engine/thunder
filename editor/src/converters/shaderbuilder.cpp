@@ -33,7 +33,7 @@ enum ShaderFlags {
     Compute = (1<<0),
     Static = (1<<1),
     Skinned = (1<<2),
-    Particle = (1<<3)
+    Sprite = (1<<3)
 };
 
 enum OldBlendType {
@@ -185,7 +185,7 @@ bool ShaderBuilder::packShaderData(VariantMap &data, ShaderBuilderSettings::Rhi 
     }
 
     VariantMap shaderData;
-    for(const char *key : {FRAGMENT, VISIBILITY, STATIC, SKINNED, PARTICLE, GEOMETRY, "Shader"}) {
+    for(const char *key : {FRAGMENT, VISIBILITY, STATIC, SKINNED, SPRITE, GEOMETRY, "Shader"}) {
         auto shader = data.find(key);
         if(shader != data.end()) {
             shaderData[key] = shader->second;
@@ -440,7 +440,7 @@ AssetConverter::ReturnCode ShaderBuilder::convertFile(AssetConverterSettings *se
 
         if(!hasMaterialData) {
             materialData = data;
-            for(const char *key : {FRAGMENT, VISIBILITY, STATIC, SKINNED, PARTICLE, GEOMETRY, "Shader"}) {
+            for(const char *key : {FRAGMENT, VISIBILITY, STATIC, SKINNED, SPRITE, GEOMETRY, "Shader"}) {
                 materialData.erase(key);
             }
             hasMaterialData = true;
@@ -527,7 +527,7 @@ bool ShaderBuilder::compileData(ShaderBuilderSettings::Rhi rhi, VariantMap &data
         return false;
     }
 
-    if(!compileStage(PARTICLE, EShLangVertex, false)) {
+    if(!compileStage(SPRITE, EShLangVertex, false)) {
         return false;
     }
 
@@ -564,7 +564,7 @@ bool ShaderBuilder::compileDataForAllRhis(VariantMap &data) {
         addRhiDefine(VISIBILITY);
         addRhiDefine(STATIC);
         addRhiDefine(SKINNED);
-        addRhiDefine(PARTICLE);
+        addRhiDefine(SPRITE);
         
         if(!compileData(rhi.second, rhiData)) {
             aError() << "Failed to compile shader variant for " << rhi.first << ".";
@@ -722,7 +722,7 @@ bool ShaderBuilder::parseShaderFormat(ShaderBuilderSettings::Rhi rhi, const TStr
 
             int materialType = Material::Surface;
             int lightingModel = Material::Unlit;
-            int vertexVariants = Static | Skinned | Particle;
+            int vertexVariants = Static | Skinned | Sprite;
 
             pugi::xml_node shader = doc.document_element();
 
@@ -807,8 +807,8 @@ bool ShaderBuilder::parseShaderFormat(ShaderBuilderSettings::Rhi rhi, const TStr
                     if(vertexVariants & Skinned) {
                         user[SKINNED] = loadIncludes("Skinned.vert", define, pragmas);
                     }
-                    if(vertexVariants & Particle) {
-                        user[PARTICLE] = loadIncludes("Billboard.vert", define, pragmas);
+                    if(vertexVariants & Sprite) {
+                        user[SPRITE] = loadIncludes("Billboard.vert", define, pragmas);
                     }
                 }
 
@@ -1120,26 +1120,26 @@ bool ShaderBuilder::parsePassProperties(const pugi::xml_node &element, VariantMa
                 vertexVariants |= Static;
             } else if(variant == "Skinned") {
                 vertexVariants |= Skinned;
-            } else if(variant == "Particle") {
-                vertexVariants |= Particle;
+            } else if(variant == "Sprite") {
+                vertexVariants |= Sprite;
             } else {
                 aError() << "Unknown vertex shader variant:" << variant.c_str();
                 return false;
             }
         }
     } else if(materialType == Material::Surface) {
-        vertexVariants |= Skinned | Particle;
+        vertexVariants |= Skinned | Sprite;
     }
 
     TString serializedVariants;
     if(vertexVariants & Skinned) {
         serializedVariants = "Skinned";
     }
-    if(vertexVariants & Particle) {
+    if(vertexVariants & Sprite) {
         if(!serializedVariants.isEmpty()) {
             serializedVariants += ",";
         }
-        serializedVariants += "Particle";
+        serializedVariants += "Sprite";
     }
     user[gVertexVariants] = serializedVariants;
 

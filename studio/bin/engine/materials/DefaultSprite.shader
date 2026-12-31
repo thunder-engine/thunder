@@ -38,7 +38,7 @@ void main() {
     color = rgb * _color * mainColor;
 }
 ]]></fragment>
-    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="true" lightModel="Unlit">
+    <pass vertexVariants="Skinned,Sprite" type="Surface" twoSided="true" lightModel="Unlit">
         <blend op="Add" dst="OneMinusSourceAlpha" src="SourceAlpha" />
         <depth comp="Less" write="false" test="true" />
     </pass>

@@ -42,7 +42,7 @@ void main() {
 #endif
 }
 ]]></fragment>
-    <pass vertexVariants="Skinned,Particle" type="Surface" twoSided="false" lightModel="Lit">
+    <pass vertexVariants="Skinned,Sprite" type="Surface" twoSided="false" lightModel="Lit">
         <depth comp="Less" write="true" test="true" />
     </pass>
 </shader>
