@@ -22,25 +22,36 @@ namespace  {
     const char *gTracks("Tracks");
 }
 
+/*!
+    Constructs a new motion object.
+ */
 Motion::Motion() :
     m_hash(0) {
 
 }
-
+/*!
+    Returns the duration of the motion in milliseconds.
+ */
 int Motion::duration() const {
     return 0;
 }
-
+/*!
+    Returns the vector4 value at the given normalized \a time.
+ */
 Vector4 Motion::valueVector4(float time) const {
     A_UNUSED(time);
     return Vector4();
 }
-
+/*!
+    Returns the quaternion value at the given normalized \a time.
+ */
 Quaternion Motion::valueQuaternion(float time) const {
     A_UNUSED(time);
     return Quaternion();
 }
-
+/*!
+    Returns the string value at the given normalized \a time.
+ */
 TString Motion::valueString(float time) const {
     A_UNUSED(time);
     return TString();
