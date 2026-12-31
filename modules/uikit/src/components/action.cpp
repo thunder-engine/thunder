@@ -26,6 +26,18 @@
 #include <exception>
 #include <string>
 
+/*!
+    \class Action
+    \brief The Action class provides an abstract user interface action.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    Action represents a user interface action that can be triggered by
+    buttons, menu items, or keyboard shortcuts. It supports text, icons,
+    checkable state, and keyboard shortcuts.
+
+    \sa Button, Menu, MenuBar
+ */
 namespace {
     bool parseShortcut(const TString &shortcut, int &key, int &modifiers) {
         key = 0;
@@ -119,10 +131,16 @@ namespace {
     }
 }
 
+/*!
+    Parses the shortcut \a text and returns the key code and modifiers.
+    Returns true if the shortcut was parsed successfully; otherwise returns false.
+ */
 bool Action::parseShortcutText(const TString &shortcut, int &key, int &modifiers) {
     return parseShortcut(shortcut, key, modifiers);
 }
-
+/*!
+    Constructs a new action.
+ */
 Action::Action() :
         m_icon(nullptr),
         m_shortcut(0),
@@ -131,39 +149,53 @@ Action::Action() :
         m_checkable(false),
         m_checked(false) {
 }
-
+/*!
+    Destroys the action.
+ */
 Action::~Action() {
     if(m_icon) {
         m_icon->unsubscribe(this);
     }
 }
-
+/*!
+    Returns the action text.
+ */
 TString Action::text() const {
     return m_text;
 }
-
+/*!
+    Sets the action \a text.
+ */
 void Action::setText(const TString &text) {
     if(m_text != text) {
         m_text = text;
         changed();
     }
 }
-
+/*!
+    Returns true if the action is enabled; otherwise returns false.
+ */
 bool Action::isEnabled() const {
     return m_enabled;
 }
-
+/*!
+    Sets whether the action is \a enabled.
+ */
 void Action::setEnabled(bool enabled) {
     if(m_enabled != enabled) {
         m_enabled = enabled;
         changed();
     }
 }
-
+/*!
+    Returns true if the action is checkable; otherwise returns false.
+ */
 bool Action::isCheckable() const {
     return m_checkable;
 }
-
+/*!
+    Sets whether the action is \a checkable.
+ */
 void Action::setCheckable(bool checkable) {
     if(m_checkable != checkable) {
         m_checkable = checkable;
@@ -173,22 +205,30 @@ void Action::setCheckable(bool checkable) {
         changed();
     }
 }
-
+/*!
+    Returns true if the action is checked; otherwise returns false.
+ */
 bool Action::isChecked() const {
     return m_checked;
 }
-
+/*!
+    Sets whether the action is \a checked.
+ */
 void Action::setChecked(bool checked) {
     if(m_checkable && m_checked != checked) {
         m_checked = checked;
         changed();
     }
 }
-
+/*!
+    Returns the action icon.
+ */
 Sprite *Action::icon() const {
     return m_icon;
 }
-
+/*!
+    Sets the action \a icon.
+ */
 void Action::setIcon(Sprite *icon) {
     if(m_icon != icon) {
         if(m_icon) {
@@ -201,18 +241,25 @@ void Action::setIcon(Sprite *icon) {
         changed();
     }
 }
-
+/*!
+    Returns the shortcut key code.
+ */
 int Action::shortcut() const {
     return m_shortcut;
 }
-
+/*!
+    Sets the shortcut \a key code.
+ */
 void Action::setShortcut(int key) {
     if(m_shortcut != key) {
         m_shortcut = key;
         changed();
     }
 }
-
+/*!
+    Sets the shortcut \a text (e.g., "Ctrl+S").
+    Returns true if the shortcut was set successfully; otherwise returns false.
+ */
 bool Action::setShortcutText(const TString &shortcut) {
     int key;
     int modifiers;
@@ -224,18 +271,24 @@ bool Action::setShortcutText(const TString &shortcut) {
     setShortcutModifiers(modifiers);
     return true;
 }
-
+/*!
+    Returns the shortcut modifiers.
+ */
 int Action::shortcutModifiers() const {
     return m_shortcutModifiers;
 }
-
+/*!
+    Sets the shortcut \a modifiers.
+ */
 void Action::setShortcutModifiers(int modifiers) {
     if(m_shortcutModifiers != modifiers) {
         m_shortcutModifiers = modifiers;
         changed();
     }
 }
-
+/*!
+    Returns the shortcut text representation.
+ */
 TString Action::shortcutText() const {
     if(m_shortcut == 0) {
         return TString();
@@ -267,7 +320,9 @@ TString Action::shortcutText() const {
     }
     return result;
 }
-
+/*!
+    Triggers the action.
+ */
 void Action::trigger() {
     if(!m_enabled) {
         return;
@@ -278,15 +333,21 @@ void Action::trigger() {
     }
     triggered();
 }
-
+/*!
+    Emits the triggered signal.
+ */
 void Action::triggered() {
     emitSignal(_SIGNAL(triggered()));
 }
-
+/*!
+    Emits the changed signal.
+ */
 void Action::changed() {
     emitSignal(_SIGNAL(changed()));
 }
-
+/*!
+    Handles the icon updated event.
+ */
 void Action::iconUpdated(int state, void *ptr) {
     Action *action = static_cast<Action *>(ptr);
     if(!action) {

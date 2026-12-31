@@ -23,21 +23,42 @@
 
 #include <algorithm>
 
+/*!
+    \class AbstractScrollArea
+    \brief The AbstractScrollArea class provides a scrollable area for widgets.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    AbstractScrollArea is a base class for widgets that provide scrolling
+    functionality. It manages a content widget and vertical/horizontal scroll
+    bars. Concrete views like ListView and TreeView inherit from this class.
+
+    \sa ListView, TreeView, ScrollBar
+ */
+/*!
+    Constructs a new abstract scroll area.
+ */
 AbstractScrollArea::AbstractScrollArea() :
         m_content(nullptr),
         m_vScroll(nullptr),
         m_hScroll(nullptr) {
 
 }
-
+/*!
+    Destroys the abstract scroll area.
+ */
 AbstractScrollArea::~AbstractScrollArea() {
 
 }
-
+/*!
+    Returns the content widget.
+ */
 Widget *AbstractScrollArea::content() const {
     return m_content;
 }
-
+/*!
+    Sets the \a content widget.
+ */
 void AbstractScrollArea::setContent(Widget *content) {
     if(content != m_content) {
         m_content = content;
@@ -50,11 +71,15 @@ void AbstractScrollArea::setContent(Widget *content) {
         }
     }
 }
-
+/*!
+    Returns the vertical scroll bar.
+ */
 ScrollBar *AbstractScrollArea::verticalScrollBar() const {
     return m_vScroll;
 }
-
+/*!
+    Sets the vertical scroll \a bar.
+ */
 void AbstractScrollArea::setVerticalScrollBar(ScrollBar *bar) {
     if(bar != m_vScroll) {
         m_vScroll = bar;
@@ -72,11 +97,15 @@ void AbstractScrollArea::setVerticalScrollBar(ScrollBar *bar) {
         }
     }
 }
-
+/*!
+    Returns the horizontal scroll bar.
+ */
 ScrollBar *AbstractScrollArea::horizontalScrollBar() const {
     return m_hScroll;
 }
-
+/*!
+    Sets the horizontal scroll \a bar.
+ */
 void AbstractScrollArea::setHorizontalScrollBar(ScrollBar *bar) {
     if(bar != m_hScroll) {
         m_hScroll = bar;
@@ -94,20 +123,26 @@ void AbstractScrollArea::setHorizontalScrollBar(ScrollBar *bar) {
         }
     }
 }
-
+/*!
+    Composes the component by creating scroll bars.
+ */
 void AbstractScrollArea::composeComponent() {
     Frame::composeComponent();
 
     setVerticalScrollBar(Widget::createWidget<ScrollBar>("vScroll", this));
     setHorizontalScrollBar(Widget::createWidget<ScrollBar>("hScroll", this));
 }
-
+/*!
+    Handles the bound changed event with the new \a size.
+ */
 void AbstractScrollArea::boundChanged(const Vector2 &size) {
     Frame::boundChanged(size);
 
     updateScrollRange();
 }
-
+/*!
+    Draws the sub widgets (content and scroll bars).
+ */
 void AbstractScrollArea::drawSub() {
     Canvas *canvas = Frame::canvas();
 
@@ -130,7 +165,9 @@ void AbstractScrollArea::drawSub() {
         }
     }
 }
-
+/*!
+    Returns the viewport clip region.
+ */
 Vector4 AbstractScrollArea::viewportClipRegion() const {
     Vector4 clip = clipRegion();
     if(m_vScroll && m_vScroll->isVisible()) {
@@ -143,7 +180,9 @@ Vector4 AbstractScrollArea::viewportClipRegion() const {
     }
     return clip;
 }
-
+/*!
+    Handles the vertical scroll changed event with the new \a value.
+ */
 void AbstractScrollArea::onVScrollChanged(int value) {
     if(m_content) {
         Vector3 v(m_content->position());
@@ -151,7 +190,9 @@ void AbstractScrollArea::onVScrollChanged(int value) {
         repaint();
     }
 }
-
+/*!
+    Handles the horizontal scroll changed event with the new \a value.
+ */
 void AbstractScrollArea::onHScrollChanged(int value) {
     if(m_content) {
         Vector3 v(m_content->position());
@@ -159,7 +200,10 @@ void AbstractScrollArea::onHScrollChanged(int value) {
         repaint();
     }
 }
-
+/*!
+    Handles the mouse wheel event with \a delta. If \a horizontal is true, scrolls horizontally; otherwise vertically.
+    Returns true if the event was handled; otherwise returns false.
+ */
 bool AbstractScrollArea::onMouseWheel(int delta, bool horizontal) {
     ScrollBar *bar = horizontal ? m_hScroll : m_vScroll;
     if(!bar || !bar->isEnabled()) {
@@ -170,7 +214,9 @@ bool AbstractScrollArea::onMouseWheel(int delta, bool horizontal) {
     bar->setValue(std::max(bar->minimum(), std::min(bar->maximum(), newValue)));
     return true;
 }
-
+/*!
+    Updates the scroll range based on content and viewport sizes.
+ */
 void AbstractScrollArea::updateScrollRange() {
     if(m_content) {
         Widget *crect = m_content;

@@ -75,20 +75,35 @@ static const char *meta = \
 
     \brief Contains classes related to Graphical User Interfaces.
 */
+/*!
+    \class UiKit
+    \brief The UiKit class provides the UiKit module.
+    \since Thunder 1.0
+    \inmodule Gui
 
+    UiKit is the module class for the UiKit library.
+
+    \sa Module
+ */
 UiKit::UiKit(Engine *engine) :
         Module(engine) {
 
 }
-
+/*!
+    Destroys the UiKit module.
+ */
 UiKit::~UiKit() {
 
 }
-
+/*!
+    Returns the meta information.
+ */
 const char *UiKit::metaInfo() const {
     return meta;
 }
-
+/*!
+    Returns the object with the given \a name.
+ */
 void *UiKit::getObject(const char *name) {
     if(strcmp(name, "UiSystem") == 0) {
         return new UiSystem;

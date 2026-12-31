@@ -22,6 +22,22 @@
 #include <abstractitemmodel.h>
 #include <algorithm>
 
+/*!
+    \class AbstractItemView
+    \brief The AbstractItemView class provides a base interface for item-based views.
+    \since Thunder 1.0
+    \inmodule Gui
+
+    AbstractItemView is a base class for views that display data from an
+    AbstractItemModel. It provides selection, editing, drag-and-drop, and
+    context menu support. Concrete views like ListView and TreeView inherit
+    from this class.
+
+    \sa ListView, TreeView, ItemViewDelegate, AbstractItemModel
+ */
+/*!
+    Constructs a new abstract item view.
+ */
 AbstractItemView::AbstractItemView() :
         m_model(nullptr),
         m_rootIndex(),
@@ -34,28 +50,42 @@ AbstractItemView::AbstractItemView() :
         m_editor(nullptr),
         m_editing(false) {
 }
-
+/*!
+    Destroys the abstract item view.
+ */
 AbstractItemView::~AbstractItemView() {
 }
-
+/*!
+    Sets the \a model for the view.
+ */
 void AbstractItemView::setModel(AbstractItemModel *model) {
     cancelEditing();
     m_model = model;
 }
-
+/*!
+    Returns the current model.
+ */
 AbstractItemModel *AbstractItemView::model() const {
     return m_model;
 }
-
+/*!
+    Refreshes the view by repainting it.
+ */
 void AbstractItemView::refresh() {
     repaint();
 }
-
+/*!
+    Starts editing the item at the given \a index.
+    Returns true if editing was started; otherwise returns false.
+ */
 bool AbstractItemView::edit(const ModelIndex &index) {
     A_UNUSED(index);
     return false;
 }
-
+/*!
+    Begins editing the item at the given \a index at the specified \a position and \a size.
+    Returns true if editing was started; otherwise returns false.
+ */
 bool AbstractItemView::beginEditing(const ModelIndex &index, const Vector2 &position, const Vector2 &size) {
     if(m_editing || !m_model || !m_editor || !m_content ||
        !isIndexValid(index) || !(m_model->flags(index) & AbstractItemModel::ItemIsEditable)) {
@@ -82,7 +112,9 @@ bool AbstractItemView::beginEditing(const ModelIndex &index, const Vector2 &posi
     Widget::setFocusWidget(m_editor);
     return true;
 }
-
+/*!
+    Cancels the current editing operation.
+ */
 void AbstractItemView::cancelEditing() {
     if(!m_editing) {
         return;
@@ -95,7 +127,9 @@ void AbstractItemView::cancelEditing() {
     }
     Widget::setFocusWidget(this);
 }
-
+/*!
+    Handles the editing finished event.
+ */
 void AbstractItemView::onEditingFinished() {
     if(!m_editing) {
         return;
@@ -112,11 +146,15 @@ void AbstractItemView::onEditingFinished() {
         refresh();
     }
 }
-
+/*!
+    Handles the editing canceled event.
+ */
 void AbstractItemView::onEditingCanceled() {
     cancelEditing();
 }
-
+/*!
+    Composes the component by creating the editor widget.
+ */
 void AbstractItemView::composeComponent() {
     AbstractScrollArea::composeComponent();
 
@@ -130,31 +168,43 @@ void AbstractItemView::composeComponent() {
         m_editor->setAnchors(Vector2(0.0f), Vector2(0.0f));
     }
 }
-
+/*!
+    Handles the delegate area clicked event.
+ */
 void AbstractItemView::onDelegateAreaClicked(const ModelIndex &index, const TString &area) {
     delegateAreaClicked(index, area);
 }
-
+/*!
+    Sets the \a root index for the view.
+ */
 void AbstractItemView::setRootIndex(const ModelIndex &index) {
     cancelEditing();
     m_rootIndex = index;
 }
-
+/*!
+    Returns the root index.
+ */
 ModelIndex AbstractItemView::rootIndex() const {
     return m_rootIndex;
 }
-
+/*!
+    Returns the selection mode.
+ */
 int AbstractItemView::selectionMode() const {
     return m_selectionMode;
 }
-
+/*!
+    Sets the selection \a mode.
+ */
 void AbstractItemView::setSelectionMode(int mode) {
     m_selectionMode = mode;
     if(mode == NoSelection) {
         clearSelection();
     }
 }
-
+/*!
+    Selects the item at the given \a index.
+ */
 void AbstractItemView::selectItem(const ModelIndex &index) {
     if(!isIndexValid(index)) {
         return;
@@ -189,7 +239,9 @@ void AbstractItemView::selectItem(const ModelIndex &index) {
         } break;
     }
 }
-
+/*!
+    Selects the item at the given \a index with modifier keys (Ctrl, Shift).
+ */
 void AbstractItemView::selectItemWithModifiers(const ModelIndex &index) {
     if(!isIndexValid(index)) {
         return;
@@ -211,7 +263,9 @@ void AbstractItemView::selectItemWithModifiers(const ModelIndex &index) {
         selectionChanged();
     }
 }
-
+/*!
+    Toggles the selection state of the item at the given \a index.
+ */
 void AbstractItemView::toggleSelection(const ModelIndex &index) {
     if(!isIndexValid(index)) {
         return;
@@ -229,7 +283,9 @@ void AbstractItemView::toggleSelection(const ModelIndex &index) {
         selectionChanged();
     }
 }
-
+/*!
+    Selects the range of items from \a from to \a to.
+ */
 void AbstractItemView::selectRange(const ModelIndex &from, const ModelIndex &to) {
     if(!isIndexValid(from) || !isIndexValid(to)) {
         return;
@@ -256,7 +312,9 @@ void AbstractItemView::selectRange(const ModelIndex &from, const ModelIndex &to)
     m_currentIndex = to;
     selectionChanged();
 }
-
+/*!
+    Selects all items in the view.
+ */
 void AbstractItemView::selectAll() {
     if(!m_model || m_selectionMode == NoSelection) {
         return;
@@ -275,31 +333,41 @@ void AbstractItemView::selectAll() {
     }
     selectionChanged();
 }
-
+/*!
+    Returns true if the item at the given \a index is selected; otherwise returns false.
+ */
 bool AbstractItemView::isIndexSelected(const ModelIndex &index) const {
     if(!index.isValid()) {
         return false;
     }
     return std::find(m_selected.begin(), m_selected.end(), index) != m_selected.end();
 }
-
+/*!
+    Sets the current index to the given \a index.
+ */
 void AbstractItemView::setCurrentIndex(const ModelIndex &index) {
     if(!isIndexValid(index)) {
         return;
     }
     m_currentIndex = index;
 }
-
+/*!
+    Clears the current selection.
+ */
 void AbstractItemView::clearSelection() {
     m_selected.clear();
     m_currentIndex = ModelIndex();
     selectionChanged();
 }
-
+/*!
+    Returns the list of selected indexes.
+ */
 std::list<ModelIndex> AbstractItemView::selectedIndexes() const {
     return m_selected;
 }
-
+/*!
+    Sets the selected indexes to the given \a indexes.
+ */
 void AbstractItemView::setSelectedIndexes(const std::list<ModelIndex> &indexes) {
     m_selected.clear();
     for(const ModelIndex &index : indexes) {
@@ -311,31 +379,45 @@ void AbstractItemView::setSelectedIndexes(const std::list<ModelIndex> &indexes) 
     m_currentIndex = m_selected.empty() ? ModelIndex() : m_selected.back();
     selectionChanged();
 }
-
+/*!
+    Sets whether drag is \a enabled.
+ */
 void AbstractItemView::setDragEnabled(bool enabled) {
     m_dragEnabled = enabled;
 }
-
+/*!
+    Sets whether drops are \a enabled.
+ */
 void AbstractItemView::setAcceptDrops(bool enabled) {
     m_acceptDrops = enabled;
 }
-
+/*!
+    Sets the drag MIME \a type.
+ */
 void AbstractItemView::setDragMimeType(const TString &mimeType) {
     m_dragMimeType = mimeType;
 }
-
+/*!
+    Sets the drag data \a role.
+ */
 void AbstractItemView::setDragDataRole(int role) {
     m_dragDataRole = role;
 }
-
+/*!
+    Sets the drag \a operation.
+ */
 void AbstractItemView::setDragOperation(Widget::DragOperation operation) {
     m_dragOperation = operation;
 }
-
+/*!
+    Sets the drop MIME \a types.
+ */
 void AbstractItemView::setDropMimeTypes(const StringList &mimeTypes) {
     m_dropMimeTypes = mimeTypes;
 }
-
+/*!
+    Prepares a drag operation for the item at the given \a index.
+ */
 void AbstractItemView::prepareDrag(const ModelIndex &index) {
     if(!m_dragEnabled || !m_model || !index.isValid() || m_dragMimeType.isEmpty()) {
         return;
@@ -359,7 +441,10 @@ void AbstractItemView::prepareDrag(const ModelIndex &index) {
     }
     Widget::setDragCandidate(this, m_dragMimeType, data, m_dragOperation);
 }
-
+/*!
+    Handles a drop event with the given MIME \a type and \a data at position (\a x, \a y).
+    Returns true if the drop was accepted; otherwise returns false.
+ */
 bool AbstractItemView::onDrop(const TString &mimeType, const TString &data, int x, int y) {
     if(!m_acceptDrops || data.isEmpty() ||
        std::find(m_dropMimeTypes.begin(), m_dropMimeTypes.end(), mimeType) == m_dropMimeTypes.end()) {
@@ -368,12 +453,17 @@ bool AbstractItemView::onDrop(const TString &mimeType, const TString &data, int 
     dropped(mimeType, data, modelIndexAtPosition(Vector2(static_cast<float>(x), static_cast<float>(y))));
     return true;
 }
-
+/*!
+    Returns the model index at the given \a position.
+ */
 ModelIndex AbstractItemView::modelIndexAtPosition(const Vector2 &position) {
     A_UNUSED(position);
     return ModelIndex();
 }
-
+/*!
+    Dispatches a context menu event at the given \a pos.
+    Returns true if the event was accepted; otherwise returns false.
+ */
 bool AbstractItemView::dispatchContextMenuEvent(const Vector2 &pos) {
     if(!isEnabled() || !isVisible() || !isHovered(pos)) {
         return false;
@@ -391,7 +481,9 @@ bool AbstractItemView::dispatchContextMenuEvent(const Vector2 &pos) {
     contextMenuRequested(localPosition);
     return isContextMenuEventAccepted();
 }
-
+/*!
+    Handles a context menu requested event at the given \a position.
+ */
 void AbstractItemView::onContextMenuRequested(const Vector2 &position) {
     if(!m_model) {
         return;
@@ -406,53 +498,77 @@ void AbstractItemView::onContextMenuRequested(const Vector2 &position) {
 
     updateSelectionVisuals();
 }
-
+/*!
+    Updates the selection visuals by repainting the view.
+ */
 void AbstractItemView::updateSelectionVisuals() {
     repaint();
 }
-
+/*!
+    Handles the drag finished event. The \a dropped parameter indicates whether the drag was dropped.
+ */
 void AbstractItemView::onDragFinished(bool dropped) {
     A_UNUSED(dropped);
 }
-
+/*!
+    Returns the cell size.
+ */
 Vector2 AbstractItemView::cellSize() const {
     return Vector2();
 }
-
+/*!
+    Activates the current item.
+ */
 void AbstractItemView::activateCurrentItem() {
     if(m_currentIndex.isValid()) {
         activated(m_currentIndex);
     }
 }
-
+/*!
+    Returns the icon position.
+ */
 AbstractItemView::IconPosition AbstractItemView::iconPosition() const {
     return m_iconPosition;
 }
-
+/*!
+    Returns true if the given \a index is valid; otherwise returns false.
+ */
 bool AbstractItemView::isIndexValid(const ModelIndex &index) const {
     return index.isValid() && index.model() == m_model;
 }
-
+/*!
+    Emits the activated signal for the item at the given \a index.
+ */
 void AbstractItemView::activated(const ModelIndex &index) {
     emitSignal(_SIGNAL(activated(ModelIndex)), index);
 }
-
+/*!
+    Emits the clicked signal for the item at the given \a index.
+ */
 void AbstractItemView::clicked(const ModelIndex &index) {
     emitSignal(_SIGNAL(clicked(ModelIndex)), index);
 }
-
+/*!
+    Emits the pressed signal for the item at the given \a index.
+ */
 void AbstractItemView::pressed(const ModelIndex &index) {
     emitSignal(_SIGNAL(pressed(ModelIndex)), index);
 }
-
+/*!
+    Emits the delegate area clicked signal for the item at the given \a index and \a area.
+ */
 void AbstractItemView::delegateAreaClicked(const ModelIndex &index, const TString &area) {
     emitSignal(_SIGNAL(delegateAreaClicked(ModelIndex,TString)), index, area);
 }
-
+/*!
+    Emits the selection changed signal.
+ */
 void AbstractItemView::selectionChanged() {
     emitSignal(_SIGNAL(selectionChanged()));
 }
-
+/*!
+    Emits the dropped signal with the given MIME \a type, \a data, and \a index.
+ */
 void AbstractItemView::dropped(const TString &mimeType, const TString &data, const ModelIndex &index) {
     emitSignal(_SIGNAL(dropped(TString,TString,ModelIndex)), mimeType, data, index);
 }
