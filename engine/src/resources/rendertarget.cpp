@@ -17,6 +17,8 @@
 */
 
 #include "resources/rendertarget.h"
+
+#include "resources/texture.h"
 #include <algorithm>
 
 /*!

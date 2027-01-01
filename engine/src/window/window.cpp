@@ -338,7 +338,7 @@ void Window::renderMetalFrame() {
             int framebufferWidth = 0;
             int framebufferHeight = 0;
             glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
-            m_context->resize(framebufferWidth, framebufferHeight);
+            m_context->resize(m_width, m_height);
         }
         renderSystem->setActiveWorld(m_world);
         renderSystem->processEvents();
@@ -380,7 +380,7 @@ int Window::exec() {
                     int framebufferWidth = 0;
                     int framebufferHeight = 0;
                     glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
-                    m_context->resize(framebufferWidth, framebufferHeight);
+                    m_context->resize(m_width, m_height);
                 }
                 renderSystem->setActiveWorld(m_world);
                 renderSystem->processEvents();
