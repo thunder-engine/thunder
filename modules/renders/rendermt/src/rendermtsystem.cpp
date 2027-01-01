@@ -113,14 +113,11 @@ void RenderMtSystem::update(World *world) {
             return;
         }
 
-#if defined(__APPLE__)
         using SendDrawable = void *(*)(void *, SEL);
         CA::MetalDrawable *drawable =
                 reinterpret_cast<CA::MetalDrawable *>(reinterpret_cast<SendDrawable>(objc_msgSend)(
                         m_currentLayer, sel_registerName("nextDrawable")));
-#else
-        CA::MetalDrawable *drawable = nullptr;
-#endif
+
         if(!drawable) {
             return;
         }
