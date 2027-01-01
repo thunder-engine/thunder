@@ -196,6 +196,8 @@ Project {
             cpp.weakFrameworks: ["IOKit", "Foundation", "CoreFoundation", "AppKit", "CoreVideo", "Metal", "MetalKit"]
             cpp.defines: outer.concat(["PHYSFS_DARWIN", "_GLFW_COCOA"])
             cpp.sonamePrefix: "@executable_path"
+            cpp.objcFlags: ["-fmodules", "-fcxx-modules"]
+            cpp.objcxxFlags: ["-fmodules", "-fcxx-modules"]
         }
 
         Group {

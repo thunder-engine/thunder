@@ -230,6 +230,10 @@ if(desktop)
     elseif(APPLE)
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_COCOA)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework IOKit" "-framework Foundation" "-framework CoreFoundation" "-framework AppKit" "-framework CoreVideo" "-framework Metal" "-framework MetalKit")
+        target_compile_options(${PROJECT_NAME}-editor PRIVATE
+            -fmodules
+            -fcxx-modules
+        )
     endif()
 
     file(GLOB ${PROJECT_NAME}_headers
