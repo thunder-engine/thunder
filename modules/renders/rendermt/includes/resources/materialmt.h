@@ -20,6 +20,7 @@
 
 #include <unordered_map>
 #include <list>
+#include <string>
 
 #include <resources/material.h>
 
@@ -88,6 +89,7 @@ public:
     bool bind(MTL::RenderCommandEncoder *encoder, RenderTargetMt *target, uint32_t layer, uint16_t vertex);
 
     MTL::DepthStencilState *depthStencilState() const { return m_depthStencilState; }
+    int32_t fragmentTextureBinding(const TString &name) const;
 
 protected:
     MTL::Function *buildShader(const TString &src) const;
@@ -104,6 +106,8 @@ private:
     std::unordered_map<uint16_t, Shader> m_pipelineFunctions;
 
     std::unordered_map<uint32_t, MTL::RenderPipelineState *> m_pipelines;
+
+    std::unordered_map<std::string, int32_t> m_fragmentTextureBindings;
 
     MTL::DepthStencilState *m_depthStencilState;
 };

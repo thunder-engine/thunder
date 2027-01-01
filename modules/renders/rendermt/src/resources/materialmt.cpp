@@ -32,6 +32,7 @@ namespace {
     const char *gGlobal("g");
     const char *gLocal("instance");
     const char *gUniform("uni");
+    constexpr int32_t TextureFlagCube = (1 << 0);
 }
 
 #define UNIFORM 4
@@ -215,6 +216,11 @@ void MaterialMt::loadUserData(const VariantMap &data) {
     }
 }
 
+int32_t MaterialMt::fragmentTextureBinding(const TString &name) const {
+    auto it = m_fragmentTextureBindings.find(name.data());
+    return it != m_fragmentTextureBindings.end() ? it->second : -1;
+}
+
 MTL::RenderPipelineState *MaterialMt::getPipeline(uint16_t vertex, uint16_t fragment, RenderTargetMt *target) {
     switch(state()) {
         case ToBeUpdated: {
@@ -325,10 +331,34 @@ MTL::RenderPipelineState *MaterialMt::buildPipeline(uint32_t v, uint32_t f, Rend
         }
     }
 
-    NS::Error *error;
-    MTL::RenderPipelineState *result = WrapperMt::device()->newRenderPipelineState(descriptor, &error);
+    NS::Error *error = nullptr;
+    MTL::RenderPipelineReflection *reflection = nullptr;
+    MTL::RenderPipelineState *result = WrapperMt::device()->newRenderPipelineState(
+            descriptor, MTL::PipelineOptionArgumentInfo, &reflection, &error);
+    if(reflection) {
+        m_fragmentTextureBindings.clear();
+        NS::Array *arguments = reflection->fragmentArguments();
+        if(arguments) {
+            for(NS::UInteger i = 0; i < arguments->count(); ++i) {
+                MTL::Argument *argument = arguments->object<MTL::Argument>(i);
+                if(argument && argument->type() == MTL::ArgumentTypeTexture) {
+                    NS::String *argumentName = argument->name();
+                    if(argumentName) {
+                        std::string name(argumentName->utf8String());
+                        const size_t bracket = name.find('[');
+                        if(bracket != std::string::npos) {
+                            name.erase(bracket);
+                        }
+                        m_fragmentTextureBindings[name] = static_cast<int32_t>(argument->index());
+                    }
+                }
+            }
+        }
+        reflection->release();
+    }
     if(result == nullptr) {
-        aError()  << "[ Render::MaterialMT ]" << name() << error->localizedDescription()->utf8String();
+        aError() << "[ Render::MaterialMT ]" << name()
+                 << (error ? error->localizedDescription()->utf8String() : "Unable to create Metal render pipeline");
     }
 
     vertexDescriptor->release();
@@ -452,7 +482,20 @@ bool MaterialInstanceMt::bind(CommandBufferMt &buffer, uint32_t layer, const MTL
         for(auto &it : material->textures()) {
             TextureMt *tex = static_cast<TextureMt *>(texture(buffer, it.binding));
             if(tex && it.binding >= 0) {
-                int metalBinding = it.binding - UNIFORM;
+                const bool requiresCube = (it.flags & TextureFlagCube) != 0;
+                if(requiresCube != tex->isCubemap()) {
+                    continue;
+                }
+
+                int32_t metalBinding = material->fragmentTextureBinding(it.name);
+                if(metalBinding < 0) {
+                    metalBinding = it.binding >= UNIFORM
+                            ? it.binding - UNIFORM
+                            : it.binding;
+                }
+                if(metalBinding < 0) {
+                    continue;
+                }
                 encoder->setFragmentTexture(tex->nativeHandle(), metalBinding);
                 encoder->setFragmentSamplerState(tex->sampler(), metalBinding);
             }
