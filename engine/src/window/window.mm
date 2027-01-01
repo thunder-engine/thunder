@@ -23,29 +23,30 @@
 
 #define GLFW_EXPOSE_NATIVE_COCOA
 #include <GLFW/glfw3native.h>
-#include <AppKit/AppKit.h>
-#include <Metal/Metal.h>
-#include <MetalKit/MetalKit.h>
+
+#define NS_PRIVATE_IMPLEMENTATION
+#define MTL_PRIVATE_IMPLEMENTATION
+#define MTK_PRIVATE_IMPLEMENTATION
+#include <Metal/Metal.hpp>
+#include <MetalKit/MetalKit.hpp>
 
 void Window::setupMetalView() {
-    @autoreleasepool {
-        NSView *nsView = (NSView *)glfwGetCocoaView(m_handle);
-        if(nsView) {
-            // Get the Metal device
-            id<MTLDevice> device = MTLCreateSystemDefaultDevice();
-            if(device) {
-                // Create an MTKView with the same frame as the NSView
-                NSRect frame = [nsView frame];
-                MTKView *metalView = [[MTKView alloc] initWithFrame:frame device:device];
-                if(metalView) {
-                    // Disable automatic rendering - we'll control the render loop manually
-                    metalView.enableSetNeedsDisplay = YES;
-                    metalView.paused = YES;
-                    
-                    // Set the Metal view as the window handle for RenderSystem
-                    RenderSystem::setWindowHandle((__bridge void *)metalView);
-                }
+    NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
+    
+    NS::View *nsView = static_cast<NS::View *>(glfwGetCocoaView(m_handle));
+    if(nsView) {
+        // Get the Metal device using C++ API
+        MTL::Device *device = MTL::CreateSystemDefaultDevice();
+        if(device) {
+            // Create an MTK::View with the same frame as the NSView
+            NS::Rect frame = nsView->frame();
+            MTK::View *metalView = MTK::View::alloc()->init(frame, device);
+            if(metalView) {
+                // Set the Metal view as the window handle for RenderSystem
+                RenderSystem::setWindowHandle(metalView);
             }
         }
     }
+    
+    pool->release();
 }
