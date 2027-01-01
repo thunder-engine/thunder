@@ -125,9 +125,16 @@ public:
             Camera *activeCamera = m_controller->activeCamera();
 
             Vector4 mousePosition(m_controller->viewportMousePosition());
-
-            m_resultTexture->readPixels(int32_t(mousePosition.x), int32_t(mousePosition.y), 1, 1);
-            m_objectId = m_resultTexture->getPixel(0, 0, 0);
+            const int32_t pixelX = static_cast<int32_t>(mousePosition.x);
+            const int32_t pixelY = static_cast<int32_t>(mousePosition.y);
+            if(pixelX >= 0 && pixelY >= 0 &&
+               pixelX < m_resultTexture->width() &&
+               pixelY < m_resultTexture->height()) {
+                m_resultTexture->readPixels(pixelX, pixelY, 1, 1);
+                m_objectId = m_resultTexture->getPixel(0, 0, 0);
+            } else {
+                m_objectId = 0;
+            }
 
             if(m_objectId) {
                 Vector3 screen(mousePosition.z, mousePosition.w, 0.0f);

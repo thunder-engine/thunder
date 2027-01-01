@@ -18,6 +18,7 @@
 #include "resources/texturemt.h"
 
 #include <cstring>
+#include <algorithm>
 
 #include "commandbuffermt.h"
 
@@ -64,7 +65,14 @@ MTL::SamplerState *TextureMt::sampler() {
 }
 
 void TextureMt::readPixels(int x, int y, int width, int height) {
-    if(sides() != 0) {
+    if(sides() != 0 && m_native && x >= 0 && y >= 0 && width > 0 && height > 0) {
+        if(x >= m_width || y >= m_height) {
+            return;
+        }
+
+        width = std::min(width, m_width - x);
+        height = std::min(height, m_height - y);
+
         MTL::CommandBuffer *cmd = WrapperMt::queue()->commandBuffer();
         MTL::BlitCommandEncoder *encoder = cmd->blitCommandEncoder();
 
