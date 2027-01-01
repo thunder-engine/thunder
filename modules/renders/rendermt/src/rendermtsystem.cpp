@@ -98,22 +98,18 @@ void RenderMtSystem::update(World *world) {
 
     PipelineContext *context = pipelineContext();
     if(context) {
-        NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
-
         void *layer = RenderSystem::windowHandle();
         if(layer) {
             setCurrentView(layer);
         }
 
         if(!m_currentLayer) {
-            pool->release();
             return;
         }
 
         MTL::CommandBuffer *cmdMt = WrapperMt::queue()->commandBuffer();
         RenderTargetMt *defaultTarget = static_cast<RenderTargetMt *>(context->defaultTarget());
         if(!defaultTarget) {
-            pool->release();
             return;
         }
 
@@ -126,20 +122,17 @@ void RenderMtSystem::update(World *world) {
         CA::MetalDrawable *drawable = nullptr;
 #endif
         if(!drawable) {
-            pool->release();
             return;
         }
 
         MTL::RenderPassDescriptor *desc = MTL::RenderPassDescriptor::alloc()->init();
         if(!desc) {
-            pool->release();
             return;
         }
         MTL::RenderPassColorAttachmentDescriptor *color =
                 MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
         if(!color) {
             desc->release();
-            pool->release();
             return;
         }
         color->setTexture(drawable->texture());
@@ -157,8 +150,6 @@ void RenderMtSystem::update(World *world) {
         
         cmdMt->presentDrawable(drawable);
         cmdMt->commit();
-
-        pool->release();
     }
 }
 
