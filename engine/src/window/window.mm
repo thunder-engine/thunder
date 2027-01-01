@@ -38,6 +38,10 @@ void Window::setupMetalView() {
                 NSRect frame = [nsView frame];
                 MTKView *metalView = [[MTKView alloc] initWithFrame:frame device:device];
                 if(metalView) {
+                    // Disable automatic rendering - we'll control the render loop manually
+                    metalView.enableSetNeedsDisplay = YES;
+                    metalView.paused = YES;
+                    
                     // Set the Metal view as the window handle for RenderSystem
                     RenderSystem::setWindowHandle((__bridge void *)metalView);
                 }
