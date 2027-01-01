@@ -251,14 +251,6 @@ Project {
         }
 
         Properties {
-<<<<<<< HEAD
-            condition: engine.desktop && qbs.targetOS.contains("darwin")
-            files: outer.concat(["src/window/window_metal.cpp"])
-        }
-
-        Properties {
-=======
->>>>>>> 3b1663e1 (Move Metal view setup into window.cpp and remove separate window.mm file)
             condition: qbs.targetOS.contains("android")
             files: outer.concat(["src/adapters/mobileadaptor.cpp"])
             cpp.defines: outer.concat(["THUNDER_MOBILE"])

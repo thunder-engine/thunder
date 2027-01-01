@@ -37,11 +37,9 @@
 #elif defined(__APPLE__)
 #define GLFW_EXPOSE_NATIVE_COCOA
 #include <GLFW/glfw3native.h>
-#define NS_PRIVATE_IMPLEMENTATION
-#define MTL_PRIVATE_IMPLEMENTATION
-#define MTK_PRIVATE_IMPLEMENTATION
-#include <Metal/Metal.hpp>
-#include <MetalKit/MetalKit.hpp>
+#include <AppKit/AppKit.h>
+#include <Metal/Metal.h>
+#include <QuartzCore/CAMetalLayer.h>
 #elif defined(__linux__)
 #define GLFW_EXPOSE_NATIVE_X11
 #define Window X11Window
@@ -644,24 +642,27 @@ void Window::setFlags(uint32_t flags) const {
 
 #if defined(__APPLE__)
 void Window::setupMetalView() {
-    NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
-    
-    NS::View *nsView = static_cast<NS::View *>(glfwGetCocoaView(m_handle));
-    if(nsView) {
-        // Get the Metal device using C++ API
-        MTL::Device *device = MTL::CreateSystemDefaultDevice();
-        if(device) {
-            // Create an MTK::View with the same frame as the NSView
-            NS::Rect frame = nsView->frame();
-            MTK::View *metalView = MTK::View::alloc()->init(frame, device);
-            if(metalView) {
-                // Set the Metal view as the window handle for RenderSystem
-                RenderSystem::setWindowHandle(metalView);
+    @autoreleasepool {
+        NSView *nsView = (NSView *)glfwGetCocoaView(m_handle);
+        if(nsView) {
+            // Get the Metal device
+            id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+            if(device) {
+                // Create a CAMetalLayer
+                CAMetalLayer *metalLayer = [CAMetalLayer layer];
+                metalLayer.device = device;
+                metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
+                metalLayer.frame = [nsView bounds];
+                metalLayer.contentsScale = [nsView window].backingScaleFactor;
+                
+                // Set the layer as the view's layer
+                [nsView setLayer:metalLayer];
+                
+                // Set the Metal layer as the window handle for RenderSystem
+                RenderSystem::setWindowHandle((__bridge void *)metalLayer);
             }
         }
     }
-    
-    pool->release();
 }
 #endif
 
