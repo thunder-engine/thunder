@@ -329,6 +329,21 @@ bool Window::shouldClose() const {
 void Window::beforeRender() {
 
 }
+
+void Window::renderMetalFrame() {
+    beforeRender();
+    if(RenderSystem *renderSystem = Engine::renderSystem()) {
+        renderSystem->setPipelineContext(m_context);
+        if(m_context) {
+            int framebufferWidth = 0;
+            int framebufferHeight = 0;
+            glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
+            m_context->resize(framebufferWidth, framebufferHeight);
+        }
+        renderSystem->setActiveWorld(m_world);
+        renderSystem->processEvents();
+    }
+}
 /*! 
     Runs the native window event loop until the window is closed.
 */
@@ -350,16 +365,28 @@ int Window::exec() {
         beforeRender();
 
         if(RenderSystem *renderSystem = Engine::renderSystem()) {
+#if defined(__APPLE__)
+            if(!m_noOpenGL) {
+                renderSystem->setPipelineContext(m_context);
+                if(m_context) {
+                    int framebufferWidth = 0;
+                    int framebufferHeight = 0;
+                    glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
+                    m_context->resize(framebufferWidth, framebufferHeight);
+                }
+                renderSystem->setActiveWorld(m_world);
+                renderSystem->processEvents();
+            }
+#else
             renderSystem->setPipelineContext(m_context);
-
             if(m_context) {
                 int framebufferWidth, framebufferHeight;
                 glfwGetFramebufferSize(m_handle, &framebufferWidth, &framebufferHeight);
                 m_context->resize(framebufferWidth, framebufferHeight);
             }
-
             renderSystem->setActiveWorld(m_world);
             renderSystem->processEvents();
+#endif
         }
 
         Engine::platformAdaptor()->update();
@@ -490,6 +517,11 @@ bool Window::nativeDragCallback(void *context, int32_t x, int32_t y, NativeDragE
 }
 
 void Window::renderNativeDragFrame() {
+#if defined(__APPLE__)
+    if(m_noOpenGL) {
+        return;
+    }
+#endif
     beforeRender();
     if(RenderSystem *renderSystem = Engine::renderSystem()) {
         renderSystem->setPipelineContext(m_context);

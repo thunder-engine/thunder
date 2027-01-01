@@ -86,6 +86,7 @@ public:
     bool isWindowed() const;
     bool isVSync() const;
     bool usesNoOpenGL() const;
+    void renderMetalFrame();
 
 protected:
     virtual void beforeRender();

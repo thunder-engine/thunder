@@ -24,8 +24,38 @@
 #include <AppKit/AppKit.h>
 #include <Metal/Metal.h>
 #include <MetalKit/MetalKit.h>
+#include <objc/runtime.h>
 
 #include <systems/rendersystem.h>
+
+@interface ThunderMTKViewDelegate : NSObject <MTKViewDelegate>
+@property(nonatomic, assign) BOOL drawing;
+@property(nonatomic, assign) void *windowPointer;
+@end
+
+@implementation ThunderMTKViewDelegate
+
+@synthesize drawing = _drawing;
+@synthesize windowPointer = _windowPointer;
+
+- (void)mtkView:(MTKView *)view drawableSizeWillChange:(CGSize)size {
+    (void)view;
+    (void)size;
+}
+
+- (void)drawInMTKView:(MTKView *)view {
+    (void)view;
+    if(self.drawing) {
+        return;
+    }
+    self.drawing = YES;
+    if(self.windowPointer) {
+        static_cast<Window *>(self.windowPointer)->renderMetalFrame();
+    }
+    self.drawing = NO;
+}
+
+@end
 
 void Window::setupMetalView() {
     @autoreleasepool {
@@ -46,12 +76,19 @@ void Window::setupMetalView() {
                 MTKView *metalView = [[MTKView alloc] initWithFrame:nsView.bounds
                                                               device:device];
                 metalView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-                metalView.paused = YES;
+                metalView.paused = NO;
                 metalView.enableSetNeedsDisplay = NO;
                 metalView.presentsWithTransaction = NO;
                 metalView.framebufferOnly = NO;
                 metalView.colorPixelFormat = MTLPixelFormatBGRA8Unorm;
-                metalView.delegate = nil;
+                metalView.preferredFramesPerSecond = 60;
+                ThunderMTKViewDelegate *delegate =
+                        [[ThunderMTKViewDelegate alloc] init];
+                delegate.windowPointer = this;
+                metalView.delegate = delegate;
+                static char delegateKey;
+                objc_setAssociatedObject(metalView, &delegateKey, delegate,
+                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
                 [nsView addSubview:metalView];
 #if !__has_feature(objc_arc)
