@@ -94,15 +94,29 @@ void RenderMtSystem::update(World *world) {
     PipelineContext *context = pipelineContext();
     if(context) {
         NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
-        MTL::CommandBuffer *cmdMt = WrapperMt::queue()->commandBuffer();
-        
+
         MTK::View *view = reinterpret_cast<MTK::View *>(RenderSystem::windowHandle());
         if(view) {
             setCurrentView(view);
         }
 
+        if(!m_currentView) {
+            pool->release();
+            return;
+        }
+
+        MTL::CommandBuffer *cmdMt = WrapperMt::queue()->commandBuffer();
         RenderTargetMt *defaultTarget = static_cast<RenderTargetMt *>(context->defaultTarget());
+        if(!defaultTarget) {
+            pool->release();
+            return;
+        }
+
         MTL::RenderPassDescriptor *desc = m_currentView->currentRenderPassDescriptor();
+        if(!desc) {
+            pool->release();
+            return;
+        }
         defaultTarget->setNativeHandle(desc);
 
         CommandBufferMt *cmd = static_cast<CommandBufferMt *>(context->buffer());

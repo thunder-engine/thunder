@@ -37,9 +37,6 @@
 #elif defined(__APPLE__)
 #define GLFW_EXPOSE_NATIVE_COCOA
 #include <GLFW/glfw3native.h>
-#include <AppKit/AppKit.h>
-#include <Metal/Metal.h>
-#include <QuartzCore/CAMetalLayer.h>
 #elif defined(__linux__)
 #define GLFW_EXPOSE_NATIVE_X11
 #define Window X11Window
@@ -639,32 +636,6 @@ void Window::setFlags(uint32_t flags) const {
         glfwMakeContextCurrent(currentContext);
     }
 }
-
-#if defined(__APPLE__)
-void Window::setupMetalView() {
-    @autoreleasepool {
-        NSView *nsView = (NSView *)glfwGetCocoaView(m_handle);
-        if(nsView) {
-            // Get the Metal device
-            id<MTLDevice> device = MTLCreateSystemDefaultDevice();
-            if(device) {
-                // Create a CAMetalLayer
-                CAMetalLayer *metalLayer = [CAMetalLayer layer];
-                metalLayer.device = device;
-                metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
-                metalLayer.frame = [nsView bounds];
-                metalLayer.contentsScale = [nsView window].backingScaleFactor;
-                
-                // Set the layer as the view's layer
-                [nsView setLayer:metalLayer];
-                
-                // Set the Metal layer as the window handle for RenderSystem
-                RenderSystem::setWindowHandle((__bridge void *)metalLayer);
-            }
-        }
-    }
-}
-#endif
 
 /*! Returns the configured window width in pixels. */
 int32_t Window::width() const {
