@@ -39,8 +39,6 @@ public:
 
     void setCurrentView(MTK::View *view);
 
-    void createMetalWindow();
-
 private:
     Engine *m_engine;
 

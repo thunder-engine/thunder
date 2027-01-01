@@ -34,6 +34,8 @@ namespace {
     const char *gUniform("uni");
 }
 
+#define UNIFORM 4
+
 enum ShaderType {
     VertexStatic      = 1,
     VertexSkinned,
@@ -166,7 +168,7 @@ void MaterialMt::loadUserData(const VariantMap &data) {
         {"Particle", VertexParticle},
     };
 
-    for(auto it : m_pipelineFunctions) {
+    for(auto &it : m_pipelineFunctions) {
         it.second.function->release();
     }
     m_pipelineFunctions.clear();
@@ -187,14 +189,14 @@ void MaterialMt::loadUserData(const VariantMap &data) {
             shader.source = field->toString();
             shader.function = buildShader(shader.source);
             ++field; // Uniform locations
-            for(auto uniform : field->toList()) {
+            for(auto &uniform : field->toList()) {
                 VariantList list = uniform.toList();
 
                 shader.uniforms.push_back({list.front().toString(), list.back().toInt()});
             }
             ++field; // Attributes
             if(field != fields.end()) {
-                for(auto a : field->toList()) {
+                for(auto &a : field->toList()) {
                     VariantList list = a.toList();
 
                     shader.attributes.push_back({list.back().toInt(), static_cast<uint32_t>(list.front().toInt())});
@@ -391,11 +393,11 @@ bool MaterialInstanceMt::bind(CommandBufferMt &buffer, uint32_t layer, const MTL
     MTL::RenderCommandEncoder *encoder = buffer.encoder();
 
     MaterialMt *material = static_cast<MaterialMt *>(m_material);
-
-    if(material->bind(encoder, static_cast<RenderTargetMt *>(buffer.renderTarget()), layer, m_surfaceType + 1)) {
+    RenderTargetMt *target = static_cast<RenderTargetMt *>(buffer.renderTarget());
+    if(material->bind(encoder, target, layer, m_surfaceType + 1)) {
         if(m_globalVertextLocation == -1 && m_localVertextLocation == -1) {
             MaterialMt::Shader *shader = material->shader(VertexStatic);
-            for(auto uniform : shader->uniforms) {
+            for(auto &uniform : shader->uniforms) {
                 if(uniform.name == gGlobal) {
                     m_globalVertextLocation = uniform.location;
                 } else if(uniform.name == gLocal || uniform.name == gUniform) {
@@ -406,7 +408,7 @@ bool MaterialInstanceMt::bind(CommandBufferMt &buffer, uint32_t layer, const MTL
 
         if(m_globalFragmentLocation == -1 && m_localFragmentLocation == -1) {
             MaterialMt::Shader *shader = material->shader(FragmentDefault);
-            for(auto uniform : shader->uniforms) {
+            for(auto &uniform : shader->uniforms) {
                 if(uniform.name == gGlobal) {
                     m_globalFragmentLocation = uniform.location;
                 } else if(uniform.name == gLocal || uniform.name == gUniform) {
@@ -450,12 +452,13 @@ bool MaterialInstanceMt::bind(CommandBufferMt &buffer, uint32_t layer, const MTL
         for(auto &it : material->textures()) {
             TextureMt *tex = static_cast<TextureMt *>(texture(buffer, it.binding));
             if(tex && it.binding >= 0) {
-                encoder->setFragmentTexture(tex->nativeHandle(), it.binding);
-                encoder->setFragmentSamplerState(tex->sampler(), it.binding);
+                int metalBinding = it.binding - UNIFORM;
+                encoder->setFragmentTexture(tex->nativeHandle(), metalBinding);
+                encoder->setFragmentSamplerState(tex->sampler(), metalBinding);
             }
         }
 
-        if(material->m_depthState.enabled) {
+        if(material->m_depthState.enabled && target->depthAttachment()) {
             MTL::DepthStencilState *state = material->depthStencilState();
             if(state) {
                 encoder->setDepthStencilState(state);

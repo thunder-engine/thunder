@@ -26,11 +26,6 @@ class PipelineContext;
 class Renderable;
 class PostProcessVolume;
 
-#if defined(SHARED_DEFINE)
-class QWindow;
-class LegacyViewport;
-#endif
-
 class ENGINE_EXPORT RenderSystem : public System {
 public:
     RenderSystem();
@@ -44,10 +39,6 @@ public:
 
     PipelineContext *pipelineContext() const;
     void setPipelineContext(PipelineContext *context);
-
-#if defined(SHARED_DEFINE)
-    virtual QWindow *createRhiWindow(LegacyViewport *viewport);
-#endif
 
     static void *windowHandle();
     static void setWindowHandle(void *handle);

@@ -149,6 +149,11 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     glfwWindowHint(GLFW_RESIZABLE, (flags & Window::Flags::Resizable) || maximized ? GLFW_TRUE : GLFW_FALSE);
     glfwWindowHint(GLFW_MAXIMIZED, maximized ? GLFW_TRUE : GLFW_FALSE);
 
+#if defined(__APPLE__)
+    // Disable retina framebuffer on macOS to avoid scaling issues with Metal
+    glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_FALSE);
+#endif
+
     m_handle = glfwCreateWindow(m_width, m_height, title, m_windowed ? nullptr : m_monitor, nullptr);
     if(!m_handle) {
         return false;
@@ -161,6 +166,11 @@ bool Window::create(int32_t width, int32_t height, const char *title, uint32_t f
     const std::uintptr_t nativeWindow = reinterpret_cast<std::uintptr_t>(glfwGetCocoaWindow(m_handle));
     const bool dragCursorReady = m_dragCursor.setNativeWindow(nativeWindow);
     const bool nativeDragDropReady = m_nativeDragDrop.setNativeWindow(nativeWindow);
+    
+    // On macOS, if using Metal (no OpenGL), create and set the Metal view
+    if(m_noOpenGL) {
+        setupMetalView();
+    }
 #elif defined(__linux__)
     const std::uintptr_t nativeWindow = static_cast<std::uintptr_t>(glfwGetX11Window(m_handle));
     void *nativeDisplay = glfwGetX11Display();

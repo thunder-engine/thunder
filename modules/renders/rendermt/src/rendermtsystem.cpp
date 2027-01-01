@@ -102,7 +102,8 @@ void RenderMtSystem::update(World *world) {
         }
 
         RenderTargetMt *defaultTarget = static_cast<RenderTargetMt *>(context->defaultTarget());
-        defaultTarget->setNativeHandle(m_currentView->currentRenderPassDescriptor());
+        MTL::RenderPassDescriptor *desc = m_currentView->currentRenderPassDescriptor();
+        defaultTarget->setNativeHandle(desc);
 
         CommandBufferMt *cmd = static_cast<CommandBufferMt *>(context->buffer());
         cmd->begin(cmdMt);

@@ -90,6 +90,7 @@ public:
 protected:
     virtual void beforeRender();
     virtual bool closeRequested();
+    void setupMetalView();
 
 protected:
     PipelineContext *m_context;
