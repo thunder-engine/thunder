@@ -185,13 +185,6 @@ if(desktop)
         "src/adapters/handlers/embeddedfilehandler.cpp"
     ) 
 
-    if(APPLE)
-        set(${PROJECT_NAME}_editor
-            ${${PROJECT_NAME}_editor}
-            "src/window/window_metal.cpp"
-        )
-    endif()
-
     # Dynamic Library
     add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
 
