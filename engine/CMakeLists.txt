@@ -150,6 +150,8 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/glfw/src"
     "../thirdparty/glfm/include"
     "../thirdparty/freetype/include"
+    "../thirdparty/metal/metal-cpp"
+    "../thirdparty/metal/metal-cpp-extensions"
     "includes/components"
     "includes/resources"
     "includes/adapters"
