@@ -91,8 +91,10 @@ void CommandBufferMt::drawMesh(Mesh *mesh, uint32_t sub, uint32_t layer, Materia
 
                 PROFILER_STAT(POLYGONS, index - 2 * count);
             } else {
+                const uint32_t indexStart = static_cast<uint32_t>(meshMt->indexStart(sub));
+                const uint32_t byteOffset = indexStart * static_cast<uint32_t>(sizeof(uint32_t));
                 m_encoder->drawIndexedPrimitives(primitiveType, meshMt->indexCount(sub), MTL::IndexTypeUInt32, meshMt->indexBuffer(),
-                                                 meshMt->indexStart(sub), instance.instanceCount(), 0, 0);
+                                                 byteOffset, instance.instanceCount(), 0, 0);
 
                 PROFILER_STAT(POLYGONS, (index / 3) * count);
             }
