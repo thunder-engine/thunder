@@ -362,11 +362,19 @@ int Window::exec() {
         }
 
         // Draws all offscreen images
+#if defined(__APPLE__)
+        if(!m_noOpenGL) {
+            beforeRender();
+        }
+#else
         beforeRender();
+#endif
 
         if(RenderSystem *renderSystem = Engine::renderSystem()) {
 #if defined(__APPLE__)
-            if(!m_noOpenGL) {
+            if(m_noOpenGL) {
+                renderMetalFrame();
+            } else {
                 renderSystem->setPipelineContext(m_context);
                 if(m_context) {
                     int framebufferWidth = 0;

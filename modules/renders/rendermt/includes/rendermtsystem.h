@@ -23,9 +23,8 @@
 #include <systems/rendersystem.h>
 
 class Engine;
-
-namespace MTK {
-    class View;
+namespace CA {
+    class MetalDrawable;
 }
 
 class RenderMtSystem : public RenderSystem {
@@ -37,12 +36,12 @@ public:
 
     void update(World *world) override;
 
-    void setCurrentView(MTK::View *view);
+    void setCurrentView(void *view);
 
 private:
     Engine *m_engine;
 
-    MTK::View *m_currentView;
+    void *m_currentLayer;
 
 };
 

@@ -33,13 +33,18 @@
 #include "wrappermt.h"
 
 #include <pipelinecontext.h>
+#if defined(__APPLE__)
+#include <objc/message.h>
+#include <objc/runtime.h>
+#include <QuartzCore/QuartzCore.hpp>
+#endif
 
 static int32_t registered = 0;
 
 RenderMtSystem::RenderMtSystem(Engine *engine) :
         RenderSystem(),
         m_engine(engine),
-        m_currentView(nullptr) {
+        m_currentLayer(nullptr) {
 
     PROFILE_FUNCTION();
 
@@ -95,12 +100,12 @@ void RenderMtSystem::update(World *world) {
     if(context) {
         NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
 
-        MTK::View *view = reinterpret_cast<MTK::View *>(RenderSystem::windowHandle());
-        if(view) {
-            setCurrentView(view);
+        void *layer = RenderSystem::windowHandle();
+        if(layer) {
+            setCurrentView(layer);
         }
 
-        if(!m_currentView) {
+        if(!m_currentLayer) {
             pool->release();
             return;
         }
@@ -112,7 +117,14 @@ void RenderMtSystem::update(World *world) {
             return;
         }
 
-        CA::MetalDrawable *drawable = m_currentView->currentDrawable();
+#if defined(__APPLE__)
+        using SendDrawable = void *(*)(void *, SEL);
+        CA::MetalDrawable *drawable =
+                reinterpret_cast<CA::MetalDrawable *>(reinterpret_cast<SendDrawable>(objc_msgSend)(
+                        m_currentLayer, sel_registerName("nextDrawable")));
+#else
+        CA::MetalDrawable *drawable = nullptr;
+#endif
         if(!drawable) {
             pool->release();
             return;
@@ -150,6 +162,6 @@ void RenderMtSystem::update(World *world) {
     }
 }
 
-void RenderMtSystem::setCurrentView(MTK::View *view) {
-    m_currentView = view;
+void RenderMtSystem::setCurrentView(void *layer) {
+    m_currentLayer = layer;
 }

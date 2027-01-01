@@ -23,39 +23,9 @@
 #include <GLFW/glfw3native.h>
 #include <AppKit/AppKit.h>
 #include <Metal/Metal.h>
-#include <MetalKit/MetalKit.h>
-#include <objc/runtime.h>
+#include <QuartzCore/CAMetalLayer.h>
 
 #include <systems/rendersystem.h>
-
-@interface ThunderMTKViewDelegate : NSObject <MTKViewDelegate>
-@property(nonatomic, assign) BOOL drawing;
-@property(nonatomic, assign) void *windowPointer;
-@end
-
-@implementation ThunderMTKViewDelegate
-
-@synthesize drawing = _drawing;
-@synthesize windowPointer = _windowPointer;
-
-- (void)mtkView:(MTKView *)view drawableSizeWillChange:(CGSize)size {
-    (void)view;
-    (void)size;
-}
-
-- (void)drawInMTKView:(MTKView *)view {
-    (void)view;
-    if(self.drawing) {
-        return;
-    }
-    self.drawing = YES;
-    if(self.windowPointer) {
-        static_cast<Window *>(self.windowPointer)->renderMetalFrame();
-    }
-    self.drawing = NO;
-}
-
-@end
 
 void Window::setupMetalView() {
     @autoreleasepool {
@@ -65,37 +35,25 @@ void Window::setupMetalView() {
             if(device) {
                 NSArray<NSView *> *subviews = [nsView.subviews copy];
                 for(NSView *subview in subviews) {
-                    if([subview isKindOfClass:[MTKView class]]) {
-                        [subview removeFromSuperview];
-                    }
+                    [subview removeFromSuperview];
                 }
 #if !__has_feature(objc_arc)
                 [subviews release];
 #endif
 
-                MTKView *metalView = [[MTKView alloc] initWithFrame:nsView.bounds
-                                                              device:device];
-                metalView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-                metalView.paused = NO;
-                metalView.enableSetNeedsDisplay = NO;
-                metalView.presentsWithTransaction = NO;
-                metalView.framebufferOnly = NO;
-                metalView.colorPixelFormat = MTLPixelFormatBGRA8Unorm;
-                metalView.preferredFramesPerSecond = 60;
-                ThunderMTKViewDelegate *delegate =
-                        [[ThunderMTKViewDelegate alloc] init];
-                delegate.windowPointer = this;
-                metalView.delegate = delegate;
-                static char delegateKey;
-                objc_setAssociatedObject(metalView, &delegateKey, delegate,
-                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                CAMetalLayer *metalLayer = [CAMetalLayer layer];
+                metalLayer.device = device;
+                metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
+                metalLayer.frame = nsView.bounds;
+                metalLayer.contentsScale = nsView.window.backingScaleFactor;
+                metalLayer.autoresizingMask =
+                        kCALayerWidthSizable | kCALayerHeightSizable;
+                metalLayer.contentsGravity = kCAGravityResize;
 
-                [nsView addSubview:metalView];
-#if !__has_feature(objc_arc)
-                [metalView release];
-#endif
+                nsView.wantsLayer = YES;
+                nsView.layer = metalLayer;
 
-                RenderSystem::setWindowHandle((__bridge void *)metalView);
+                RenderSystem::setWindowHandle((__bridge void *)metalLayer);
             }
         }
     }
