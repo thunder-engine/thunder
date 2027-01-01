@@ -44,6 +44,9 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
                     TextureMt *color = static_cast<TextureMt *>(colorAttachment(i));
                     if(color) {
                         MTL::Texture *handle = color->nativeHandle();
+                        if(!handle) {
+                            continue;
+                        }
 
                         MTL::RenderPassColorAttachmentDescriptor *desc = MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
                         desc->setLevel(m_currentLevel);
@@ -54,18 +57,24 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
 
                         m_descriptor->colorAttachments()->setObject(desc, i);
                     }
+                }
 
-                    TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
-                    if(depth) {
-                        MTL::Texture *handle = depth->nativeHandle();
-
-                        MTL::RenderPassDepthAttachmentDescriptor *desc = MTL::RenderPassDepthAttachmentDescriptor::alloc()->init();
+                TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
+                if(depth) {
+                    MTL::Texture *handle = depth->nativeHandle();
+                    if(handle) {
+                        MTL::RenderPassDepthAttachmentDescriptor *desc =
+                                MTL::RenderPassDepthAttachmentDescriptor::alloc()->init();
                         desc->setLevel(m_currentLevel);
                         desc->setTexture(handle);
-                        desc->setLoadAction((flags() & ClearDepth) ? MTL::LoadActionClear : MTL::LoadActionLoad);
+                        desc->setLoadAction((flags() & ClearDepth)
+                                            ? MTL::LoadActionClear : MTL::LoadActionLoad);
                         desc->setStoreAction(MTL::StoreActionStore);
 
                         m_descriptor->setDepthAttachment(desc);
+                        m_descriptor->setDefaultRasterSampleCount(1);
+                        m_descriptor->setRenderTargetWidth(depth->width());
+                        m_descriptor->setRenderTargetHeight(depth->height());
                     }
                 }
                 setState(Ready);
@@ -101,7 +110,20 @@ void RenderTargetMt::setNativeHandle(MTL::RenderPassDescriptor *descriptor) {
 void RenderTargetMt::setLevel(uint32_t level) {
     m_currentLevel = level;
     if(m_descriptor) {
-        m_descriptor->colorAttachments()->object(0)->setLevel(m_currentLevel);
+        if(colorAttachmentCount() > 0) {
+            MTL::RenderPassColorAttachmentDescriptor *color =
+                    m_descriptor->colorAttachments()->object(0);
+            if(color) {
+                color->setLevel(m_currentLevel);
+            }
+        }
+        if(RenderTargetMt::depthAttachment()) {
+            MTL::RenderPassDepthAttachmentDescriptor *depth =
+                    m_descriptor->depthAttachment();
+            if(depth) {
+                depth->setLevel(m_currentLevel);
+            }
+        }
     }
 }
 

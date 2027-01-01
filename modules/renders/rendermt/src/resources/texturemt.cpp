@@ -212,7 +212,9 @@ MTL::PixelFormat TextureMt::pixelFormat() {
             case R11G11B10Float: return MTL::PixelFormatRG11B10Float;
             case RGBA32Float: return MTL::PixelFormatRGBA32Float;
             case RGBA16Float: return MTL::PixelFormatRGBA16Float;
-            case Depth: return MTL::PixelFormatDepth16Unorm;
+            case Depth: return depthBits() >= 24
+                    ? MTL::PixelFormatDepth32Float
+                    : MTL::PixelFormatDepth16Unorm;
             default: break;
         }
     }
