@@ -188,7 +188,7 @@ if(desktop)
     if(APPLE)
         set(${PROJECT_NAME}_editor
             ${${PROJECT_NAME}_editor}
-            "src/window/window.mm"
+            "src/window/window_metal.cpp"
         )
     endif()
 

@@ -180,7 +180,7 @@ Project {
 
         Properties {
             condition: engine.desktop && qbs.targetOS.contains("darwin")
-            files: outer.concat(["src/window/window.mm"])
+            files: outer.concat(["src/window/window_metal.cpp"])
         }
 
         Properties {
@@ -257,7 +257,7 @@ Project {
 
         Properties {
             condition: engine.desktop && qbs.targetOS.contains("darwin")
-            files: outer.concat(["src/window/window.mm"])
+            files: outer.concat(["src/window/window_metal.cpp"])
         }
 
         Properties {
