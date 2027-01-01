@@ -55,6 +55,8 @@ public:
     void flipResult() override;
 
 protected:
+    bool refreshRenderEncoder();
+
     MTL::Viewport m_viewport;
 
     MTL::CommandBuffer *m_commandBuffer;

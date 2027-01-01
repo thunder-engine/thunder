@@ -126,6 +126,11 @@ void Tonemap::exec() {
     }
 }
 
+void Tonemap::resize(int32_t width, int32_t height) {
+    m_resultTarget->resize(width, height);
+    PipelineTask::resize(width, height);
+}
+
 void Tonemap::setInput(int index, Texture *texture) {
     A_UNUSED(index);
     if(m_enabled) {

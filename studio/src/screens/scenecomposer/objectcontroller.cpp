@@ -160,8 +160,7 @@ public:
     }
 
     void resize(int32_t width, int32_t height) override {
-        m_resultTexture->resize(width, height);
-        m_depth->resize(width, height);
+        m_resultTarget->resize(width, height);
     }
 
     void setDragObjects(const Object::ObjectList &list) {

@@ -206,7 +206,6 @@ void Bloom::resize(int32_t width, int32_t height) {
                 m_bloomPasses[i].downTexture->setFiltering(Texture::Bilinear);
                 m_bloomPasses[i].downTexture->setFlags(Texture::Render);
             }
-            m_bloomPasses[i].downTexture->resize((width >> i), (height >> i));
 
             if(m_bloomPasses[i].blurTempTexture == nullptr) {
                 m_bloomPasses[i].blurTempTexture = Engine::objectCreate<Texture>("blurTempTexture");
@@ -214,7 +213,6 @@ void Bloom::resize(int32_t width, int32_t height) {
                 m_bloomPasses[i].blurTempTexture->setFiltering(Texture::Bilinear);
                 m_bloomPasses[i].blurTempTexture->setFlags(Texture::Render);
             }
-            m_bloomPasses[i].blurTempTexture->resize((width >> i), (height >> i));
 
             if(m_bloomPasses[i].downTarget == nullptr) {
                 m_bloomPasses[i].downTarget = Engine::objectCreate<RenderTarget>("downSampleTarget");
@@ -228,6 +226,9 @@ void Bloom::resize(int32_t width, int32_t height) {
                 m_bloomPasses[i].blurTempTarget->setColorAttachment(0, m_bloomPasses[i].blurTempTexture);
                 m_bloomPasses[i].blurTempTarget->setFlags(RenderTarget::ClearColor);
             }
+
+            m_bloomPasses[i].downTarget->resize((width >> i), (height >> i));
+            m_bloomPasses[i].blurTempTarget->resize((width >> i), (height >> i));
 
             float blurSize = (1 << i);
 

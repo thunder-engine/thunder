@@ -258,9 +258,9 @@ void DepthOfField::exec() {
 void DepthOfField::resize(int32_t width, int32_t height) {
     if(m_width != width || m_height != height) {
 
-        m_downTexture->resize((width >> 1), (height >> 1));
-        m_blurTexture->resize((width >> 1), (height >> 1));
-        m_resultTexture->resize(width, height);
+        m_downTarget->resize((width >> 1), (height >> 1));
+        m_blurTarget->resize((width >> 1), (height >> 1));
+        m_resultTarget->resize(width, height);
 
         float radius = MAX((width >> 1), 1) * 4.0f * 0.01f;
         int steps = CLAMP(static_cast<int32_t>(radius), 0, MAX_SAMPLES);

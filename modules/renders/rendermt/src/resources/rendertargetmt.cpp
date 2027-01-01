@@ -20,6 +20,7 @@
 #include "resources/texturemt.h"
 
 #include "commandbuffermt.h"
+#include <algorithm>
 
 RenderTargetMt::RenderTargetMt() :
         m_descriptor(nullptr),
@@ -30,10 +31,15 @@ RenderTargetMt::RenderTargetMt() :
 
 }
 
+RenderTargetMt::~RenderTargetMt() {
+    if(m_descriptor && !m_native) {
+        m_descriptor->release();
+        m_descriptor = nullptr;
+    }
+}
+
 uint32_t RenderTargetMt::setColorAttachment(uint32_t index, Texture *texture) {
     const uint32_t result = RenderTarget::setColorAttachment(index, texture);
-    m_cachedWidth = 0;
-    m_cachedHeight = 0;
     m_native = false;
     switchState(ToBeUpdated);
     return result;
@@ -41,9 +47,19 @@ uint32_t RenderTargetMt::setColorAttachment(uint32_t index, Texture *texture) {
 
 void RenderTargetMt::setDepthAttachment(Texture *texture) {
     RenderTarget::setDepthAttachment(texture);
-    m_cachedWidth = 0;
-    m_cachedHeight = 0;
     m_native = false;
+    switchState(ToBeUpdated);
+}
+
+void RenderTargetMt::resize(int32_t width, int32_t height) {
+    RenderTarget::resize(width, height);
+    m_native = false;
+    m_cachedWidth = width;
+    m_cachedHeight = height;
+    if(m_descriptor && !m_native) {
+        m_descriptor->release();
+        m_descriptor = nullptr;
+    }
     switchState(ToBeUpdated);
 }
 
@@ -117,8 +133,11 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
             }
         } break;
         case Unloading: {
-            if(m_descriptor != nullptr) {
+            if(m_descriptor != nullptr && !m_native) {
                 m_descriptor->release();
+                m_descriptor = nullptr;
+            }
+            if(m_native) {
                 m_descriptor = nullptr;
             }
 
@@ -133,7 +152,7 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
 
 void RenderTargetMt::setNativeHandle(MTL::RenderPassDescriptor *descriptor) {
     if(m_descriptor != descriptor) {
-        if(m_descriptor) {
+        if(m_descriptor && !m_native) {
             m_descriptor->release();
         }
         m_descriptor = descriptor;

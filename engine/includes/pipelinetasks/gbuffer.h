@@ -33,6 +33,7 @@ private:
     void exec() override;
 
     void analyze(World *world) override;
+    void resize(int32_t width, int32_t height) override;
 
 private:
     Renderable::GroupList m_opaque;
