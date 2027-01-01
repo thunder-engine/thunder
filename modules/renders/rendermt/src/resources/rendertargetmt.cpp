@@ -131,6 +131,26 @@ bool RenderTargetMt::isNative() const {
     return m_native;
 }
 
+int32_t RenderTargetMt::width() const {
+    if(TextureMt *color = static_cast<TextureMt *>(colorAttachment(0))) {
+        return color->width();
+    }
+    if(TextureMt *depth = static_cast<TextureMt *>(depthAttachment())) {
+        return depth->width();
+    }
+    return 0;
+}
+
+int32_t RenderTargetMt::height() const {
+    if(TextureMt *color = static_cast<TextureMt *>(colorAttachment(0))) {
+        return color->height();
+    }
+    if(TextureMt *depth = static_cast<TextureMt *>(depthAttachment())) {
+        return depth->height();
+    }
+    return 0;
+}
+
 MTL::Buffer *RenderTargetMt::globalBuffer(size_t currentFrame) {
     size_t index = currentFrame;
     if(flags() & Atlas) {

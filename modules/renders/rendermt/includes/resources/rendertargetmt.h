@@ -43,6 +43,8 @@ public:
     void updateGlobalMemory(size_t currentFrame, const Global &global);
 
     bool isNative() const;
+    int32_t width() const;
+    int32_t height() const;
 
 private:
     std::vector<MTL::Buffer *> m_global;

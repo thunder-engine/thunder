@@ -21,6 +21,7 @@
 #include "resources/materialmt.h"
 #include "resources/rendertargetmt.h"
 #include "resources/computeshadermt.h"
+#include <algorithm>
 
 CommandBufferMt::CommandBufferMt() :
         m_commandBuffer(nullptr),
@@ -121,6 +122,21 @@ void CommandBufferMt::setRenderTarget(RenderTarget *target, uint32_t level) {
         if(descriptor) {
             m_encoder = m_commandBuffer->renderCommandEncoder(descriptor);
             m_encoder->setLabel(NS::String::string(target->name().data(), NS::UTF8StringEncoding));
+            const int32_t targetWidth = targetMt->width();
+            const int32_t targetHeight = targetMt->height();
+            if(targetWidth > 0 && targetHeight > 0) {
+                m_viewport.originX = 0.0f;
+                m_viewport.originY = 0.0f;
+                m_viewport.width = static_cast<float>(targetWidth);
+                m_viewport.height = static_cast<float>(targetHeight);
+                m_viewport.znear = 0.0f;
+                m_viewport.zfar = 1.0f;
+                m_encoder->setViewport(m_viewport);
+                m_encoder->setScissorRect({static_cast<NS::UInteger>(0),
+                                           static_cast<NS::UInteger>(0),
+                                           static_cast<NS::UInteger>(targetWidth),
+                                           static_cast<NS::UInteger>(targetHeight)});
+            }
         }
     }
 }
@@ -133,6 +149,16 @@ void CommandBufferMt::setViewport(int32_t x, int32_t y, int32_t width, int32_t h
     }
 
     if(m_encoder) {
+        if(RenderTargetMt *target = static_cast<RenderTargetMt *>(m_target)) {
+            const int32_t targetWidth = target->width();
+            const int32_t targetHeight = target->height();
+            if(targetWidth > 0 && targetHeight > 0) {
+                x = std::max<int32_t>(0, std::min<int32_t>(x, targetWidth));
+                y = std::max<int32_t>(0, std::min<int32_t>(y, targetHeight));
+                width = std::max<int32_t>(0, std::min<int32_t>(width, targetWidth - x));
+                height = std::max<int32_t>(0, std::min<int32_t>(height, targetHeight - y));
+            }
+        }
         m_viewport.originX = (float)x;
         m_viewport.originY = (float)y;
         m_viewport.width = (float)width;
