@@ -34,9 +34,42 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
                 m_descriptor->release();
             }
 
-            m_descriptor = MTL::RenderPassDescriptor::alloc()->init();
+            TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
+            if(colorAttachmentCount() > 0 || depth) {
+                m_descriptor = MTL::RenderPassDescriptor::alloc()->init();
+            }
 
-            setState(Ready);
+            if(m_descriptor) {
+                for(uint32_t i = 0; i < colorAttachmentCount(); i++) {
+                    TextureMt *color = static_cast<TextureMt *>(colorAttachment(i));
+                    if(color) {
+                        MTL::Texture *handle = color->nativeHandle();
+
+                        MTL::RenderPassColorAttachmentDescriptor *desc = MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
+                        desc->setLevel(m_currentLevel);
+                        desc->setTexture(handle);
+                        desc->setClearColor(MTL::ClearColor(0.0, 0.0, 0.0, 0.0));
+                        desc->setLoadAction((flags() & ClearColor) ? MTL::LoadActionClear : MTL::LoadActionLoad);
+                        desc->setStoreAction(MTL::StoreActionStore);
+
+                        m_descriptor->colorAttachments()->setObject(desc, i);
+                    }
+
+                    TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
+                    if(depth) {
+                        MTL::Texture *handle = depth->nativeHandle();
+
+                        MTL::RenderPassDepthAttachmentDescriptor *desc = MTL::RenderPassDepthAttachmentDescriptor::alloc()->init();
+                        desc->setLevel(m_currentLevel);
+                        desc->setTexture(handle);
+                        desc->setLoadAction((flags() & ClearDepth) ? MTL::LoadActionClear : MTL::LoadActionLoad);
+                        desc->setStoreAction(MTL::StoreActionStore);
+
+                        m_descriptor->setDepthAttachment(desc);
+                    }
+                }
+                setState(Ready);
+            }
         } break;
         case Unloading: {
             if(m_descriptor != nullptr) {
@@ -48,35 +81,6 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
             return nullptr;
         }
         default: break;
-    }
-
-    for(uint32_t i = 0; i < colorAttachmentCount(); i++) {
-        TextureMt *color = static_cast<TextureMt *>(colorAttachment(i));
-        if(color) {
-            MTL::Texture *handle = color->nativeHandle();
-
-            MTL::RenderPassColorAttachmentDescriptor *desc = MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
-            desc->setLevel(m_currentLevel);
-            desc->setTexture(handle);
-            desc->setClearColor(MTL::ClearColor(0.0, 0.0, 0.0, 0.0));
-            desc->setLoadAction((flags() & ClearColor) ? MTL::LoadActionClear : MTL::LoadActionLoad);
-            desc->setStoreAction(MTL::StoreActionStore);
-
-            m_descriptor->colorAttachments()->setObject(desc, i);
-        }
-    }
-
-    TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
-    if(depth) {
-        MTL::Texture *handle = depth->nativeHandle();
-
-        MTL::RenderPassDepthAttachmentDescriptor *desc = MTL::RenderPassDepthAttachmentDescriptor::alloc()->init();
-        desc->setLevel(m_currentLevel);
-        desc->setTexture(handle);
-        desc->setLoadAction((flags() & ClearDepth) ? MTL::LoadActionClear : MTL::LoadActionLoad);
-        desc->setStoreAction(MTL::StoreActionStore);
-
-        m_descriptor->setDepthAttachment(desc);
     }
 
     return m_descriptor;
