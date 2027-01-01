@@ -201,7 +201,7 @@ bool AndroidBuilder::compileResources(const TString &tools) {
     File::mkDir(compiled);
 
     compiled += '/';
-#ifdef Q_OS_WINDOWS
+#ifdef PLATFORM_WINDOWS
     compiled.replace('/', '\\');
 #endif
 
@@ -209,7 +209,7 @@ bool AndroidBuilder::compileResources(const TString &tools) {
         if(File::isDir(it)) {
             continue;
         }
-#ifdef Q_OS_WINDOWS
+#ifdef PLATFORM_WINDOWS
         it.replace('/', '\\');
 #endif
         StringList args;
