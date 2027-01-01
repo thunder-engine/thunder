@@ -185,7 +185,9 @@ void CommandBuffer::enableScissor(int32_t x, int32_t y, int32_t width, int32_t h
     Disables scissor testing.
 */
 void CommandBuffer::disableScissor() {
-    m_scissorStack.pop();
+    if(!m_scissorStack.empty()) {
+        m_scissorStack.pop();
+    }
 }
 /*!
     Starts an isolated scissor scope.

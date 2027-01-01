@@ -61,6 +61,8 @@ protected:
 
     MTL::RenderCommandEncoder *m_encoder;
 
+    MTL::RenderPassDescriptor *m_renderPassDescriptor;
+
     size_t m_currentFrame;
 
 };
