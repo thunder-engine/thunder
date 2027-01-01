@@ -88,6 +88,9 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
 
 void RenderTargetMt::setNativeHandle(MTL::RenderPassDescriptor *descriptor) {
     if(m_descriptor != descriptor) {
+        if(m_descriptor && m_native) {
+            m_descriptor->release();
+        }
         m_descriptor = descriptor;
         m_native = true;
 

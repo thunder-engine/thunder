@@ -112,11 +112,30 @@ void RenderMtSystem::update(World *world) {
             return;
         }
 
-        MTL::RenderPassDescriptor *desc = m_currentView->currentRenderPassDescriptor();
+        CA::MetalDrawable *drawable = m_currentView->currentDrawable();
+        if(!drawable) {
+            pool->release();
+            return;
+        }
+
+        MTL::RenderPassDescriptor *desc = MTL::RenderPassDescriptor::alloc()->init();
         if(!desc) {
             pool->release();
             return;
         }
+        MTL::RenderPassColorAttachmentDescriptor *color =
+                MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
+        if(!color) {
+            desc->release();
+            pool->release();
+            return;
+        }
+        color->setTexture(drawable->texture());
+        color->setClearColor(MTL::ClearColor(0.0, 0.0, 0.0, 0.0));
+        color->setLoadAction((defaultTarget->flags() & RenderTarget::ClearColor)
+                             ? MTL::LoadActionClear : MTL::LoadActionDontCare);
+        color->setStoreAction(MTL::StoreActionStore);
+        desc->colorAttachments()->setObject(color, 0);
         defaultTarget->setNativeHandle(desc);
 
         CommandBufferMt *cmd = static_cast<CommandBufferMt *>(context->buffer());
@@ -124,11 +143,8 @@ void RenderMtSystem::update(World *world) {
         RenderSystem::update(world);
         cmd->end();
         
-        CA::MetalDrawable *drawable = m_currentView->currentDrawable();
-        if(drawable) {
-            cmdMt->presentDrawable(drawable);
-            cmdMt->commit();
-        }
+        cmdMt->presentDrawable(drawable);
+        cmdMt->commit();
 
         pool->release();
     }
