@@ -46,6 +46,9 @@ public:
     int32_t width() const;
     int32_t height() const;
 
+    uint32_t setColorAttachment(uint32_t index, Texture *texture) override;
+    void setDepthAttachment(Texture *texture) override;
+
 private:
     std::vector<MTL::Buffer *> m_global;
 
@@ -54,6 +57,8 @@ private:
     uint32_t m_currentLevel;
 
     bool m_native;
+    int32_t m_cachedWidth;
+    int32_t m_cachedHeight;
 
 };
 

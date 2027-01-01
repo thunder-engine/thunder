@@ -23,15 +23,49 @@
 
 RenderTargetMt::RenderTargetMt() :
         m_descriptor(nullptr),
-        m_native(false) {
+        m_native(false),
+        m_cachedWidth(0),
+        m_cachedHeight(0),
+        m_currentLevel(0) {
 
 }
 
+uint32_t RenderTargetMt::setColorAttachment(uint32_t index, Texture *texture) {
+    const uint32_t result = RenderTarget::setColorAttachment(index, texture);
+    m_cachedWidth = 0;
+    m_cachedHeight = 0;
+    m_native = false;
+    switchState(ToBeUpdated);
+    return result;
+}
+
+void RenderTargetMt::setDepthAttachment(Texture *texture) {
+    RenderTarget::setDepthAttachment(texture);
+    m_cachedWidth = 0;
+    m_cachedHeight = 0;
+    m_native = false;
+    switchState(ToBeUpdated);
+}
+
 MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
+    if(!m_native) {
+        const int32_t attachmentWidth = width();
+        const int32_t attachmentHeight = height();
+        if(m_descriptor && (m_cachedWidth != attachmentWidth ||
+                            m_cachedHeight != attachmentHeight)) {
+            m_descriptor->release();
+            m_descriptor = nullptr;
+            m_cachedWidth = 0;
+            m_cachedHeight = 0;
+            switchState(ToBeUpdated);
+        }
+    }
+
     switch(state()) {
         case ToBeUpdated: {
             if(m_descriptor != nullptr) {
                 m_descriptor->release();
+                m_descriptor = nullptr;
             }
 
             TextureMt *depth = static_cast<TextureMt *>(depthAttachment());
@@ -40,6 +74,8 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
             }
 
             if(m_descriptor) {
+                m_cachedWidth = width();
+                m_cachedHeight = height();
                 for(uint32_t i = 0; i < colorAttachmentCount(); i++) {
                     TextureMt *color = static_cast<TextureMt *>(colorAttachment(i));
                     if(color) {
@@ -97,11 +133,13 @@ MTL::RenderPassDescriptor *RenderTargetMt::nativeHandle() {
 
 void RenderTargetMt::setNativeHandle(MTL::RenderPassDescriptor *descriptor) {
     if(m_descriptor != descriptor) {
-        if(m_descriptor && m_native) {
+        if(m_descriptor) {
             m_descriptor->release();
         }
         m_descriptor = descriptor;
         m_native = true;
+        m_cachedWidth = width();
+        m_cachedHeight = height();
 
         setState(Ready);
     }
