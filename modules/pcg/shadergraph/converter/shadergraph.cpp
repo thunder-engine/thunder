@@ -404,18 +404,18 @@ bool ShaderGraph::buildGraph(GraphNode *node) {
     setPragma("fragment", buildFrom(node, Fragment).toStdString());
 
     TString layout;
-    uint32_t binding = UNIFORM_BIND;
+    int32_t binding = UNIFORM_BIND;
 
     // Textures
     uint16_t t = 0;
     for(auto &it : m_textures) {
         TString texture;
         if(it.second & ShaderRootNode::Cube) {
-            texture += TString("layout(binding = %1) uniform samplerCube ").arg(TString::number(static_cast<float>(binding)));
+            texture += TString("layout(binding = %1) uniform samplerCube ").arg(TString::number(binding));
         } else {
-            texture += TString("layout(binding = %1) uniform sampler2D ").arg(TString::number(static_cast<float>(binding)));
+            texture += TString("layout(binding = %1) uniform sampler2D ").arg(TString::number(binding));
         }
-        texture += ((it.second & ShaderRootNode::Target) ? it.first : TString("texture%1").arg(TString::number(static_cast<float>(t)))) + ";\n";
+        texture += ((it.second & ShaderRootNode::Target) ? it.first : TString("texture%1").arg(TString::number(t))) + ";\n";
         layout.append(texture);
 
         t++;
@@ -449,15 +449,12 @@ VariantMap ShaderGraph::data(bool editor, ShaderRootNode *root) {
 }
 
 VariantMap ShaderGraph::shaderBody() {
-    // Возвращает функциональное тело шейдера, сформированное при обходе графа
-    // Это вершинный и фрагментный куски кода, которые вставляются в обертки
     VariantMap result;
     
     if(m_rootNode == nullptr) {
         return result;
     }
     
-    // Возвращаем данные из pragma map, сформированные при buildGraph()
     result["vertex"] = getPragma("vertex");
     result["fragment"] = getPragma("fragment");
     result["uniforms"] = getPragma("uniforms");
