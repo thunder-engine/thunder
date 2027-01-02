@@ -48,15 +48,12 @@ AssetConverter::ReturnCode ShaderGraphConverter::convertFile(AssetConverterSetti
         nodeGraph.save(settings->source());
     }
     
-    // Получаем только функциональное тело шейдера из графа (GLSL код без RHI defines)
     VariantMap shaderBody = nodeGraph.shaderBody();
     
     if(shaderBody.empty()) {
         return InternalError;
     }
-    
-    // Передаём функциональное тело в ShaderBuilder для создания материала
-    // ShaderBuilder добавит RHI defines, скомпилирует под все RHI и создаст Material
+
     if(!ShaderBuilder::createMaterialFromShaderBody(settings->destination(), shaderBody)) {
         return InternalError;
     }

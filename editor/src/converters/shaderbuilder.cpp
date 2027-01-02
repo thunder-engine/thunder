@@ -635,7 +635,6 @@ bool ShaderBuilder::compileDataForAllRhis(VariantMap &data) {
     for(const auto &rhi : rhis) {
         VariantMap rhiData = data;
         
-        // Добавляем RHI defines к GLSL коду
         TString rhiDefine = rhiDefines(rhi.second);
         
         auto addRhiDefine = [&rhiDefine, &rhiData](const char *key) {
@@ -676,14 +675,12 @@ bool ShaderBuilder::compileDataForAllRhis(VariantMap &data) {
     successfully; otherwise returns false.
  */
 bool ShaderBuilder::createMaterialFromShaderBody(const TString &destination, const VariantMap &shaderBody) {
-    // Извлекаем функциональное тело шейдера из графа
     TString vertexCode = shaderBody.at("vertex").toString();
     TString fragmentCode = shaderBody.at("fragment").toString();
     TString uniforms = shaderBody.at("uniforms").toString();
     TString vertexFunctions = shaderBody.at("vertexFunctions").toString();
     TString fragmentFunctions = shaderBody.at("fragmentFunctions").toString();
     
-    // Создаём pragma map из функционального тела шейдера
     PragmaMap pragmas;
     pragmas["vertex"] = vertexCode;
     pragmas["fragment"] = fragmentCode;
@@ -691,29 +688,24 @@ bool ShaderBuilder::createMaterialFromShaderBody(const TString &destination, con
     pragmas["vertexFunctions"] = vertexFunctions;
     pragmas["fragmentFunctions"] = fragmentFunctions;
     
-    // Загружаем обертки с подстановкой функционального тела шейдера
     VariantMap data;
     
     TString define;
     
-    // Фрагментный шейдер
     TString fragmentShader = loadIncludes("Shader.frag", define, pragmas);
     if(!fragmentShader.isEmpty()) {
         data[FRAGMENT] = fragmentShader;
     }
     
-    // Вершинный шейдер
     TString vertexShader = loadIncludes("Static.vert", define, pragmas);
     if(!vertexShader.isEmpty()) {
         data[STATIC] = vertexShader;
     }
     
-    // Компилируем данные под все RHI
     if(!compileDataForAllRhis(data)) {
         return false;
     }
     
-    // Создаём Material
     Material *material = Engine::loadResource<Material>(destination);
     if(material == nullptr) {
         material = Engine::objectCreate<Material>(destination);
@@ -722,7 +714,6 @@ bool ShaderBuilder::createMaterialFromShaderBody(const TString &destination, con
         return false;
     }
     
-    // Загружаем данные в Material
     ResourceSystem::loadResourceData(material, data);
     
     return true;
