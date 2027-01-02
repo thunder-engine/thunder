@@ -34,7 +34,7 @@ if(UNIX AND NOT APPLE AND NOT LINUX)
 endif()
 
 # Dynamic Library
-if(desktop)
+if(desktop AND NOT APPLE)
     add_library(${PROJECT_NAME}-editor SHARED
         ${${PROJECT_NAME}_srcFiles}
     )

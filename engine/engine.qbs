@@ -193,7 +193,8 @@ Project {
 
         Properties {
             condition: qbs.targetOS.contains("darwin")
-            cpp.weakFrameworks: ["IOKit", "Foundation", "CoreFoundation", "AppKit", "CoreVideo"]
+            files: outer.concat(["src/window/window.mm"])
+            cpp.weakFrameworks: ["IOKit", "Foundation", "CoreFoundation", "AppKit", "CoreVideo", "Metal", "MetalKit", "QuartzCore"]
             cpp.defines: outer.concat(["PHYSFS_DARWIN", "_GLFW_COCOA"])
             cpp.sonamePrefix: "@executable_path"
         }
@@ -248,6 +249,12 @@ Project {
         Properties {
             condition: engine.desktop
             files: outer.concat(["src/adapters/desktopadaptor.cpp", "src/adapters/handlers/embeddedfilehandler.cpp", "src/window/window.cpp"])
+        }
+
+        Properties {
+            condition: engine.desktop && qbs.targetOS.contains("darwin")
+            files: outer.concat(["src/window/window.mm"])
+            cpp.weakFrameworks: ["Foundation", "AppKit", "Metal", "MetalKit", "QuartzCore"]
         }
 
         Properties {

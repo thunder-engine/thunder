@@ -1,6 +1,7 @@
 #include "buildtools.h"
 
 #include <engine.h>
+#include <global.h>
 
 #include "converter/vsbuilder.h"
 #include "converter/androidbuilder.h"
@@ -34,7 +35,7 @@ const char *BuildTools::metaInfo() const {
 }
 
 void *BuildTools::getObject(const char *name) {
-#ifdef Q_OS_WINDOWS
+#ifdef PLATFORM_WINDOWS
     if(TString("VsBuilder") == name) {
         static VsBuilder *builder = nullptr;
         if(builder == nullptr) {
@@ -43,7 +44,7 @@ void *BuildTools::getObject(const char *name) {
         return builder;
     }
 #endif
-#ifdef Q_OS_OSX
+#ifdef PLATFORM_MAC
     if(TString("XcodeBuilder") == name) {
         static XcodeBuilder *builder = nullptr;
         if(builder == nullptr) {
@@ -52,7 +53,7 @@ void *BuildTools::getObject(const char *name) {
         return builder;
     }
 #endif
-#ifdef Q_OS_LINUX
+#ifdef PLATFORM_LINUX
     if(TString("LinuxBuilder") == name) {
         static LinuxBuilder *builder = nullptr;
         if(builder == nullptr) {

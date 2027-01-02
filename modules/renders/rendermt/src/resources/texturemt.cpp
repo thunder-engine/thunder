@@ -18,6 +18,7 @@
 #include "resources/texturemt.h"
 
 #include <cstring>
+#include <algorithm>
 
 #include "commandbuffermt.h"
 
@@ -64,7 +65,14 @@ MTL::SamplerState *TextureMt::sampler() {
 }
 
 void TextureMt::readPixels(int x, int y, int width, int height) {
-    if(sides() != 0) {
+    if(sides() != 0 && m_native && x >= 0 && y >= 0 && width > 0 && height > 0) {
+        if(x >= m_width || y >= m_height) {
+            return;
+        }
+
+        width = std::min(width, m_width - x);
+        height = std::min(height, m_height - y);
+
         MTL::CommandBuffer *cmd = WrapperMt::queue()->commandBuffer();
         MTL::BlitCommandEncoder *encoder = cmd->blitCommandEncoder();
 
@@ -212,7 +220,9 @@ MTL::PixelFormat TextureMt::pixelFormat() {
             case R11G11B10Float: return MTL::PixelFormatRG11B10Float;
             case RGBA32Float: return MTL::PixelFormatRGBA32Float;
             case RGBA16Float: return MTL::PixelFormatRGBA16Float;
-            case Depth: return MTL::PixelFormatDepth16Unorm;
+            case Depth: return depthBits() >= 24
+                    ? MTL::PixelFormatDepth32Float
+                    : MTL::PixelFormatDepth16Unorm;
             default: break;
         }
     }

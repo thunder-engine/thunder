@@ -92,6 +92,11 @@ void GBuffer::exec() {
     buffer->endDebugMarker();
 }
 
+void GBuffer::resize(int32_t width, int32_t height) {
+    m_gbuffer->resize(width, height);
+    PipelineTask::resize(width, height);
+}
+
 void GBuffer::analyze(World *world) {
     A_UNUSED(world);
     Renderable::GroupList list;

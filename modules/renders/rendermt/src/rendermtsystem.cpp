@@ -33,13 +33,18 @@
 #include "wrappermt.h"
 
 #include <pipelinecontext.h>
+#if defined(__APPLE__)
+#include <objc/message.h>
+#include <objc/runtime.h>
+#include <QuartzCore/QuartzCore.hpp>
+#endif
 
 static int32_t registered = 0;
 
 RenderMtSystem::RenderMtSystem(Engine *engine) :
         RenderSystem(),
         m_engine(engine),
-        m_currentView(nullptr) {
+        m_currentLayer(nullptr) {
 
     PROFILE_FUNCTION();
 
@@ -93,32 +98,58 @@ void RenderMtSystem::update(World *world) {
 
     PipelineContext *context = pipelineContext();
     if(context) {
-        NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
-        MTL::CommandBuffer *cmdMt = WrapperMt::queue()->commandBuffer();
-        
-        MTK::View *view = reinterpret_cast<MTK::View *>(RenderSystem::windowHandle());
-        if(view) {
-            setCurrentView(view);
+        void *layer = RenderSystem::windowHandle();
+        if(layer) {
+            setCurrentView(layer);
         }
 
+        if(!m_currentLayer) {
+            return;
+        }
+
+        MTL::CommandBuffer *cmdMt = WrapperMt::queue()->commandBuffer();
         RenderTargetMt *defaultTarget = static_cast<RenderTargetMt *>(context->defaultTarget());
-        defaultTarget->setNativeHandle(m_currentView->currentRenderPassDescriptor());
+        if(!defaultTarget) {
+            return;
+        }
+
+        using SendDrawable = void *(*)(void *, SEL);
+        CA::MetalDrawable *drawable =
+                reinterpret_cast<CA::MetalDrawable *>(reinterpret_cast<SendDrawable>(objc_msgSend)(
+                        m_currentLayer, sel_registerName("nextDrawable")));
+
+        if(!drawable) {
+            return;
+        }
+
+        MTL::RenderPassDescriptor *desc = MTL::RenderPassDescriptor::alloc()->init();
+        if(!desc) {
+            return;
+        }
+        MTL::RenderPassColorAttachmentDescriptor *color =
+                MTL::RenderPassColorAttachmentDescriptor::alloc()->init();
+        if(!color) {
+            desc->release();
+            return;
+        }
+        color->setTexture(drawable->texture());
+        color->setClearColor(MTL::ClearColor(0.0, 0.0, 0.0, 0.0));
+        color->setLoadAction((defaultTarget->flags() & RenderTarget::ClearColor)
+                             ? MTL::LoadActionClear : MTL::LoadActionDontCare);
+        color->setStoreAction(MTL::StoreActionStore);
+        desc->colorAttachments()->setObject(color, 0);
+        defaultTarget->setNativeHandle(desc);
 
         CommandBufferMt *cmd = static_cast<CommandBufferMt *>(context->buffer());
         cmd->begin(cmdMt);
         RenderSystem::update(world);
         cmd->end();
         
-        CA::MetalDrawable *drawable = m_currentView->currentDrawable();
-        if(drawable) {
-            cmdMt->presentDrawable(drawable);
-            cmdMt->commit();
-        }
-
-        pool->release();
+        cmdMt->presentDrawable(drawable);
+        cmdMt->commit();
     }
 }
 
-void RenderMtSystem::setCurrentView(MTK::View *view) {
-    m_currentView = view;
+void RenderMtSystem::setCurrentView(void *layer) {
+    m_currentLayer = layer;
 }

@@ -18,6 +18,9 @@
 
 #include "resources/rendertarget.h"
 
+#include "resources/texture.h"
+#include <algorithm>
+
 /*!
     \class RenderTarget
     \brief Represents offscreen render pass.
@@ -76,6 +79,28 @@ Texture *RenderTarget::depthAttachment() const {
 */
 void RenderTarget::setDepthAttachment(Texture *texture) {
     m_depth = texture;
+}
+
+void RenderTarget::resize(int32_t width, int32_t height) {
+    if(width <= 0 || height <= 0) {
+        return;
+    }
+
+    std::vector<Texture *> resized;
+    for(uint32_t i = 0; i < colorAttachmentCount(); ++i) {
+        Texture *texture = colorAttachment(i);
+        if(texture && std::find(resized.begin(), resized.end(), texture) == resized.end()) {
+            texture->resize(width, height);
+            resized.push_back(texture);
+        }
+    }
+    if(Texture *texture = depthAttachment()) {
+        if(std::find(resized.begin(), resized.end(), texture) == resized.end()) {
+            texture->resize(width, height);
+        }
+    }
+
+    switchState(ToBeUpdated);
 }
 /*!
     \fn int flags()

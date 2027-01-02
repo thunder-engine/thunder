@@ -253,7 +253,11 @@ void MainWindow::onOpenProject(const TString &path) {
     Editor::assets()->rescan();
 
     if(!Editor::plugins()->rescanProject(Editor::project()->pluginsPath())) {
-        Editor::project()->currentBuilder(Editor::project()->currentPlatformName())->makeOutdated();
+        TString platform = Editor::project()->currentPlatformName();
+        NativeCodeBuilder *builder = Editor::project()->currentBuilder(platform);
+        if(builder) {
+            builder->makeOutdated();
+        }
     }
 
     for(const std::pair<MenuBar::MenuModel *, size_t> &action : m_projectMenuActions) {

@@ -34,7 +34,6 @@
 #include "components/postprocessvolume.h"
 
 #include "components/camera.h"
-#include "components/actor.h"
 
 #include "pipelinetasks/ambientocclusion.h"
 #include "pipelinetasks/antialiasing.h"
@@ -169,12 +168,6 @@ PipelineContext *RenderSystem::pipelineContext() const {
 void RenderSystem::setPipelineContext(PipelineContext *context) {
     m_pipelineContext = context;
 }
-
-#if defined(SHARED_DEFINE)
-QWindow *RenderSystem::createRhiWindow(LegacyViewport *viewport) {
-    return nullptr;
-}
-#endif
 
 void *RenderSystem::windowHandle() {
     return m_windowHandle;

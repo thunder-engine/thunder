@@ -33,6 +33,7 @@ public:
 
 private:
     void exec() override;
+    void resize(int32_t width, int32_t height) override;
 
     void setInput(int index, Texture *texture) override;
 

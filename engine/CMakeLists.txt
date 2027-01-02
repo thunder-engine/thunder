@@ -150,6 +150,8 @@ set(${PROJECT_NAME}_incPaths
     "../thirdparty/glfw/src"
     "../thirdparty/glfm/include"
     "../thirdparty/freetype/include"
+    "../thirdparty/metal/metal-cpp"
+    "../thirdparty/metal/metal-cpp-extensions"
     "includes/components"
     "includes/resources"
     "includes/adapters"
@@ -178,12 +180,17 @@ if(desktop)
         "includes/editor"
         "../thirdparty/pugixml/src"
     )
-	
-	set(${PROJECT_NAME}_editor
+
+    set(${PROJECT_NAME}_editor
         "src/window/window.cpp"
-		"src/adapters/desktopadaptor.cpp"
-		"src/adapters/handlers/embeddedfilehandler.cpp"
+        "src/adapters/desktopadaptor.cpp"
+        "src/adapters/handlers/embeddedfilehandler.cpp"
     ) 
+
+    if(APPLE)
+        enable_language(OBJCXX)
+        list(APPEND ${PROJECT_NAME}_editor "src/window/window.mm")
+    endif()
 
     # Dynamic Library
     add_library(${PROJECT_NAME}-editor SHARED ${${PROJECT_NAME}_srcFiles} ${freetypeFiles} ${physfs_srcFiles} ${glfwFiles} ${${PROJECT_NAME}_editor} ${${PROJECT_NAME}_platform})
@@ -227,7 +234,7 @@ if(desktop)
         target_link_libraries(${PROJECT_NAME}-editor PRIVATE X11 Xrandr Xi Xxf86vm Xcursor Xinerama)
     elseif(APPLE)
         target_compile_definitions(${PROJECT_NAME}-editor PRIVATE _GLFW_COCOA)
-        target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework IOKit" "-framework Foundation" "-framework CoreFoundation" "-framework AppKit" "-framework CoreVideo")
+        target_link_libraries(${PROJECT_NAME}-editor PRIVATE "-framework IOKit" "-framework Foundation" "-framework CoreFoundation" "-framework AppKit" "-framework CoreVideo" "-framework Metal" "-framework MetalKit" "-framework QuartzCore")
     endif()
 
     file(GLOB ${PROJECT_NAME}_headers
@@ -289,6 +296,11 @@ if(desktop)
         target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_X11)
     elseif(APPLE)
         target_compile_definitions(${PROJECT_NAME} PRIVATE _GLFW_COCOA)
+        target_sources(${PROJECT_NAME} PRIVATE
+            "src/window/window.cpp"
+            "src/window/window.mm"
+        )
+        target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Foundation" "-framework AppKit" "-framework Metal" "-framework MetalKit" "-framework QuartzCore")
     endif()
 endif()
 

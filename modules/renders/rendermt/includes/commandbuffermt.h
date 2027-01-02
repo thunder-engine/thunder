@@ -55,11 +55,15 @@ public:
     void flipResult() override;
 
 protected:
+    bool refreshRenderEncoder();
+
     MTL::Viewport m_viewport;
 
     MTL::CommandBuffer *m_commandBuffer;
 
     MTL::RenderCommandEncoder *m_encoder;
+
+    MTL::RenderPassDescriptor *m_renderPassDescriptor;
 
     size_t m_currentFrame;
 

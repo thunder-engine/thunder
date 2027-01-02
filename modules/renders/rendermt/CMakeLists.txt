@@ -50,11 +50,6 @@ if(desktop)
         "-framework AppKit"
     )
 
-    target_compile_options(${PROJECT_NAME}-editor PRIVATE
-        -fmodules
-        -fcxx-modules
-    )
-
     set_target_properties(${PROJECT_NAME}-editor PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY_DEBUG "../../../${PLUGINS_PATH}"
         RUNTIME_OUTPUT_DIRECTORY_RELEASE "../../../${PLUGINS_PATH}"

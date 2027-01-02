@@ -40,8 +40,6 @@ Project {
         cpp.sonamePrefix: "@executable_path/plugins"
         cpp.weakFrameworks: ["Metal", "MetalKit"]
         cpp.frameworks: ["Foundation", "AppKit"]
-        cpp.objcFlags: ["-fmodules", "-fcxx-modules"]
-        cpp.objcxxFlags: ["-fmodules", "-fcxx-modules"]
 
         Group {
             name: "Install Dynamic RenderMT"

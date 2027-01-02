@@ -50,10 +50,9 @@ ShadowMap::ShadowMap() :
     m_shadowMap->setFormat(Texture::Depth);
     m_shadowMap->setDepthBits(24);
     m_shadowMap->setFlags(Texture::Render);
-    m_shadowMap->resize(m_shadowAtlasSize, m_shadowAtlasSize);
-
     m_shadowTarget->setDepthAttachment(m_shadowMap);
     m_shadowTarget->setFlags(RenderTarget::ClearDepth | RenderTarget::Atlas);
+    m_shadowTarget->resize(m_shadowAtlasSize, m_shadowAtlasSize);
 
     m_root->w = m_shadowAtlasSize;
     m_root->h = m_shadowAtlasSize;

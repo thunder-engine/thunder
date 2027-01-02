@@ -324,7 +324,7 @@ TString &TString::remove(const TString &str) {
     Removes every occurrence of the character \a ch in this string, and returns a reference to this string.
 */
 TString &TString::remove(const char ch) {
-    m_data.erase(std::remove(m_data.begin(), m_data.end(), ch));
+    m_data.erase(std::remove(m_data.begin(), m_data.end(), ch), m_data.end());
     return *this;
 }
 /*!

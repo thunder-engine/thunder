@@ -21,10 +21,12 @@
 #include "resources/materialmt.h"
 #include "resources/rendertargetmt.h"
 #include "resources/computeshadermt.h"
+#include <algorithm>
 
 CommandBufferMt::CommandBufferMt() :
         m_commandBuffer(nullptr),
         m_encoder(nullptr),
+        m_renderPassDescriptor(nullptr),
         m_currentFrame(0) {
 
 }
@@ -43,10 +45,47 @@ void CommandBufferMt::end() {
         m_encoder->endEncoding();
         m_encoder = nullptr;
     }
+    m_renderPassDescriptor = nullptr;
 }
 
 MTL::RenderCommandEncoder *CommandBufferMt::encoder() const {
     return m_encoder;
+}
+
+bool CommandBufferMt::refreshRenderEncoder() {
+    RenderTargetMt *target = static_cast<RenderTargetMt *>(m_target);
+    if(!target || !m_commandBuffer) {
+        if(m_encoder) {
+            m_encoder->endEncoding();
+            m_encoder = nullptr;
+        }
+        m_renderPassDescriptor = nullptr;
+        return false;
+    }
+
+    MTL::RenderPassDescriptor *descriptor = target->nativeHandle();
+    if(!descriptor) {
+        if(m_encoder) {
+            m_encoder->endEncoding();
+            m_encoder = nullptr;
+        }
+        m_renderPassDescriptor = nullptr;
+        return false;
+    }
+
+    if(!m_encoder || descriptor != m_renderPassDescriptor) {
+        if(m_encoder) {
+            m_encoder->endEncoding();
+        }
+        m_encoder = m_commandBuffer->renderCommandEncoder(descriptor);
+        m_renderPassDescriptor = descriptor;
+        if(m_target) {
+            m_encoder->setLabel(NS::String::string(m_target->name().data(), NS::UTF8StringEncoding));
+        }
+        return true;
+    }
+
+    return false;
 }
 
 void CommandBufferMt::dispatchCompute(ComputeInstance &shader, int32_t groupsX, int32_t groupsY, int32_t groupsZ) {
@@ -67,6 +106,7 @@ void CommandBufferMt::dispatchCompute(ComputeInstance &shader, int32_t groupsX, 
 void CommandBufferMt::drawMesh(Mesh *mesh, uint32_t sub, uint32_t layer, MaterialInstance &instance) {
     PROFILE_FUNCTION();
 
+    refreshRenderEncoder();
     if(mesh && m_encoder) {
         MaterialInstanceMt &instanceMt = static_cast<MaterialInstanceMt &>(instance);
         if(instanceMt.bind(*this, layer, static_cast<RenderTargetMt *>(m_target)->globalBuffer(m_currentFrame), m_currentFrame)) {
@@ -88,8 +128,10 @@ void CommandBufferMt::drawMesh(Mesh *mesh, uint32_t sub, uint32_t layer, Materia
 
                 PROFILER_STAT(POLYGONS, index - 2 * count);
             } else {
+                const uint32_t indexStart = static_cast<uint32_t>(meshMt->indexStart(sub));
+                const uint32_t byteOffset = indexStart * static_cast<uint32_t>(sizeof(uint32_t));
                 m_encoder->drawIndexedPrimitives(primitiveType, meshMt->indexCount(sub), MTL::IndexTypeUInt32, meshMt->indexBuffer(),
-                                                 meshMt->indexStart(sub), instance.instanceCount(), 0, 0);
+                                                 byteOffset, instance.instanceCount(), 0, 0);
 
                 PROFILER_STAT(POLYGONS, (index / 3) * count);
             }
@@ -106,6 +148,7 @@ void CommandBufferMt::setRenderTarget(RenderTarget *target, uint32_t level) {
         m_encoder->endEncoding();
         m_encoder = nullptr;
     }
+    m_renderPassDescriptor = nullptr;
 
     CommandBuffer::setRenderTarget(target, level);
 
@@ -117,10 +160,22 @@ void CommandBufferMt::setRenderTarget(RenderTarget *target, uint32_t level) {
             targetMt->updateGlobalMemory(m_currentFrame, m_global);
         }
 
-        MTL::RenderPassDescriptor *descriptor = targetMt->nativeHandle();
-        if(descriptor) {
-            m_encoder = m_commandBuffer->renderCommandEncoder(descriptor);
-            m_encoder->setLabel(NS::String::string(target->name().data(), NS::UTF8StringEncoding));
+        if(refreshRenderEncoder()) {
+            const int32_t targetWidth = targetMt->width();
+            const int32_t targetHeight = targetMt->height();
+            if(targetWidth > 0 && targetHeight > 0) {
+                m_viewport.originX = 0.0f;
+                m_viewport.originY = 0.0f;
+                m_viewport.width = static_cast<float>(targetWidth);
+                m_viewport.height = static_cast<float>(targetHeight);
+                m_viewport.znear = 0.0f;
+                m_viewport.zfar = 1.0f;
+                m_encoder->setViewport(m_viewport);
+                m_encoder->setScissorRect({static_cast<NS::UInteger>(0),
+                                           static_cast<NS::UInteger>(0),
+                                           static_cast<NS::UInteger>(targetWidth),
+                                           static_cast<NS::UInteger>(targetHeight)});
+            }
         }
     }
 }
@@ -132,7 +187,21 @@ void CommandBufferMt::setViewport(int32_t x, int32_t y, int32_t width, int32_t h
         static_cast<RenderTargetMt *>(m_target)->updateGlobalMemory(m_currentFrame, m_global);
     }
 
+    refreshRenderEncoder();
     if(m_encoder) {
+        if(RenderTargetMt *target = static_cast<RenderTargetMt *>(m_target)) {
+            const int32_t targetWidth = target->width();
+            const int32_t targetHeight = target->height();
+            if(targetWidth > 0 && targetHeight > 0) {
+                x = std::max<int32_t>(0, std::min<int32_t>(x, targetWidth));
+                y = std::max<int32_t>(0, std::min<int32_t>(y, targetHeight));
+                width = std::max<int32_t>(0, std::min<int32_t>(width, targetWidth - x));
+                height = std::max<int32_t>(0, std::min<int32_t>(height, targetHeight - y));
+            }
+        }
+        if(width <= 0 || height <= 0) {
+            return;
+        }
         m_viewport.originX = (float)x;
         m_viewport.originY = (float)y;
         m_viewport.width = (float)width;
@@ -141,14 +210,27 @@ void CommandBufferMt::setViewport(int32_t x, int32_t y, int32_t width, int32_t h
         m_viewport.zfar = (float)1.0f;
 
         m_encoder->setViewport(m_viewport);
-        m_encoder->setScissorRect({(uint32_t)x, (uint32_t)y, (uint32_t)width, (uint32_t)height});
+        applyScissorState();
     }
 }
 
 void CommandBufferMt::enableScissor(int32_t x, int32_t y, int32_t width, int32_t height) {
     CommandBuffer::enableScissor(x, y, width, height);
+    refreshRenderEncoder();
     if(m_encoder) {
         ScissorRect rect = m_scissorStack.top();
+        if(RenderTargetMt *target = static_cast<RenderTargetMt *>(m_target)) {
+            const int32_t targetWidth = target->width();
+            const int32_t targetHeight = target->height();
+            if(targetWidth > 0 && targetHeight > 0) {
+                rect.x = std::max<int32_t>(0, std::min<int32_t>(rect.x, targetWidth));
+                rect.y = std::max<int32_t>(0, std::min<int32_t>(rect.y, targetHeight));
+                rect.width = std::min<int32_t>(std::max<int32_t>(0, rect.width),
+                                               targetWidth - rect.x);
+                rect.height = std::min<int32_t>(std::max<int32_t>(0, rect.height),
+                                                targetHeight - rect.y);
+            }
+        }
         m_encoder->setScissorRect({(uint32_t)rect.x, (uint32_t)rect.y, (uint32_t)rect.width, (uint32_t)rect.height});
     }
 }
@@ -159,12 +241,25 @@ void CommandBufferMt::disableScissor() {
 }
 
 void CommandBufferMt::applyScissorState() {
+    refreshRenderEncoder();
     if(m_encoder) {
         if(m_scissorStack.empty()) {
             m_encoder->setScissorRect({(uint32_t)m_viewport.originX, (uint32_t)m_viewport.originY,
                                        (uint32_t)m_viewport.width, (uint32_t)m_viewport.height});
         } else {
             ScissorRect rect = m_scissorStack.top(); // Get previous
+            if(RenderTargetMt *target = static_cast<RenderTargetMt *>(m_target)) {
+                const int32_t targetWidth = target->width();
+                const int32_t targetHeight = target->height();
+                if(targetWidth > 0 && targetHeight > 0) {
+                    rect.x = std::max<int32_t>(0, std::min<int32_t>(rect.x, targetWidth));
+                    rect.y = std::max<int32_t>(0, std::min<int32_t>(rect.y, targetHeight));
+                    rect.width = std::min<int32_t>(std::max<int32_t>(0, rect.width),
+                                                   targetWidth - rect.x);
+                    rect.height = std::min<int32_t>(std::max<int32_t>(0, rect.height),
+                                                    targetHeight - rect.y);
+                }
+            }
             m_encoder->setScissorRect({(uint32_t)rect.x, (uint32_t)rect.y, (uint32_t)rect.width, (uint32_t)rect.height});
         }
     }

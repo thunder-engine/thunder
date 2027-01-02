@@ -871,7 +871,7 @@ void Canvas::resizeTexture(int width, int height) {
             return;
         }
 
-        m_texture->resize(width, height);
+        m_target->resize(width, height);
         m_dirty = true;
     }
 }

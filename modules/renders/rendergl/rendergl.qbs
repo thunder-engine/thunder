@@ -2,6 +2,7 @@ import qbs
 
 Project {
     id: rendergl
+    condition: !qbs.targetOS.contains("darwin")
     property stringList srcFiles: [
         "src/*.cpp",
         "src/components/*.cpp",
@@ -26,7 +27,7 @@ Project {
 
     DynamicLibrary {
         name: "rendergl-editor"
-        condition: rendergl.desktop
+        condition: rendergl.desktop && !qbs.targetOS.contains("darwin")
         files: srcFiles
         Depends { name: "cpp" }
         Depends { name: "bundle" }

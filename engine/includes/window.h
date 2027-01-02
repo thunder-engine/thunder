@@ -86,10 +86,12 @@ public:
     bool isWindowed() const;
     bool isVSync() const;
     bool usesNoOpenGL() const;
+    void renderMetalFrame();
 
 protected:
     virtual void beforeRender();
     virtual bool closeRequested();
+    void setupMetalView();
 
 protected:
     PipelineContext *m_context;

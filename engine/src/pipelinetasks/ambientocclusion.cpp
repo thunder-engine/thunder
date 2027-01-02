@@ -213,8 +213,8 @@ void AmbientOcclusion::exec() {
 void AmbientOcclusion::resize(int32_t width, int32_t height) {
     PipelineTask::resize(width, height);
 
-    m_aoTexture->resize(width, height);
-    m_blurTexture->resize(width, height);
+    m_aoTarget->resize(width, height);
+    m_blurTarget->resize(width, height);
 }
 
 void AmbientOcclusion::setEnabled(bool enable) {

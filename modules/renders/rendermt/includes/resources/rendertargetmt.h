@@ -33,6 +33,7 @@ class RenderTargetMt : public RenderTarget {
 
 public:
     RenderTargetMt();
+    ~RenderTargetMt() override;
 
     MTL::RenderPassDescriptor *nativeHandle();
     void setNativeHandle(MTL::RenderPassDescriptor *descriptor);
@@ -43,6 +44,12 @@ public:
     void updateGlobalMemory(size_t currentFrame, const Global &global);
 
     bool isNative() const;
+    int32_t width() const;
+    int32_t height() const;
+    void resize(int32_t width, int32_t height) override;
+
+    uint32_t setColorAttachment(uint32_t index, Texture *texture) override;
+    void setDepthAttachment(Texture *texture) override;
 
 private:
     std::vector<MTL::Buffer *> m_global;
@@ -52,6 +59,8 @@ private:
     uint32_t m_currentLevel;
 
     bool m_native;
+    int32_t m_cachedWidth;
+    int32_t m_cachedHeight;
 
 };
 
